@@ -1,0 +1,39 @@
+code,description
+401,accident
+401a,accident hit & run
+401b,accident with injury
+401c,accident private property
+402,fire
+402b,arson
+403,prowler
+404,unknown problem
+404a,911 disconnect
+404av,accidental 911 info verified
+404c,unknown problem - COH
+405,suicide
+405a,suicide threat
+405z,suicide attempt
+406,burglary
+406a,burglary alarm
+406h, hot prowl
+406z,burglary attempt
+407,robbery
+407a,robbery alarm
+407b,b-pack/tower alarm
+407e,esp robbery alarm
+407z,robbery attempt
+408,drunk
+409,impaired driver
+410,reckless driving
+410r,road rage
+411,stolen vehicle
+411a,recovered stolen vehicle
+411b,bait car activation
+411p,stolen license plate(s)
+411z,stolen vehicle attempt
+412a,repossessed vehicle
+412b,abandoned vehicle
+412c,disabled vehicle
+413,subject with gun
+413a,subject with knife
+413b,subject with other weapon
