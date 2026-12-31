@@ -1,53 +1,74 @@
 # AGENTS.md — Pre-Arrival Brief (Offline MDT Prototype)
 
 ## Project Overview
-Build a 100% offline, local web application prototype (**Pre-Arrival Brief MDT**) for law enforcement situational awareness. The app consists of two core files:
-1. **`mdt_pre_arrival_brief.html`** — A single-file, zero-CDN, high-contrast Dark Mode Mobile Data Terminal (MDT) interface with built-in Demo Mode and a Live Localhost toggle.
-2. **`local_ollama_backend.py`** — A lightweight Python **FastAPI + SQLite + Ollama** backend that auto-creates `mock_police.db`, enforces unit-level address isolation, pulls deterministic safety alerts via SQL, and uses a local Ollama model (`qwen3.5:4b`) to generate strictly cited JSON summaries.
+
+Build a 100% offline, local web application prototype (**Pre-Arrival Brief // MDT**) for law enforcement situational awareness. The app simulates an in-car Mobile Data Terminal (MDT) that queries a fictionalized SQLite police database, surfaces deterministic officer-safety alerts, translates raw CAD shorthand/dispatch codes using a local reference table, generates strictly cited pre-arrival summaries via a local Ollama model (`qwen3.5:4b`), and delivers a 10–15 second spoken radio-cadence brief.
+
+---
+
+## Repository Context & Reference Assets
+
+Before writing code, inspect the repository root for these existing resources:
+
+* **`henderson_pd_dispatch_codes.csv`**: Contains Henderson PD incident/dispatch codes and their plain-English meanings.
+  * **Dual Purpose:**
+    1. **Synthetic Data Generation:** Use these codes to generate realistic, fictionalized CAD caller notes that mimic dispatchers typing rapid short-form abbreviations (e.g., `RP`, `SUBJ`, `415-D`, `GOA`, `UTL`, `POSS`) into the system.
+    2. **AI Grounding / Translation:** Load this CSV into the backend (or inject relevant code definitions into the Ollama system prompt / lookup layer) so the local LLM accurately decodes shorthand dispatch logs into clear, natural radio-cadence English without guessing.
+* **`References/`**: A directory in the repository root containing PDFs and miscellaneous reference documents. Consult these files whenever you need additional domain context, formatting details, or background specifications for building the application.
 
 ---
 
 ## Setup, Run & Verification Commands
+
 Run from the repository root:
 
-- **Create virtual environment & install dependencies:**
+* **Create virtual environment & install dependencies:**
+
   ```bash
   python3 -m venv .venv
   source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
   pip install fastapi uvicorn httpx pydantic
   ```
-- **Pull & verify local Ollama model:**
+* **Pull & verify local Ollama model:**
+
   ```bash
   ollama pull qwen3.5:4b
   curl -s http://127.0.0.1:11434/api/tags
   ```
-- **Start the local FastAPI backend (auto-seeds `mock_police.db` on startup):**
+* **Start the local FastAPI backend (auto-seeds `mock_police.db` on startup):**
+
   ```bash
   uvicorn local_ollama_backend:app --host 127.0.0.1 --port 8000 --reload
   ```
-- **Launch the frontend:**
-  Open `mdt_pre_arrival_brief.html` in Chrome/Edge (or launch in borderless app mode: `chrome --app="file:///path/to/mdt_pre_arrival_brief.html"`).
+* **Launch the frontend:** Open `mdt_pre_arrival_brief.html` in Chrome/Edge (or launch in borderless app mode: `chrome --app="file:///path/to/mdt_pre_arrival_brief.html"`).
 
 ---
 
 ## Non-Negotiable Constraints
+
 1. **100% Offline / Zero CDNs:** Do NOT use external CDNs (no Tailwind CDN, no Google Fonts, no external JS/CSS). All styles and scripts must live inside `mdt_pre_arrival_brief.html` so it works identically with Wi-Fi disabled.
-2. **Zero Real CJI:** Use only fictionalized synthetic Henderson, NV records.
+2. **Zero Real CJI:** Use only fictionalized synthetic Henderson, NV records generated using `henderson_pd_dispatch_codes.csv`. Never include real personal data.
 3. **Deterministic Safety First:** Never let the LLM invent or decide `premise_hazards` or officer-safety alerts. Query them directly from SQLite and return them untouched in `alerts`.
-4. **Strict Citation Grounding:** Every AI summary bullet MUST include a `citation` (exact record ID, e.g., `HPD-26-051488`) and a `quote` (exact verbatim substring copied from that record).
+4. **Strict Citation Grounding:** Every AI summary bullet MUST include a `citation` (exact record ID, e.g., `HPD-26-051488`) and a `quote` (exact verbatim substring copied from that raw CAD/RMS record).
 5. **Unit-Level Isolation:** `master_locations` must store `street_number`, `street_name`, and `unit_number` separately so calls to one apartment unit (e.g., Unit 204) never bleed unrelated neighbor calls (e.g., Unit 108) into the brief.
 
 ---
 
 ## Specification 1: Backend (`local_ollama_backend.py`)
-- **Framework:** FastAPI with `CORSMiddleware` (`allow_origins=["*"]`, `allow_methods=["*"]`, `allow_headers=["*"]`) so the standalone HTML file can call `http://127.0.0.1:8000`.
-- **Database (`mock_police.db`):** Auto-initialized on FastAPI `startup` if missing, with `PRAGMA foreign_keys = ON;` and 3 tables:
-  - `master_locations (location_id, street_number, street_name, unit_number)`
-  - `premise_hazards (hazard_id, location_id, severity, label)` — `severity` is `'critical'` or `'hazard'`
-  - `source_records (record_id, location_id, record_type, title, timestamp, body_text)` — `record_type` is `'RMS'` or `'CAD'`
-- **Ollama Configuration (`http://127.0.0.1:11434/api/generate`):**
-  - Default model: `qwen3.5:4b`
-  - Enforce fast, non-rambling responses in the JSON payload:
+
+* **Framework:** FastAPI with `CORSMiddleware` (`allow_origins=["*"]`, `allow_methods=["*"]`, `allow_headers=["*"]`) so the standalone HTML file can call `http://127.0.0.1:8000`.
+* **Dispatch Code Loader:**
+  * Read `henderson_pd_dispatch_codes.csv` at server startup into an in-memory dictionary/lookup table.
+  * When building the prompt for Ollama, match any incident codes present in the retrieved CAD/RMS records against the CSV and include a compact **Code Glossary** block in the prompt so `qwen3.5:4b` translates every code accurately without bloating `num_ctx`.
+* **Database (`mock_police.db`):** Auto-initialized on FastAPI `startup` if missing, with `PRAGMA foreign_keys = ON;` and 3 tables:
+  * `master_locations (location_id, street_number, street_name, unit_number)`
+  * `premise_hazards (hazard_id, location_id, severity, label)` — `severity` is `'critical'` or `'hazard'`
+  * `source_records (record_id, location_id, record_type, title, timestamp, body_text)` — `record_type` is `'RMS'` or `'CAD'`
+  * **Synthetic CAD Notes Style:** `CAD` entries should look like authentic rapid-fire dispatcher logs using codes from `henderson_pd_dispatch_codes.csv` and standard shorthand (`RP`, `ADV`, `SUBJ`, `POSS`, `LKA`, `GOA`).
+* **Ollama Configuration (`http://127.0.0.1:11434/api/generate`):**
+  * Default model: `qwen3.5:4b`
+  * Enforce fast, non-rambling responses in the JSON payload:
+
     ```json
     {
       "model": "qwen3.5:4b",
@@ -63,37 +84,42 @@ Run from the repository root:
       }
     }
     ```
-- **API Endpoints:**
-  - `POST /api/brief`: Accepts `{ street_number, street_name, unit_number }`. Looks up `location_id`, fetches deterministic `alerts` and unit-isolated `sources`, prompts Ollama for `spoken_brief` (max 45 words, radio cadence) and `bullets` (`[{ text, citation, quote }]`), and returns `{ latency_ms, alerts, spoken_brief, bullets, sources }`.
-  - `POST /api/ask`: Accepts `{ street_number, street_name, unit_number, question }`. Prompts Ollama to answer strictly from that unit's `source_records` and returns `{ answer, source_case_number, verbatim_quote }`.
+* **API Endpoints:**
+  * `POST /api/brief`: Accepts `{ street_number, street_name, unit_number }`. Looks up `location_id`, fetches deterministic `alerts` and unit-isolated `sources`, injects matched code definitions from `henderson_pd_dispatch_codes.csv`, prompts Ollama for `spoken_brief` (max 45 words, plain-English radio cadence) and `bullets` (`[{ text, citation, quote }]`), and returns `{ latency_ms, alerts, spoken_brief, bullets, sources }`.
+  * `POST /api/ask`: Accepts `{ street_number, street_name, unit_number, question }`. Prompts Ollama (with the matched code glossary) to answer strictly from that unit's `source_records` and returns `{ answer, source_case_number, verbatim_quote }`.
 
 ---
 
 ## Specification 2: Frontend (`mdt_pre_arrival_brief.html`)
-- **Design System:** High-contrast ruggedized patrol-car Dark Mode (`#090d13` obsidian background, `#121821` panels, crisp monospace metadata, red `#ef4444` critical chips, amber `#f59e0b` hazard chips, cyan/green Play button, bold red Stop/Mute button).
-- **Top Bar:**
-  - Brand header (`PRE-ARRIVAL BRIEF // MDT`)
-  - Scenario selector dropdown with 3 fictional Henderson, NV dispatches:
-    1. `412 Sunset Vista Dr, Unit 204` — 415-D Domestic (Priority 1, includes unit-isolation notice excluding Unit 108)
-    2. `885 Horizon Ridge Pkwy, Apt 112` — Welfare Check (Priority 2, CIT de-escalation notes, no sirens/lights)
-    3. `2100 W Warm Springs Rd, Ste C` — 459 Commercial Burglary (Priority 1, repeat target, silver sedan, rear loading dock escape route)
-  - Status badges (`● 100% OFFLINE` + latency readout)
-  - Mode toggle: **Demo Mode** (uses embedded JS scenarios) vs. **Live Localhost (127.0.0.1:8000)** (calls `/api/brief` and `/api/ask`, with automatic fallback to Demo Mode if localhost is unreachable).
-- **Zone 1 — Deterministic Alert Banner:** Renders `critical` (red) and `hazard` (amber) chips directly from database rules, labeled `DETERMINISTIC DATABASE ALERTS (NO AI)`.
-- **Zone 2 — 50/50 Split View:**
-  - **Left Column (AI Brief & Voice):**
-    - **Play Voice Brief** button using browser `window.speechSynthesis` (rate `1.06`, pitch `0.98`) with animated waveform indicator.
-    - **STOP / MUTE AUDIO [SPACE]** button bound globally to the `Space` key (disabled while typing in the query input) that immediately calls `window.speechSynthesis.cancel()`.
-    - Radio-cadence script box + 3–4 grounded summary bullets with clickable blue citation pills (`[HPD-26-051488]`).
-    - Quick Follow-Up Query box with clickable shortcut chips (`Gate code?`, `Prior weapons?`, etc.) and grounded cited answers.
-  - **Right Column (Source Verification Drawer):**
-    - Displays all raw `CAD` and `RMS` source cards for the active unit.
-    - Clicking any citation pill on the left scrolls to the matching source card, highlights the card border in yellow, and wraps the exact verbatim `quote` in a `<mark>` highlight.
+
+* **Design System:** High-contrast ruggedized patrol-car Dark Mode (`#090d13` obsidian background, `#121821` panels, crisp monospace metadata, red `#ef4444` critical chips, amber `#f59e0b` hazard chips, cyan/green Play button, bold red Stop/Mute button). The text should be easy to read.
+* **Top Bar:**
+  * Brand header (`PRE-ARRIVAL BRIEF // MDT`)
+  * Scenario selector dropdown with 3 fictional Henderson, NV dispatches using authentic codes from `henderson_pd_dispatch_codes.csv`:
+    1. `412 Sunset Vista Dr, Unit 204` — Domestic escalation (Priority 1, includes unit-isolation notice excluding Unit 108)
+    2. `885 Horizon Ridge Pkwy, Apt 112` — Welfare check / crisis contact (Priority 2, CIT de-escalation notes)
+    3. `2100 W Warm Springs Rd, Ste C` — Commercial burglary (Priority 1, repeat target, linked vehicle, escape route)
+  * Status badges (`● 100% OFFLINE` + latency readout)
+  * Mode toggle: **Demo Mode** (uses embedded JS scenarios) vs. **Live Localhost (127.0.0.1:8000)** (calls `/api/brief` and `/api/ask`, with automatic fallback to Demo Mode if localhost is unreachable).
+* **Zone 1 — Deterministic Alert Banner:** Renders `critical` (red) and `hazard` (amber) chips directly from database rules, labeled `DETERMINISTIC DATABASE ALERTS (NO AI)`.
+* **Zone 2 — 50/50 Split View:**
+  * **Left Column (AI Brief & Voice):**
+    * **Play Voice Brief** button using browser `window.speechSynthesis` (rate `1.3`, pitch `1.2`) with animated waveform indicator.
+    * **STOP / MUTE AUDIO \[SPACE\]** button bound globally to the `Space` key (disabled while typing in the query input) that immediately calls `window.speechSynthesis.cancel()`.
+    * Radio-cadence script box (plain English translated from CAD codes) + 3–4 grounded summary bullets with clickable blue citation pills (`[HPD-26-051488]`).
+    * Quick Follow-Up Query box with clickable shortcut chips (`Gate code?`, `Prior weapons?`, etc.) and grounded cited answers. Local Ollama model should be queried with this if too
+    complex.
+  * **Right Column (Source Verification Drawer):**
+    * Displays all raw `CAD` (short-form dispatcher notes) and `RMS` source cards for the active unit.
+    * Clicking any citation pill on the left scrolls to the matching source card, highlights the card border in yellow, and wraps the exact verbatim `quote` in a `<mark>` highlight.
 
 ---
 
 ## Phased Build Instructions
+
 Work **one phase at a time** and verify before proceeding:
-1. **Phase 1 — Backend & Database:** Implement `local_ollama_backend.py` with auto-seeding `mock_police.db`, unit-isolated SQL queries, and the fast `qwen3.5:4b` Ollama payload (`think: false`, `keep_alive: -1`). Test `/api/brief` and `/api/ask` with `curl`.
-2. **Phase 2 — Standalone MDT Frontend:** Build `mdt_pre_arrival_brief.html` with all 3 Henderson scenarios, Demo/Live toggle, deterministic alert banner, clickable citation highlighting, and Web Speech + Spacebar mute.
-3. **Phase 3 — Offline Verification:** Verify Demo Mode works with Wi-Fi disabled, then verify Live Localhost Mode connects cleanly to `http://127.0.0.1:8000` with sub-5-second responses.
+
+1. **Phase 1 — Inspect Assets & Seed Database:** Inspect `henderson_pd_dispatch_codes.csv` and any relevant files in `References/`. Build the CSV loader and synthetic SQLite seed script in `local_ollama_backend.py` using realistic short-form dispatcher notes and unit-level isolation.
+2. **Phase 2 — Grounded Ollama Backend:** Wire up `/api/brief` and `/api/ask` in `local_ollama_backend.py`, injecting matched dispatch code definitions into the prompt and using the fast `qwen3.5:4b` payload (`think: false`, `keep_alive: -1`). Test with `curl` to confirm shorthand CAD notes are accurately decoded into plain-English spoken briefs with verbatim citations.
+3. **Phase 3 — Standalone MDT Frontend:** Build `mdt_pre_arrival_brief.html` with Demo/Live toggle, deterministic alert banner, raw CAD/RMS source verification drawer with verbatim highlighting, and Web Speech + Spacebar mute.
+4. **Phase 4 — Offline Verification:** Verify Demo Mode works with Wi-Fi disabled, then verify Live Localhost Mode connects cleanly to `http://127.0.0.1:8000` with sub-5-second responses.

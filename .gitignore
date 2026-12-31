@@ -1,0 +1,4 @@
+/.venv/
+/__pycache__/
+/mock_police.db*
+/rehearsal-*.sqlite3*
