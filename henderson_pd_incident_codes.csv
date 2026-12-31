@@ -1,0 +1,381 @@
+Code,Description
+401,Accident
+401A,Accident Hit & Run
+401B,Accident with Injury
+401C,Accident Private Property
+402,Fire
+402B,Arson
+403,Prowler
+404,Unknown Problem
+404A,911 Disconnect
+404AV,Accidental 911 Info Verified
+404C,Unknown Problem - COH
+405,Suicide
+405A,Suicide Threat
+405Z,Suicide Attempt
+406,Burglary
+406A,Burglary Alarm
+406H,Hot Prowl
+406Z,Burglary Attempt
+407,Robbery
+407A,Robbery Alarm
+407B,B-Pack/Tower Alarm
+407E,ESP Robbery Alarm
+407Z,Robbery Attempt
+408,Drunk
+409,Impaired Driver
+410,Reckless Driving
+410R,Road Rage
+411,Stolen Vehicle
+411A,Recovered Stolen Vehicle
+411B,Bait Car Activation
+411P,Stolen License Plate(s)
+411Z,Stolen Vehicle Attempt
+412A,Repossessed Vehicle
+412B,Abandoned Vehicle
+412C,Disabled Vehicle
+413,Subject with Gun
+413A,Subject with Knife
+413B,Subject with Other Weapon
+414,Grand Larceny
+414A,Petit Larceny
+414B,Theft from a Vehicle
+414C,Theft from a Person
+414S,Petit Larceny - Security Report
+414Z,Larceny Attempt
+415,Assault/Battery
+415A,Assault/Battery w/Gun
+415B,Assault/Battery w/Knife
+415C,Assault/Battery w/Other Weapon
+415D,Domestic Battery
+415E,Battery on Officer
+416,Fight
+416A,Juvenile Disturbance
+416B,Other Disturbance
+416F,Fireworks Disturbance
+416H,Homeless Disturbance
+416P,Party Disturbance
+416V,Volume Disturbance
+417,Family Disturbance
+418,Missing Person
+418A,Found Person
+418B,Runaway Juvenile
+419,Dead Body
+419A,Drowned Person
+420,Homicide
+420Z,Homicide Attempt
+421A,Mentally Ill Person
+423,See the Person
+424,Riot
+425,Suspicious Circumstances
+425A,Suspicious Person
+425B,Suspicious Vehicle
+425L,Suspicious Luring
+426,Sexual Assault
+426Z,Sexual Assault Attempt
+427,Kidnap
+427Z,Kidnap Attempt
+428,Lewdness/Entice Minor
+428A,Child Abuse/Neglect
+428E,Elder Abuse/Neglect
+428Z,Attempt Lewdness w/Minor
+429,Indecent Exposure
+430,Animal Bite to person
+430A,Animal Complaint
+431,Found Property
+432,Fraud
+433,Stolen Property
+434,Illegal Shooting
+435,Embezzlement
+437,Keep the Peace
+437B,Assist Other Jurisdiction
+437C,Assist Citizen
+437F,Assist HFD
+437FE,Assist HFD Emergency
+437FS,Broadcast Info on Structure Fire
+438,Traffic Problem
+438P,Parking Problem
+439,Overtime Assignment
+439A,Follow-Up Investigation
+439C,Corrections Detail
+439S,Search Warrant
+441,Vandalism
+442,Airplane Emergency
+444,Officer Needs Help
+444FE,Fire 444
+445,Bomb
+445B,Found Explosives
+446,Narcotics
+447,Civil Matter
+447A,Non-Specific Criminal Act
+447D,Illegal Dumping
+447S,Trespass
+447T,Threats/Harassment
+448,Stalking
+448A,Protective Order Violation
+448S,Protective Order Service
+481A,Community Policing
+481B,Homeowners Association (HOA)
+481C,Crime Free Multi-Housing
+481D,DREAM
+481H,Homeless
+481I,Inspections (CPTED)
+481N,Neighborhood Watch
+481S,Summons
+487,Traffic Stop
+488,Subject Stop
+489,Area/Perimeter Check
+489S,School Perimeter Check
+497,Citizen Complaint
+498,Use of Force (Only used by Corrections)
+499,Statistical (Only used by Communications)
+ADMIN,Administrative
+CODE7,Lunch
+CODE7A,Rest Break
+COURT,Court Appearance
+EQUIP,Equipment
+RPTW,Report Writing
+TRAIN,Training
+ADV,Advised
+ARRST,Arrested
+CANC,Canceled
+CITE,Citation Issued
+COMM,Communications Handled
+COMP,Complete
+FALSE,False Alarm
+FI,Field Interview
+GOA,Gone on Arrival
+IMP,Impounded
+INFO,Information Taken
+OJ,Occurred/Handled Other Jurisdiction
+OK,Checks OK
+REFSD,Report Refused
+RPT,Report Taken
+SET,Settled/Resolved
+TRES,Trespassed
+UNF,Unfounded
+WARN,Warned
+Code 1,Routine Assignment
+Code 2,Urgent Assignment
+Code 3,Emergency Assignment (lights and siren)
+Code 4,Situation Under Control
+Code 5,Video Camera in Use
+Code 8,"Police/Fire Employee Involved (Includes Communications, Corrections, Criminalistics, Records, etc.)"
+Code 9,Back Up Unit
+Code 10,Scanner in Use
+Code 30,"Doesn't Conform to Proper Radio Procedure (sarcastic, superfluous, profane)"
+Code Red,Emergency Traffic Only
+Juvenile History,Henderson Juvenile Arrest Record
+Data Type,Other Agency Juvenile Arrest Record
+ASTPDS,Rescue assist SWAT/Search Warrant Standby
+CCT,Critical Care Transport
+400,Unsafe scene with FD involved
+444F,Fire fighter emergency
+DRILL,School Drill
+INVST,Fire Investigation
+TEST,Fire System in Test
+WATCH,Fire System on Fire Watch
+CLEAR,Call Complete
+AMR,American Medical Response
+BCPD,Boulder City Police Department
+BLM,Bureau of Land Management
+CHP,California Highway Patrol
+CCDC,Clark County Detention Center
+CCFD,Clark County Fire Department
+CCSDPD,Clark County School District Police Department
+HFD,Henderson Fire Department
+HPD,Henderson Police Department
+FAO,Las Vegas Fire Alarm Office
+CCC,Las Vegas Combined Communications Center
+METRO/LVMPD,Las Vegas Metropolitan PD
+NPS,National Park Service
+NDF,Nevada Division of Forestry
+DPS (formerly NHP),Nevada Department of Public Safety
+P&P,Nevada Parole and Probation
+NLVPD,North Las Vegas Police Department
+UNLVPD,University of Nevada Las Vegas Police Department
+ABDOM,Abdominal
+XFRM,Across from
+ADDR,Address
+ALS,Advanced Life Support
+AKA,Also known as
+ANON,Anonymous
+APT,Apartment
+APPROX,Approximately
+ASAP,As soon as possible
+AWDW,Assault with deadly weapon
+ATTG,Attempting
+ATC,Attempt to contact
+ATL/436,Attempt to locate
+ACN,Automatic Crash Notification
+AUTOPED,Automobile vs. pedestrian
+AVAIL,Available
+BLS,Basic life support
+BC,Battalion Chief
+BWDW,Battery with deadly weapon
+BAC,Blood alcohol content
+BP,Blood pressure
+BOLO,Be on the lookout
+BEH,Behind
+BTWN,Between
+BLVD,Boulevard
+BOYF,Boyfriend
+BCAST,Broadcast
+BLDG,Building
+BUSN,Business
+CXL/CANC,Cancel
+CO,Carbon monoxide
+CPR,Cardiopulmonary resuscitation
+CCW,Carry concealed weapon
+CVA,Cerebral vascular accident (stroke)
+CK/CKG,Check/checking
+COPD,Chronic obstructive pulmonary disease (emphysema)
+CPC,Community policing center
+C/O,Complaining of
+CONF,Confirm
+CONS,Conscious
+C/B,Conscious/breathing
+CONT,Contact
+CDM,Contributing to delinquency of minor
+CUST,Customer
+DOB,Date of Birth
+DOA,Dead on arrival
+DEHYD,Dehydrated
+DA,Desert area
+DIFF,Difficulty
+DOT,Direction of travel
+DISC,Disconnect
+DNR,Do not resuscitate
+DL,Driver's license
+DUI,Driving under the influence
+EB,Eastbound
+EMD,Emergency medical dispatch
+EMS,Emergency medical service
+ER,Emergency room
+ENRT,En route
+EST,Estimated
+ETA,Estimated time of arrival
+FTA,Failure to appear
+FTC,Failure to comply
+FTP,Failure to pay
+FST,Field sobriety test
+GIRLF,Girlfriend
+GSW,Gunshot wound
+HBD,Has been drinking
+HAZMAT,Hazardous materials
+HS,High school
+HWY,Highway
+HX,History
+ID,Identify/Identification
+IBO,In back of
+IC,In custody
+IFO,In front of
+ITAO,In the area of
+INFO,Information
+INJ(INJS),Injury(ies)
+INS,Inside
+ICU,Intensive care unit
+IV,Intravenous
+INV,Involved
+JR,Junior
+JUV(S),Juvenile(s)
+LZ,Landing zone
+LL,Landline
+LN,Lane
+LS,Last seen
+LSW,Last seen wearing
+LIC,License
+LT,Lieutenant
+LOC,Location
+MGR,Manager
+421C,Medical Condition (use precautions)
+MED(S),Medication(s)
+MOT,Method of travel
+MPWV/WVS,Metro Police Wanted Vehicles
+MISC,Miscellaneous
+MDT,Mobile Data Terminal
+MC,Motorcycle
+MVA,Motor vehicle accident
+MI,Myocardial infarction (heart attack)
+NCIC,National Crime Information Center
+NEG,Negative
+NCJIS,Nevada Criminal Justice Information System
+NFD/NFI,No further details/information
+NL,No local
+NB,Northbound
+NE,Northeast
+NA,Not applicable
+OCCD/OCC,Occupied/Occurred
+OFC,Office
+OFCR,Officer
+OPER,Operator
+OLN,Operator license number
+OJ,Other jurisdiction
+OD,Overdose
+O2,Oxygen
+PL/PLOT,Parking lot
+PT,Patient
+PR,Person reporting
+PU,Pick/up
+PLT,Plate
+PD,Police department
+PBT,Portable breath test
+POSS,Possible/possibly
+PDI,Post dispatch instructions
+PAI,Pre-arrival instructions
+PC,Passenger car
+RIT,Rapid intervention team
+REFSD/REF,Refused/Reference
+RO,Registered owner
+RPT,Report
+RES,Residence/residents
+RESP,Responsible
+RD,Road
+RAL,Running at large
+SNR,Scope not returning
+SR,Senior
+SEC,Security
+SGT,Sergeant
+SEV,Several
+SOB,Short of breath
+SOC/SSN,Social security number
+SB,Southbound
+SE,Southeast
+SW,Southwest
+ST,Street
+SUBJ,Subject
+SUSP,Suspect
+TRT,Technical rescue team
+TDD,Telecommunication Device for Deaf
+TTY,Teletype
+TPO,Temporary protective order
+TL,Time lapse
+TWDS,Towards
+TRANS/XFRD,Transferred
+XPORT,Transport
+UTL,Unable to locate
+UNCON,Unconscious
+UNK,Unknown
+UNREG,Unregistered
+VEH,Vehicle
+VIN,Vehicle Identification Number
+VICT,Victim
+VM,Voice mail
+WY,Way
+WEAP(S),Weapon(s)
+WB,Westbound
+W/,With
+W/I,Within
+W/O,Without
+YO,Year old
+YOF,Year old female
+YOM,Year old male
+M,Male
+F,Female
+U,Unknown
+A,Asian
+B,Black
+H,Hispanic
+I,Indian
+O,Other
+W,White
