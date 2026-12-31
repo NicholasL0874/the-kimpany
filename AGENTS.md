@@ -1,7 +1,7 @@
 # AGENTS.md — Pre-Arrival Brief (Offline MDT Prototype)
 
 ## Project Overview
-Build a 100% offline, local web application prototype (**Pre-Arrival Brief // MDT**) for law enforcement situational awareness. The app consists of two core files:
+Build a 100% offline, local web application prototype (**Pre-Arrival Brief MDT**) for law enforcement situational awareness. The app consists of two core files:
 1. **`mdt_pre_arrival_brief.html`** — A single-file, zero-CDN, high-contrast Dark Mode Mobile Data Terminal (MDT) interface with built-in Demo Mode and a Live Localhost toggle.
 2. **`local_ollama_backend.py`** — A lightweight Python **FastAPI + SQLite + Ollama** backend that auto-creates `mock_police.db`, enforces unit-level address isolation, pulls deterministic safety alerts via SQL, and uses a local Ollama model (`qwen3.5:4b`) to generate strictly cited JSON summaries.
 
