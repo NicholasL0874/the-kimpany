@@ -160,7 +160,7 @@ Code 2,Urgent Assignment
 Code 3,Emergency Assignment (lights and siren)
 Code 4,Situation Under Control
 Code 5,Video Camera in Use
-Code 8,"Police/Fire Employee Involved (Includes Communications, Corrections, Criminalistics, Records, etc.)"
+Code 8,Police/Fire Employee Involved
 Code 9,Back Up Unit
 Code 10,Scanner in Use
 Code 30,"Doesn't Conform to Proper Radio Procedure (sarcastic, superfluous, profane)"
