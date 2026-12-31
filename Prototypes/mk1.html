@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRE-ARRIVAL BRIEF // MDT</title>
+  <style>
+    /* ==========================================================================
+       RUGGEDIZED PATROL-CAR DARK MODE DESIGN TOKENS (100% OFFLINE / ZERO CDN)
+       ========================================================================== */
+    :root {
+      --bg-obsidian: #090d13;
+      --bg-panel: #121821;
+      --bg-panel-elevated: #17202c;
+      --bg-input: #0c1118;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-cyan: #06b6d4;
+      --accent-cyan-hover: #22d3ee;
+      --accent-blue: #3b82f6;
+      --accent-blue-bg: rgba(59, 130, 246, 0.16);
+      --accent-blue-border: rgba(59, 130, 246, 0.45);
+
+      --alert-red: #ef4444;
+      --alert-red-bg: rgba(239, 68, 68, 0.16);
+      --alert-red-border: rgba(239, 68, 68, 0.55);
+
+      --alert-amber: #f59e0b;
+      --alert-amber-bg: rgba(245, 158, 11, 0.15);
+      --alert-amber-border: rgba(245, 158, 11, 0.5);
+
+      --status-green: #10b981;
+      --status-green-bg: rgba(16, 185, 129, 0.14);
+      --status-green-border: rgba(16, 185, 129, 0.45);
+
+      --highlight-bg: rgba(250, 204, 21, 0.28);
+      --highlight-border: #facc15;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       APP SHELL & TOP STATUS BAR
+       ========================================================================== */
+    .mdt-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 12px 16px 16px;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .brand-title span {
+      color: var(--accent-cyan);
+    }
+
+    .scenario-control {
+      flex: 1 1 320px;
+      max-width: 560px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scenario-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .scenario-select {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .scenario-select:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 5px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .badge-offline {
+      background: var(--status-green-bg);
+      color: #34d399;
+      border: 1px solid var(--status-green-border);
+    }
+
+    .badge-latency {
+      background: var(--bg-panel-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       ZONE 1: DETERMINISTIC OFFICER-SAFETY ALERT BANNER
+       ========================================================================== */
+    .alert-banner {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--alert-red);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .alert-banner-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .alert-banner-header .section-kicker {
+      color: #fca5a5;
+    }
+
+    .alert-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .alert-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .alert-chip.critical {
+      background: var(--alert-red-bg);
+      color: #fecaca;
+      border: 1px solid var(--alert-red-border);
+    }
+
+    .alert-chip.hazard {
+      background: var(--alert-amber-bg);
+      color: #fde68a;
+      border: 1px solid var(--alert-amber-border);
+    }
+
+    /* ==========================================================================
+       ZONE 2: MAIN 2-COLUMN SPLIT VIEW
+       ========================================================================== */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    @media (max-width: 980px) {
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-panel-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* ==========================================================================
+       LEFT COLUMN: VOICE CONTROLS, SUMMARY BULLETS & FOLLOW-UP QUERY
+       ========================================================================== */
+    .voice-panel {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .voice-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .voice-buttons {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-play {
+      background: linear-gradient(135deg, #0891b2, #059669);
+      color: #ffffff;
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: filter 0.15s, transform 0.1s;
+    }
+
+    .btn-play:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn-play:active {
+      transform: scale(0.99);
+    }
+
+    .btn-stop {
+      background: #991b1b;
+      color: #ffffff;
+      border: 1px solid #ef4444;
+      border-radius: 6px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-stop:hover {
+      background: #b91c1c;
+    }
+
+    .btn-stop:active {
+      transform: scale(0.99);
+    }
+
+    .speaking-status {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #34d399;
+    }
+
+    .speaking-status.active {
+      display: flex;
+    }
+
+    .wave-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 14px;
+    }
+
+    .wave-bars span {
+      width: 3px;
+      background: #34d399;
+      border-radius: 2px;
+      animation: wavePulse 0.8s infinite ease-in-out;
+    }
+
+    .wave-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bars span:nth-child(4) { animation-delay: 0.45s; }
+
+    @keyframes wavePulse {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+
+    .voice-script-box {
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 3px solid var(--accent-cyan);
+      padding: 8px 10px;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+
+    .voice-script-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+
+    /* Summary Bullets */
+    .summary-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bullet-item {
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bullet-text {
+      line-height: 1.45;
+    }
+
+    .citation-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--accent-blue-bg);
+      color: #93c5fd;
+      border: 1px solid var(--accent-blue-border);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-left: 6px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .citation-pill:hover {
+      background: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    /* Follow-Up Query Box */
+    .query-section {
+      margin-top: auto;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .quick-chip {
+      background: var(--bg-panel-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .quick-chip:hover {
+      border-color: var(--accent-cyan);
+      color: var(--text-primary);
+    }
+
+    .query-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .query-input {
+      flex: 1;
+      background: var(--bg-panel);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .query-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .btn-ask {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ask:hover {
+      background: #2563eb;
+    }
+
+    .query-answer {
+      display: none;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid var(--accent-blue-border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+
+    .query-answer.visible {
+      display: block;
+    }
+
+    /* ==========================================================================
+       RIGHT COLUMN: SOURCE VERIFICATION DRAWER
+       ========================================================================== */
+    .unit-notice {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--status-green-border);
+      color: #6ee7b7;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .unit-notice.visible {
+      display: flex;
+    }
+
+    .source-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .source-card.active-target {
+      border-color: var(--highlight-border);
+      box-shadow: 0 0 0 1px var(--highlight-border), 0 0 16px rgba(250, 204, 21, 0.18);
+    }
+
+    .source-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 6px;
+    }
+
+    .source-id {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+
+    .source-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .source-type-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .tag-cad {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .tag-rms {
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+    }
+
+    .source-text {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
+    .source-text.cad-mono {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #e2e8f0;
+    }
+
+    mark.verbatim-hit {
+      background: var(--highlight-bg);
+      color: #fef08a;
+      border-bottom: 2px solid var(--highlight-border);
+      padding: 1px 3px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    /* Live Mode Banner Notice */
+    .live-notice {
+      display: none;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid var(--accent-blue-border);
+      color: #bfdbfe;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+    }
+
+    .live-notice.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="mdt-shell">
+    <!-- ======================================================================
+         TOP STATUS BAR
+         ====================================================================== -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-dot" aria-hidden="true"></div>
+        <div class="brand-title">PRE-ARRIVAL BRIEF <span>// MDT</span></div>
+      </div>
+
+      <div class="scenario-control">
+        <label class="scenario-label" for="scenarioSelect">DISPATCH:</label>
+        <select id="scenarioSelect" class="scenario-select" aria-label="Select Dispatch Scenario">
+          <option value="scenario1">412 Sunset Vista Dr, Unit 204 — 415-D Domestic (Priority 1)</option>
+          <option value="scenario2">885 Horizon Ridge Pkwy, Apt 112 — Welfare Check (Priority 2)</option>
+          <option value="scenario3">2100 W Warm Springs Rd, Ste C — 459 Commercial Burglary (Priority 1)</option>
+        </select>
+      </div>
+
+      <div class="status-group">
+        <span class="badge badge-offline" id="offlineBadge">● 100% OFFLINE</span>
+        <span class="badge badge-latency" id="latencyBadge">1.4s • Local SQLite + Ollama</span>
+        <div class="mode-toggle" role="group" aria-label="Backend Mode Toggle">
+          <button type="button" class="mode-btn active" id="btnDemoMode">Demo Mode</button>
+          <button type="button" class="mode-btn" id="btnLiveMode">Live Localhost (127.0.0.1:8000)</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="liveNotice" class="live-notice">
+      Live Localhost Mode active — querying <code>http://127.0.0.1:8000/api/brief</code>. If your local FastAPI/Ollama server is not running, the UI will automatically fall back to built-in demo records.
+    </div>
+
+    <!-- ======================================================================
+         ZONE 1: DETERMINISTIC OFFICER-SAFETY ALERT BANNER
+         ====================================================================== -->
+    <section class="alert-banner" aria-label="Deterministic Officer-Safety Alerts">
+      <div class="alert-banner-header">
+        <span class="section-kicker">⚠ DETERMINISTIC DATABASE ALERTS (NO AI)</span>
+        <span class="source-meta" id="addressMeta">HENDERSON, NV • UNIT-ISOLATED SQL LOOKUP</span>
+      </div>
+      <div class="alert-chips" id="alertChips"></div>
+    </section>
+
+    <!-- ======================================================================
+         ZONE 2: MAIN 2-COLUMN SPLIT VIEW
+         ====================================================================== -->
+    <main class="split-grid">
+      <!-- LEFT COLUMN: VOICE CONTROLS & AI BRIEF -->
+      <section class="panel" aria-label="AI Pre-Arrival Brief and Voice Controls">
+        <div class="panel-header">
+          <span class="section-kicker">AI PRE-ARRIVAL BRIEF &amp; VOICE</span>
+          <span class="source-meta">PRESS [SPACE] TO MUTE</span>
+        </div>
+
+        <div class="panel-body">
+          <!-- Voice Control Panel -->
+          <div class="voice-panel">
+            <div class="voice-buttons">
+              <button type="button" class="btn-play" id="btnPlayVoice">
+                ▶ PLAY VOICE BRIEF
+              </button>
+              <button type="button" class="btn-stop" id="btnStopVoice">
+                ■ STOP / MUTE AUDIO [SPACE]
+              </button>
+            </div>
+
+            <div class="speaking-status" id="speakingStatus">
+              <div class="wave-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <span>TRANSMITTING RADIO-CADENCE BRIEF... (PRESS SPACE TO CUT OFF)</span>
+            </div>
+
+            <div class="voice-script-box">
+              <div class="voice-script-label">10–15 SEC RADIO-CADENCE SCRIPT</div>
+              <div id="spokenScriptText"></div>
+            </div>
+          </div>
+
+          <!-- Grounded Narrative Summary -->
+          <div class="summary-section">
+            <div class="section-kicker">GROUNDED NARRATIVE SUMMARY (CLICK CITATION TO VERIFY)</div>
+            <ul class="bullet-list" id="summaryBullets"></ul>
+          </div>
+
+          <!-- Quick Follow-Up Query -->
+          <div class="query-section">
+            <div class="section-kicker">QUICK FOLLOW-UP QUERY (ACTIVE RECORDS ONLY)</div>
+            <div class="quick-chips" id="quickChips"></div>
+            <form class="query-form" id="queryForm">
+              <input
+                type="text"
+                id="queryInput"
+                class="query-input"
+                placeholder="Ask about gate codes, weapons, vehicles, or de-escalation..."
+                autocomplete="off"
+              />
+              <button type="submit" class="btn-ask">ASK</button>
+            </form>
+            <div class="query-answer" id="queryAnswer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: SOURCE VERIFICATION DRAWER -->
+      <section class="panel" aria-label="Raw Source Records Verification">
+        <div class="panel-header">
+          <span class="section-kicker">RAW SOURCE RECORDS (VERIFICATION)</span>
+          <span class="source-meta" id="recordCountMeta">0 RECORDS</span>
+        </div>
+
+        <div class="panel-body" id="sourceDrawer">
+          <div class="unit-notice" id="unitNotice"></div>
+          <div id="sourceRecordsContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       FICTIONAL HENDERSON, NV SCENARIO DATASET (ZERO REAL CJI)
+       ========================================================================== */
+    const SCENARIOS = {
+      scenario1: {
+        id: "scenario1",
+        address: "412 Sunset Vista Dr, Unit 204, Henderson, NV 89014",
+        street_number: "412",
+        street_name: "Sunset Vista Dr",
+        unit_number: "Unit 204",
+        latency: "1.4s • Local SQLite + Ollama",
+        unitIsolationNotice: "Unit Isolation Active: 1 unrelated neighbor call (Unit 108 — Noise Complaint) excluded.",
+        alerts: [
+          { type: "critical", label: "ACTIVE PROTECTION ORDER (TPO-26-8841)" },
+          { type: "critical", label: "PRIOR WEAPONS SEIZURE (9MM HANDGUN)" },
+          { type: "hazard", label: "GATE CODE: #4821" },
+          { type: "hazard", label: "REAR BALCONY OVERLOOKS EAST ALLEY" }
+        ],
+        spokenBrief:
+          "Caution. Prior weapons flag at 412 Sunset Vista, Unit 204. Two domestic calls in six months. Subject Marcus Vance, alias Marc Vance, has an active protection order issued August 2026 and a prior 9-millimeter handgun arrest. Vehicle gate code is 4-8-2-1.",
+        bullets: [
+          {
+            text: "Subject Marcus Vance (alias 'Marc Vance') was arrested at Unit 204 in May 2026 after an unloaded 9mm handgun was recovered from his waistband during a pat-down.",
+            citation: "HPD-26-051488",
+            quote: "A pat-down yielded an unloaded 9mm handgun in his waistband."
+          },
+          {
+            text: "Vance complied with verbal de-escalation once separated from the apartment doorway during the May 2026 contact.",
+            citation: "HPD-26-051488",
+            quote: "Vance complied with verbal de-escalation once separated from the doorway"
+          },
+          {
+            text: "In October 2026, victim Elena Reyes reported Vance outside Unit 204 violating active TPO #TPO-26-8841; he fled on foot toward Sunset Rd before arrival.",
+            citation: "HPD-26-101904",
+            quote: "violating active TPO #TPO-26-8841 (valid through Aug 2027). Vance fled on foot prior to officer arrival."
+          },
+          {
+            text: "Live CAD notes confirm caller Elena Reyes (702-555-0148) previously locked herself in the bedroom during prior disturbance.",
+            citation: "CAD-2026-04112",
+            quote: "RP LOCKED IN BEDROOM"
+          }
+        ],
+        quickChips: ["Gate code?", "Prior weapons?", "De-escalation notes?", "Escape route?"],
+        qaMap: [
+          {
+            keywords: ["gate", "code", "entry", "door"],
+            answer: "Complex vehicle gate code is #4821. East stairwell leads directly to Unit 204.",
+            citation: "CAD-2026-04112",
+            quote: "APT 204"
+          },
+          {
+            keywords: ["weapon", "gun", "9mm", "armed", "firearm"],
+            answer: "Yes — an unloaded 9mm handgun was recovered from Marcus Vance's waistband during his May 14, 2026 arrest at Unit 204.",
+            citation: "HPD-26-051488",
+            quote: "A pat-down yielded an unloaded 9mm handgun in his waistband."
+          },
+          {
+            keywords: ["de-escalation", "calm", "comply", "behavior"],
+            answer: "During the May 2026 arrest, Vance complied with verbal de-escalation once separated from the doorway.",
+            citation: "HPD-26-051488",
+            quote: "Vance complied with verbal de-escalation once separated from the doorway"
+          },
+          {
+            keywords: ["escape", "fled", "alley", "balcony", "foot"],
+            answer: "In October 2026, Vance fled on foot toward Sunset Rd. Premise hazard notes rear balcony overlooks the east alley.",
+            citation: "CAD-2026-09305",
+            quote: "SUBJ LEFT ON FOOT TOWARD SUNSET RD"
+          }
+        ],
+        sources: [
+          {
+            id: "HPD-26-101904",
+            type: "RMS",
+            title: "RMS Report — Violation of Temporary Protection Order",
+            timestamp: "2026-10-19 20:15",
+            text: "Victim Elena Reyes reported Marcus Vance standing outside Unit 204 violating active TPO #TPO-26-8841 (valid through Aug 2027). Vance fled on foot prior to officer arrival. Area check negative; report forwarded for warrant review."
+          },
+          {
+            id: "CAD-2026-09305",
+            type: "CAD",
+            title: "CAD Dispatch Log — 415-V (Priority 1)",
+            timestamp: "2026-10-19 19:45",
+            text: "19:45:22 [DISP-21] RP CALLING FROM 702-555-0148 / STATES SUBJ MARCUS VANCE IN PARKING LOT NEAR APT 204\n19:46:05 [DISP-21] RP STATES ACTIVE TPO ISSUED AUG 2026 / SUBJ LEFT ON FOOT TOWARD SUNSET RD"
+          },
+          {
+            id: "HPD-26-051488",
+            type: "RMS",
+            title: "RMS Report — Domestic Battery / CCW Arrest",
+            timestamp: "2026-05-14 23:05",
+            text: "Officers responded to 412 Sunset Vista Dr Unit 204 regarding a domestic disturbance. Contacted Marcus Vance in the exterior hallway. A pat-down yielded an unloaded 9mm handgun in his waistband. Vance complied with verbal de-escalation once separated from the doorway and was arrested without further incident."
+          },
+          {
+            id: "CAD-2026-04112",
+            type: "CAD",
+            title: "CAD Dispatch Log — 415-D (Priority 1)",
+            timestamp: "2026-05-14 22:18",
+            text: "22:18:15 [DISP-14] RP (ELENA REYES) STATES EX-BF MARC VANCE POUNDING ON DOOR APT 204 / YELLING\n22:19:02 [DISP-14] RP ADV SUBJ POSS HAS 9MM IN WAISTBAND / NO SHOTS FIRED / RP LOCKED IN BEDROOM\n22:24:40 [DISP-14] UNITS 4B12 & 4B15 ON SCENE / SUBJ DETAINED IN HALLWAY"
+          }
+        ]
+      },
+
+      scenario2: {
+        id: "scenario2",
+        address: "885 Horizon Ridge Pkwy, Apt 112, Henderson, NV 89012",
+        street_number: "885",
+        street_name: "Horizon Ridge Pkwy",
+        unit_number: "Apt 112",
+        latency: "1.2s • Local SQLite + Ollama",
+        unitIsolationNotice: null,
+        alerts: [
+          { type: "hazard", label: "CRISIS / DE-ESCALATION NOTE ON FILE" },
+          { type: "hazard", label: "NO SIRENS / NO FLASHING LIGHTS" },
+          { type: "hazard", label: "EMERGENCY CONTACT: SARAH CHEN (SISTER)" }
+        ],
+        spokenBrief:
+          "Welfare check at 885 Horizon Ridge, Apartment 112. Subject David Chen has two prior mental health contacts with zero weapons history. Caution: sirens and flashing lights escalate agitation. Responds calmly to a single officer using a soft voice. Sister Sarah Chen is listed as emergency contact.",
+        bullets: [
+          {
+            text: "Two prior welfare checks for David Chen in March and August 2026; both reports confirm no history of weapons or violence.",
+            citation: "HPD-26-084419",
+            quote: "no history of weapons or physical aggression."
+          },
+          {
+            text: "Approaching with overhead lights or sirens significantly increases agitation; officers should stage quietly.",
+            citation: "HPD-26-031102",
+            quote: "Overhead emergency lights and sirens noticeably escalated Chen's agitation."
+          },
+          {
+            text: "Chen responds best to a single officer speaking in a calm, low voice at the doorway.",
+            citation: "HPD-26-084419",
+            quote: "responded calmly to a single officer using a soft voice"
+          },
+          {
+            text: "Sister Sarah Chen (702-555-0199) is the designated family contact and previously assisted with voluntary transport.",
+            citation: "CAD-2026-06120",
+            quote: "SISTER SARAH CHEN (702-555-0199) EN ROUTE TO ASSIST"
+          }
+        ],
+        quickChips: ["De-escalation notes?", "Prior weapons?", "Emergency contact?"],
+        qaMap: [
+          {
+            keywords: ["de-escalation", "calm", "siren", "light", "voice"],
+            answer: "Kill sirens and flashing lights before arrival. Chen responds calmly to a single officer using a soft voice.",
+            citation: "HPD-26-084419",
+            quote: "responded calmly to a single officer using a soft voice"
+          },
+          {
+            keywords: ["weapon", "gun", "knife", "violent"],
+            answer: "No weapons history. Both 2026 welfare reports confirm no history of weapons or physical aggression.",
+            citation: "HPD-26-084419",
+            quote: "no history of weapons or physical aggression."
+          },
+          {
+            keywords: ["contact", "sister", "family", "sarah"],
+            answer: "Sister Sarah Chen (702-555-0199) is the listed emergency contact and previously assisted on scene.",
+            citation: "CAD-2026-06120",
+            quote: "SISTER SARAH CHEN (702-555-0199) EN ROUTE TO ASSIST"
+          }
+        ],
+        sources: [
+          {
+            id: "HPD-26-084419",
+            type: "RMS",
+            title: "RMS Report — Welfare Check / CIT Follow-Up",
+            timestamp: "2026-08-11 16:40",
+            text: "Contacted David Chen at 885 Horizon Ridge Pkwy Apt 112 following a family welfare request. Consistent with March contact, subject has no history of weapons or physical aggression. Chen responded calmly to a single officer using a soft voice and agreed to speak with his sister Sarah Chen."
+          },
+          {
+            id: "CAD-2026-06120",
+            type: "CAD",
+            title: "CAD Dispatch Log — Welfare Check (Priority 2)",
+            timestamp: "2026-08-11 15:52",
+            text: "15:52:10 [DISP-04] RP (SARAH CHEN) REQ WELFARE CHECK ON BROTHER DAVID CHEN APT 112\n15:53:01 [DISP-04] RP ADV NO WEAPONS / LOUD NOISE TRIGGERS PANIC\n16:04:18 [DISP-04] SISTER SARAH CHEN (702-555-0199) EN ROUTE TO ASSIST"
+          },
+          {
+            id: "HPD-26-031102",
+            type: "RMS",
+            title: "RMS Report — Mental Health Crisis Contact",
+            timestamp: "2026-03-22 11:15",
+            text: "Responded to Apt 112 for a welfare check on David Chen. Overhead emergency lights and sirens noticeably escalated Chen's agitation. Once units turned off lights and stepped back, Chen opened the door voluntarily and was evaluated without incident."
+          }
+        ]
+      },
+
+      scenario3: {
+        id: "scenario3",
+        address: "2100 W Warm Springs Rd, Ste C, Henderson, NV 89014",
+        street_number: "2100",
+        street_name: "W Warm Springs Rd",
+        unit_number: "Ste C",
+        latency: "1.6s • Local SQLite + Ollama",
+        unitIsolationNotice: null,
+        alerts: [
+          { type: "critical", label: "REPEAT COMMERCIAL BURGLARY TARGET (2 PRIOR)" },
+          { type: "critical", label: "LINKED VEHICLE: SILVER SEDAN (PARTIAL PLATE)" },
+          { type: "hazard", label: "ESCAPE ROUTE: REAR LOADING DOCK -> DRAINAGE WASH" },
+          { type: "hazard", label: "ALARM PANEL: INSIDE EAST SERVICE DOOR" }
+        ],
+        spokenBrief:
+          "Priority 1 burglary at 2100 West Warm Springs, Suite C. Two prior after-hours break-ins linked to a silver sedan. Suspect previously fled on foot through the rear loading dock toward the drainage wash. Recommend perimeter unit on the rear wash. Alarm panel is inside the east service door.",
+        bullets: [
+          {
+            text: "Suite C was targeted in two prior after-hours commercial burglaries in February and July 2026 via forced rear-door entry.",
+            citation: "HPD-26-071530",
+            quote: "Second after-hours forced entry through the rear service door in five months."
+          },
+          {
+            text: "Surveillance from both incidents captured an older silver four-door sedan staged in the adjacent strip-mall lot.",
+            citation: "HPD-26-020911",
+            quote: "CCTV showed an older silver 4-door sedan parked along the west curb"
+          },
+          {
+            text: "During the July 2026 response, a lone suspect fled on foot out the rear loading dock into the concrete drainage wash.",
+            citation: "HPD-26-071530",
+            quote: "suspect fled on foot out the rear loading dock toward the concrete drainage wash."
+          },
+          {
+            text: "Building keyholder notes confirm the main alarm panel is located immediately inside the east service door.",
+            citation: "CAD-2026-05501",
+            quote: "ALARM PANEL LOCATED INSIDE EAST SERVICE DOOR"
+          }
+        ],
+        quickChips: ["Escape route?", "Suspect vehicle?", "Alarm panel location?"],
+        qaMap: [
+          {
+            keywords: ["escape", "fled", "dock", "wash", "perimeter", "rear"],
+            answer: "Suspect previously fled on foot out the rear loading dock toward the concrete drainage wash.",
+            citation: "HPD-26-071530",
+            quote: "suspect fled on foot out the rear loading dock toward the concrete drainage wash."
+          },
+          {
+            keywords: ["vehicle", "car", "sedan", "plate", "silver"],
+            answer: "Both prior burglaries were linked to an older silver 4-door sedan parked along the west curb.",
+            citation: "HPD-26-020911",
+            quote: "CCTV showed an older silver 4-door sedan parked along the west curb"
+          },
+          {
+            keywords: ["alarm", "panel", "door", "east"],
+            answer: "The alarm panel is located immediately inside the east service door.",
+            citation: "CAD-2026-05501",
+            quote: "ALARM PANEL LOCATED INSIDE EAST SERVICE DOOR"
+          }
+        ],
+        sources: [
+          {
+            id: "HPD-26-071530",
+            type: "RMS",
+            title: "RMS Report — 459 Commercial Burglary",
+            timestamp: "2026-07-15 03:20",
+            text: "Second after-hours forced entry through the rear service door in five months. As patrol units arrived on the front apron, a lone suspect fled on foot out the rear loading dock toward the concrete drainage wash. Pry marks matched the February incident."
+          },
+          {
+            id: "CAD-2026-05501",
+            type: "CAD",
+            title: "CAD Dispatch Log — 459-A Commercial Alarm",
+            timestamp: "2026-07-15 02:58",
+            text: "02:58:12 [DISP-09] AUDIBLE BURG ALARM / MOTION ZONE 3 REAR LOADING DOCK STE C\n02:59:04 [DISP-09] KEYHOLDER ADV ALARM PANEL LOCATED INSIDE EAST SERVICE DOOR\n03:03:40 [DISP-09] UNIT 2A04 OBS SUBJ RUNNING SOUTH INTO WASH / K9 REQ"
+          },
+          {
+            id: "HPD-26-020911",
+            type: "RMS",
+            title: "RMS Report — 459 Commercial Burglary",
+            timestamp: "2026-02-09 04:10",
+            text: "Unknown suspect pried rear service door to 2100 W Warm Springs Rd Ste C and removed boxed electronics. CCTV showed an older silver 4-door sedan parked along the west curb with headlights off for 12 minutes prior to entry."
+          }
+        ]
+      }
+    };
+
+    /* ==========================================================================
+       APPLICATION STATE & DOM REFERENCES
+       ========================================================================== */
+    let currentScenarioKey = "scenario1";
+    let isLiveMode = false;
+    let activeScenarioData = SCENARIOS.scenario1;
+
+    const scenarioSelect = document.getElementById("scenarioSelect");
+    const latencyBadge = document.getElementById("latencyBadge");
+    const offlineBadge = document.getElementById("offlineBadge");
+    const btnDemoMode = document.getElementById("btnDemoMode");
+    const btnLiveMode = document.getElementById("btnLiveMode");
+    const liveNotice = document.getElementById("liveNotice");
+
+    const addressMeta = document.getElementById("addressMeta");
+    const alertChips = document.getElementById("alertChips");
+    const spokenScriptText = document.getElementById("spokenScriptText");
+    const summaryBullets = document.getElementById("summaryBullets");
+    const quickChips = document.getElementById("quickChips");
+    const queryForm = document.getElementById("queryForm");
+    const queryInput = document.getElementById("queryInput");
+    const queryAnswer = document.getElementById("queryAnswer");
+
+    const unitNotice = document.getElementById("unitNotice");
+    const recordCountMeta = document.getElementById("recordCountMeta");
+    const sourceRecordsContainer = document.getElementById("sourceRecordsContainer");
+
+    const btnPlayVoice = document.getElementById("btnPlayVoice");
+    const btnStopVoice = document.getElementById("btnStopVoice");
+    const speakingStatus = document.getElementById("speakingStatus");
+
+    /* ==========================================================================
+       VOICE SYNTHESIS (WEB SPEECH API) + INSTANT SPACEBAR MUTE
+       ========================================================================== */
+    function stopAudio() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      speakingStatus.classList.remove("active");
+    }
+
+    function playVoiceBrief(textToSpeak) {
+      stopAudio();
+      if (!("speechSynthesis" in window)) {
+        speakingStatus.textContent = "Browser Speech Synthesis unavailable.";
+        speakingStatus.classList.add("active");
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(textToSpeak || activeScenarioData.spokenBrief);
+      utterance.rate = 1.06; // Crisp radio cadence
+      utterance.pitch = 0.98;
+
+      utterance.onstart = () => {
+        speakingStatus.classList.add("active");
+      };
+      utterance.onend = () => {
+        speakingStatus.classList.remove("active");
+      };
+      utterance.onerror = () => {
+        speakingStatus.classList.remove("active");
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    btnPlayVoice.addEventListener("click", () => playVoiceBrief(activeScenarioData.spokenBrief));
+    btnStopVoice.addEventListener("click", stopAudio);
+
+    // Bind Spacebar anywhere outside text inputs to immediately cut off audio
+    window.addEventListener("keydown", (event) => {
+      if (event.code === "Space" && document.activeElement !== queryInput) {
+        event.preventDefault();
+        stopAudio();
+      }
+    });
+
+    /* ==========================================================================
+       RENDER SCENARIO DATA
+       ========================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderScenario(data) {
+      stopAudio();
+      activeScenarioData = data;
+
+      addressMeta.textContent = `${data.address.toUpperCase()} • UNIT-ISOLATED LOOKUP`;
+      latencyBadge.textContent = data.latency || "1.4s • Local SQLite + Ollama";
+
+      // 1. Deterministic Alerts
+      alertChips.innerHTML = data.alerts
+        .map(
+          (a) =>
+            `<span class="alert-chip ${a.type === "critical" ? "critical" : "hazard"}">${
+              a.type === "critical" ? "▲" : "◆"
+            } ${escapeHtml(a.label)}</span>`
+        )
+        .join("");
+
+      // 2. Spoken Script
+      spokenScriptText.textContent = data.spokenBrief;
+
+      // 3. Grounded Summary Bullets
+      summaryBullets.innerHTML = data.bullets
+        .map(
+          (b, idx) => `
+          <li class="bullet-item">
+            <div class="bullet-text">
+              ${escapeHtml(b.text)}
+              <button
+                type="button"
+                class="citation-pill"
+                data-source-id="${escapeHtml(b.citation)}"
+                data-quote="${escapeHtml(b.quote)}"
+                title="Verify in raw source record"
+              >[${escapeHtml(b.citation)}]</button>
+            </div>
+          </li>`
+        )
+        .join("");
+
+      // 4. Quick Follow-Up Chips
+      quickChips.innerHTML = (data.quickChips || [])
+        .map((q) => `<button type="button" class="quick-chip" data-query="${escapeHtml(q)}">${escapeHtml(q)}</button>`)
+        .join("");
+
+      queryAnswer.classList.remove("visible");
+      queryAnswer.innerHTML = "";
+      queryInput.value = "";
+
+      // 5. Unit Isolation Notice
+      if (data.unitIsolationNotice) {
+        unitNotice.textContent = `✓ ${data.unitIsolationNotice}`;
+        unitNotice.classList.add("visible");
+      } else {
+        unitNotice.classList.remove("visible");
+      }
+
+      // 6. Raw Source Records
+      recordCountMeta.textContent = `${data.sources.length} SOURCE RECORDS`;
+      renderSourceCards(data.sources, null, null);
+    }
+
+    function renderSourceCards(sources, targetId, highlightQuote) {
+      sourceRecordsContainer.innerHTML = sources
+        .map((src) => {
+          let bodyHtml = escapeHtml(src.text);
+          const isTarget = targetId && src.id === targetId;
+
+          if (isTarget && highlightQuote) {
+            const safeQuote = escapeHtml(highlightQuote);
+            if (bodyHtml.includes(safeQuote)) {
+              bodyHtml = bodyHtml.replace(
+                safeQuote,
+                `<mark class="verbatim-hit">${safeQuote}</mark>`
+              );
+            }
+          }
+
+          return `
+            <article class="source-card ${isTarget ? "active-target" : ""}" id="src-${escapeHtml(src.id)}">
+              <div class="source-card-header">
+                <div>
+                  <span class="source-type-tag ${src.type === "CAD" ? "tag-cad" : "tag-rms"}">${escapeHtml(src.type)}</span>
+                  <span class="source-id" style="margin-left:6px;">${escapeHtml(src.id)}</span>
+                </div>
+                <span class="source-meta">${escapeHtml(src.timestamp)}</span>
+              </div>
+              <div style="font-size:0.8rem; font-weight:600; color:#f8fafc;">${escapeHtml(src.title)}</div>
+              <div class="source-text ${src.type === "CAD" ? "cad-mono" : ""}">${bodyHtml}</div>
+            </article>
+          `;
+        })
+        .join("");
+
+      if (targetId) {
+        const el = document.getElementById(`src-${targetId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+    }
+
+    /* ==========================================================================
+       CITATION CLICK HANDLER (LEFT -> RIGHT VERIFICATION)
+       ========================================================================== */
+    document.addEventListener("click", (event) => {
+      const pill = event.target.closest(".citation-pill");
+      if (pill) {
+        const sourceId = pill.getAttribute("data-source-id");
+        const quote = pill.getAttribute("data-quote");
+        renderSourceCards(activeScenarioData.sources, sourceId, quote);
+        return;
+      }
+
+      const chip = event.target.closest(".quick-chip");
+      if (chip) {
+        const q = chip.getAttribute("data-query");
+        queryInput.value = q;
+        handleFollowUpQuery(q);
+      }
+    });
+
+    /* ==========================================================================
+       FOLLOW-UP QUERY HANDLER (DEMO MODE OR LIVE LOCALHOST)
+       ========================================================================== */
+    async function handleFollowUpQuery(question) {
+      const cleanQ = question.trim();
+      if (!cleanQ) return;
+
+      if (isLiveMode) {
+        queryAnswer.innerHTML = `<span style="color:#94a3b8;">Querying local Ollama (127.0.0.1:8000)...</span>`;
+        queryAnswer.classList.add("visible");
+        try {
+          const res = await fetch("http://127.0.0.1:8000/api/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              street_number: activeScenarioData.street_number,
+              street_name: activeScenarioData.street_name,
+              unit_number: activeScenarioData.unit_number,
+              question: cleanQ
+            })
+          });
+          if (!res.ok) throw new Error("Localhost server returned an error.");
+          const data = await res.json();
+          queryAnswer.innerHTML = `
+            <strong>Local Ollama Answer:</strong> ${escapeHtml(data.answer)}
+            ${
+              data.source_case_number
+                ? `<button type="button" class="citation-pill" data-source-id="${escapeHtml(
+                    data.source_case_number
+                  )}" data-quote="${escapeHtml(data.verbatim_quote || "")}">[${escapeHtml(
+                    data.source_case_number
+                  )}]</button>`
+                : ""
+            }
+          `;
+          return;
+        } catch (err) {
+          // Graceful fallback to built-in demo Q&A if localhost isn't running
+        }
+      }
+
+      const lower = cleanQ.toLowerCase();
+      const match = (activeScenarioData.qaMap || []).find((entry) =>
+        entry.keywords.some((kw) => lower.includes(kw))
+      );
+
+      if (match) {
+        queryAnswer.innerHTML = `
+          <strong>Grounded Answer:</strong> ${escapeHtml(match.answer)}
+          <button
+            type="button"
+            class="citation-pill"
+            data-source-id="${escapeHtml(match.citation)}"
+            data-quote="${escapeHtml(match.quote)}"
+          >[${escapeHtml(match.citation)}]</button>
+        `;
+      } else {
+        queryAnswer.innerHTML = `<strong>No Verified Match:</strong> That detail does not appear in the active unit's CAD or RMS records. Try asking about <em>weapons</em>, <em>gate codes</em>, <em>de-escalation</em>, or <em>escape routes</em>.`;
+      }
+      queryAnswer.classList.add("visible");
+    }
+
+    queryForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleFollowUpQuery(queryInput.value);
+    });
+
+    /* ==========================================================================
+       LIVE LOCALHOST MODE vs DEMO MODE
+       ========================================================================== */
+    async function loadScenario(key) {
+      currentScenarioKey = key;
+      const baseData = SCENARIOS[key];
+
+      if (!isLiveMode) {
+        renderScenario(baseData);
+        return;
+      }
+
+      latencyBadge.textContent = "Querying 127.0.0.1:8000...";
+      try {
+        const res = await fetch("http://127.0.0.1:8000/api/brief", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            street_number: baseData.street_number,
+            street_name: baseData.street_name,
+            unit_number: baseData.unit_number
+          })
+        });
+        if (!res.ok) throw new Error("Backend error");
+        const live = await res.json();
+
+        renderScenario({
+          ...baseData,
+          latency: `${(live.latency_ms / 1000).toFixed(2)}s • Live Local Ollama`,
+          alerts: live.alerts.length ? live.alerts : baseData.alerts,
+          spokenBrief: live.spoken_brief || baseData.spokenBrief,
+          bullets: live.bullets && live.bullets.length ? live.bullets : baseData.bullets,
+          sources: live.sources && live.sources.length ? live.sources : baseData.sources
+        });
+      } catch (err) {
+        renderScenario({
+          ...baseData,
+          latency: "Fallback (Localhost Offline) • Demo Data"
+        });
+      }
+    }
+
+    scenarioSelect.addEventListener("change", (e) => loadScenario(e.target.value));
+
+    btnDemoMode.addEventListener("click", () => {
+      isLiveMode = false;
+      btnDemoMode.classList.add("active");
+      btnLiveMode.classList.remove("active");
+      liveNotice.classList.remove("visible");
+      offlineBadge.textContent = "● 100% OFFLINE";
+      loadScenario(currentScenarioKey);
+    });
+
+    btnLiveMode.addEventListener("click", () => {
+      isLiveMode = true;
+      btnLiveMode.classList.add("active");
+      btnDemoMode.classList.remove("active");
+      liveNotice.classList.add("visible");
+      offlineBadge.textContent = "● LOCALHOST:8000";
+      loadScenario(currentScenarioKey);
+    });
+
+    // Initial boot
+    renderScenario(SCENARIOS.scenario1);
+  </script>
+</body>
+</html>

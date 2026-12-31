@@ -1,0 +1,3477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pre-Arrival Briefing v3 // Patrol Car Screen</title>
+  <style>
+    /* ==========================================================================
+       RUGGEDIZED PATROL-CAR DARK MODE DESIGN TOKENS (100% OFFLINE / ZERO CDN)
+       ========================================================================== */
+    :root {
+      --bg-obsidian: #090d13;
+      --bg-panel: #121821;
+      --bg-panel-elevated: #17202c;
+      --bg-input: #0c1118;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-cyan: #06b6d4;
+      --accent-cyan-hover: #22d3ee;
+      --accent-blue: #3b82f6;
+      --accent-blue-bg: rgba(59, 130, 246, 0.16);
+      --accent-blue-border: rgba(59, 130, 246, 0.45);
+
+      --alert-red: #ef4444;
+      --alert-red-bg: rgba(239, 68, 68, 0.16);
+      --alert-red-border: rgba(239, 68, 68, 0.55);
+
+      --alert-amber: #f59e0b;
+      --alert-amber-bg: rgba(245, 158, 11, 0.15);
+      --alert-amber-border: rgba(245, 158, 11, 0.5);
+
+      --status-green: #10b981;
+      --status-green-bg: rgba(16, 185, 129, 0.14);
+      --status-green-border: rgba(16, 185, 129, 0.45);
+
+      --neutral-bg: rgba(100, 116, 139, 0.18);
+      --neutral-border: rgba(148, 163, 184, 0.45);
+
+      --highlight-bg: rgba(250, 204, 21, 0.28);
+      --highlight-border: #facc15;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", Courier, monospace;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mdt-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1640px;
+      margin: 0 auto;
+      padding: 12px 16px 16px;
+      gap: 12px;
+    }
+
+    /* TOP STATUS BAR */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 0.94rem; font-weight: 700; letter-spacing: 0.06em;
+      color: var(--text-primary); white-space: nowrap;
+    }
+    .brand-title span { color: var(--accent-cyan); }
+
+    .scenario-control {
+      flex: 1 1 340px;
+      max-width: 600px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .scenario-label {
+      font-family: var(--font-mono); font-size: 0.72rem;
+      color: var(--text-secondary); white-space: nowrap;
+    }
+    .scenario-select {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      cursor: pointer;
+      outline: none;
+    }
+    .scenario-select:focus { border-color: var(--accent-cyan); }
+
+    .status-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 0.71rem; font-weight: 700;
+      letter-spacing: 0.04em; padding: 5px 9px; border-radius: 6px; white-space: nowrap;
+    }
+    .badge-offline {
+      background: var(--status-green-bg); color: #34d399;
+      border: 1px solid var(--status-green-border);
+    }
+    .badge-offline.fallback {
+      background: var(--alert-amber-bg); color: #fcd34d;
+      border: 1px solid var(--alert-amber-border);
+    }
+    .badge-latency {
+      background: var(--bg-panel-elevated); color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mode-toggle {
+      display: inline-flex; align-items: center;
+      background: var(--bg-input); border: 1px solid var(--border-strong);
+      border-radius: 6px; padding: 2px; gap: 2px;
+    }
+    .mode-btn {
+      background: transparent; border: none; color: var(--text-secondary);
+      font-family: var(--font-mono); font-size: 0.69rem; font-weight: 600;
+      padding: 4px 8px; border-radius: 4px; cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .mode-btn.active { background: var(--accent-blue); color: #ffffff; }
+
+    .btn-json {
+      background: var(--bg-panel-elevated);
+      color: var(--accent-cyan-hover);
+      border: 1px solid rgba(6, 182, 212, 0.45);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    .btn-json:hover { background: rgba(6, 182, 212, 0.18); }
+
+    /* ZONE 1: DETERMINISTIC ALERT BANNER */
+    .alert-banner {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--alert-red);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .alert-banner.neutral-accent { border-left-color: #94a3b8; }
+    .alert-banner.amber-accent { border-left-color: var(--alert-amber); }
+
+    .alert-banner-header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px;
+    }
+    .alert-meta-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .meta-pill {
+      font-family: var(--font-mono); font-size: 0.69rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .meta-pill.p1 { background: var(--alert-red-bg); color: #fca5a5; border: 1px solid var(--alert-red-border); }
+    .meta-pill.p2 { background: var(--alert-amber-bg); color: #fde68a; border: 1px solid var(--alert-amber-border); }
+    .meta-pill.status { background: var(--accent-blue-bg); color: #bfdbfe; border: 1px solid var(--accent-blue-border); }
+    .meta-pill.unit { background: var(--bg-input); color: var(--text-secondary); border: 1px solid var(--border-strong); }
+
+    .section-kicker {
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.06em; color: var(--text-secondary);
+    }
+    .alert-banner-header .section-kicker { color: #fca5a5; }
+    .alert-banner.neutral-accent .alert-banner-header .section-kicker { color: #cbd5e1; }
+    .alert-banner.amber-accent .alert-banner-header .section-kicker { color: #fde68a; }
+
+    .alert-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .alert-chip {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700;
+      padding: 6px 10px; border-radius: 6px; cursor: pointer;
+      transition: filter 0.15s, opacity 0.15s;
+    }
+    .alert-chip:hover { filter: brightness(1.12); }
+    .alert-chip.critical {
+      background: var(--alert-red-bg); color: #fecaca;
+      border: 1px solid var(--alert-red-border);
+    }
+    .alert-chip.hazard {
+      background: var(--alert-amber-bg); color: #fde68a;
+      border: 1px solid var(--alert-amber-border);
+    }
+    .alert-chip.neutral {
+      background: var(--neutral-bg); color: #e2e8f0;
+      border: 1px solid var(--neutral-border);
+    }
+    .alert-chip.cleared {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+    .chip-age {
+      font-size: 0.67rem; font-weight: 600;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 1px 6px; border-radius: 4px; color: #f8fafc;
+    }
+    .chip-age.expired { color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+
+    .verify-actions { display: inline-flex; gap: 4px; margin-left: 4px; }
+    .btn-verify {
+      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700;
+      padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border-strong);
+      background: rgba(9, 13, 19, 0.85); color: var(--text-secondary);
+      cursor: pointer; text-decoration: none !important;
+    }
+    .btn-verify.active-keep { background: #065f46; color: #a7f3d0; border-color: #10b981; }
+    .btn-verify.active-clear { background: #7f1d1d; color: #fecaca; border-color: #ef4444; }
+
+    /* ZONE 2: MAIN 2-COLUMN SPLIT VIEW */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+    @media (max-width: 1020px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-panel-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .panel-body {
+      padding: 14px;
+      display: flex; flex-direction: column; gap: 14px;
+      flex: 1; overflow-y: auto;
+    }
+
+    /* VOICE PANEL */
+    .voice-panel {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .voice-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .voice-buttons { grid-template-columns: 1fr; } }
+
+    .btn-play {
+      background: linear-gradient(135deg, #0891b2, #059669);
+      color: #ffffff;
+      border: 1px solid rgba(34, 211, 238, 0.5);
+      border-radius: 6px; padding: 11px 14px;
+      font-family: var(--font-mono); font-size: 0.84rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-play:hover { filter: brightness(1.12); }
+
+    .btn-stop {
+      background: #991b1b; color: #ffffff; border: 1px solid #ef4444;
+      border-radius: 6px; padding: 11px 14px;
+      font-family: var(--font-mono); font-size: 0.84rem; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-stop:hover { background: #b91c1c; }
+
+    .speaking-status {
+      display: none; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 0.75rem; color: #34d399;
+    }
+    .speaking-status.active { display: flex; }
+    .speaking-status.unsupported { color: #fcd34d; }
+    .speaking-status.unsupported .wave-bars { display: none; }
+
+    .wave-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; }
+    .wave-bars span {
+      width: 3px; background: #34d399; border-radius: 2px;
+      animation: wavePulse 0.8s infinite ease-in-out;
+    }
+    .wave-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bars span:nth-child(4) { animation-delay: 0.45s; }
+    @keyframes wavePulse { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+
+    .voice-script-box {
+      background: rgba(15, 23, 42, 0.7);
+      border-left: 3px solid var(--accent-cyan);
+      padding: 8px 10px; border-radius: 4px;
+      font-size: 0.87rem; color: #e2e8f0;
+    }
+    .voice-script-label {
+      font-family: var(--font-mono); font-size: 0.67rem;
+      color: var(--accent-cyan); letter-spacing: 0.05em; margin-bottom: 4px;
+    }
+
+    /* SUMMARY BULLETS + RELIABILITY BADGES */
+    .summary-section { display: flex; flex-direction: column; gap: 8px; }
+    .bullet-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .bullet-item {
+      background: var(--bg-panel-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px; padding: 10px 12px;
+      font-size: 0.9rem; color: var(--text-primary);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .bullet-meta-row {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .rel-badge {
+      display: inline-flex; align-items: center;
+      font-family: var(--font-mono); font-size: 0.67rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+    }
+    .rel-verified { background: var(--accent-blue-bg); color: #93c5fd; border: 1px solid var(--accent-blue-border); }
+    .rel-officer { background: var(--status-green-bg); color: #6ee7b7; border: 1px solid var(--status-green-border); }
+    .rel-unconfirmed { background: var(--alert-amber-bg); color: #fde68a; border: 1px solid var(--alert-amber-border); }
+
+    .alias-tag {
+      font-family: var(--font-mono); font-size: 0.66rem;
+      background: rgba(139, 92, 246, 0.16); color: #c4b5fd;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      padding: 2px 7px; border-radius: 4px;
+    }
+
+    .citation-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--accent-blue-bg); color: #93c5fd;
+      border: 1px solid var(--accent-blue-border);
+      border-radius: 4px; padding: 2px 7px;
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;
+      cursor: pointer; transition: background 0.15s, color 0.15s;
+    }
+    .citation-pill:hover { background: var(--accent-blue); color: #ffffff; }
+
+    /* FOLLOW-UP QUERY */
+    .query-section {
+      margin-top: auto;
+      background: var(--bg-input); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .quick-chip {
+      background: var(--bg-panel-elevated); color: var(--text-secondary);
+      border: 1px solid var(--border-strong); border-radius: 999px;
+      padding: 4px 10px; font-family: var(--font-mono); font-size: 0.71rem; cursor: pointer;
+    }
+    .quick-chip:hover { border-color: var(--accent-cyan); color: var(--text-primary); }
+    .query-form { display: flex; gap: 8px; }
+    .query-input {
+      flex: 1; background: var(--bg-panel); color: var(--text-primary);
+      border: 1px solid var(--border-strong); border-radius: 6px;
+      padding: 8px 10px; font-size: 0.85rem; outline: none;
+    }
+    .query-input:focus { border-color: var(--accent-cyan); }
+    .btn-ask {
+      background: var(--accent-blue); color: #ffffff; border: none;
+      border-radius: 6px; padding: 8px 14px;
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-ask:hover { background: #2563eb; }
+    .query-answer {
+      display: none;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid var(--accent-blue-border);
+      border-radius: 6px; padding: 8px 10px;
+      font-size: 0.84rem; color: #e2e8f0;
+    }
+    .query-answer.visible { display: block; }
+    .fallback-note {
+      display: block; margin-bottom: 4px;
+      font-family: var(--font-mono); font-size: 0.69rem; color: #fcd34d;
+    }
+
+    /* RIGHT COLUMN: TABS */
+    .drawer-tabs { display: inline-flex; gap: 4px; }
+    .tab-btn {
+      background: var(--bg-input); color: var(--text-secondary);
+      border: 1px solid var(--border-strong); border-radius: 5px;
+      padding: 4px 10px; font-family: var(--font-mono); font-size: 0.71rem; font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent-cyan); color: #090d13; border-color: var(--accent-cyan);
+    }
+
+    .tab-pane { display: none; flex-direction: column; gap: 10px; }
+    .tab-pane.active { display: flex; }
+
+    /* UNIT ISOLATION + EXCLUDED RECORDS TOGGLE */
+    .unit-notice {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--status-green-border);
+      color: #6ee7b7; border-radius: 6px; padding: 8px 10px;
+      font-family: var(--font-mono); font-size: 0.73rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .btn-excluded {
+      background: transparent; color: #a7f3d0;
+      border: 1px solid var(--status-green-border);
+      border-radius: 4px; padding: 2px 8px;
+      font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; cursor: pointer;
+    }
+    .btn-excluded:hover { background: rgba(16, 185, 129, 0.2); }
+
+    .excluded-box {
+      display: none;
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px dashed var(--border-strong);
+      border-radius: 6px; padding: 10px;
+      font-size: 0.8rem; color: var(--text-secondary);
+      flex-direction: column; gap: 6px;
+    }
+    .excluded-box.open { display: flex; }
+
+    /* SOURCE / DETAIL CARDS */
+    .source-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px; padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 6px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .source-card.active-target {
+      border-color: var(--highlight-border);
+      box-shadow: 0 0 0 1px var(--highlight-border), 0 0 14px rgba(250, 204, 21, 0.2);
+    }
+    .source-card.ambiguous-card {
+      border-color: var(--alert-amber-border);
+      background: rgba(245, 158, 11, 0.06);
+    }
+    .source-card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 6px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px;
+    }
+    .source-id { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; color: #93c5fd; }
+    .source-meta { font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+
+    .source-type-tag {
+      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700;
+      padding: 2px 6px; border-radius: 4px;
+    }
+    .tag-cad { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .tag-rms { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.4); }
+    .tag-haz { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .tag-stm { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .tag-evd { background: rgba(6, 182, 212, 0.15); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.4); }
+
+    .evd-status {
+      font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px;
+    }
+    .evd-secured { background: var(--status-green-bg); color: #6ee7b7; border: 1px solid var(--status-green-border); }
+    .evd-requested { background: var(--accent-blue-bg); color: #93c5fd; border: 1px solid var(--accent-blue-border); }
+    .evd-pending { background: var(--alert-amber-bg); color: #fde68a; border: 1px solid var(--alert-amber-border); }
+    .evd-none { background: var(--neutral-bg); color: #cbd5e1; border: 1px solid var(--neutral-border); }
+
+    .source-text { font-size: 0.85rem; color: #cbd5e1; white-space: pre-wrap; line-height: 1.5; }
+    .source-text.cad-mono { font-family: var(--font-mono); font-size: 0.77rem; color: #e2e8f0; }
+
+    .sub-section-title {
+      font-family: var(--font-mono); font-size: 0.71rem; font-weight: 700;
+      color: var(--accent-cyan); letter-spacing: 0.05em;
+      padding-top: 4px; border-top: 1px solid var(--border-subtle);
+    }
+    .sub-section-title:first-child { border-top: none; padding-top: 0; }
+
+    mark.verbatim-hit {
+      background: var(--highlight-bg); color: #fef08a;
+      border-bottom: 2px solid var(--highlight-border);
+      padding: 1px 3px; border-radius: 3px; font-weight: 600;
+    }
+
+    .live-notice {
+      display: none;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid var(--accent-blue-border);
+      color: #bfdbfe; border-radius: 6px; padding: 8px 12px;
+      font-family: var(--font-mono); font-size: 0.73rem;
+    }
+    .live-notice.visible { display: block; }
+    .live-notice.fallback {
+      background: var(--alert-amber-bg);
+      border-color: var(--alert-amber-border);
+      color: #fde68a;
+    }
+
+    /* JSON MODAL */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(3, 6, 12, 0.8); z-index: 1000;
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 720px; max-height: 90vh;
+      background: var(--bg-panel); border: 1px solid var(--border-strong);
+      border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-header {
+      padding: 12px 16px; background: var(--bg-panel-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-body {
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+      overflow-y: auto;
+    }
+    .modal-textarea {
+      width: 100%; height: 260px;
+      background: var(--bg-input); color: #e2e8f0;
+      border: 1px solid var(--border-strong); border-radius: 6px;
+      padding: 10px; font-family: var(--font-mono); font-size: 0.75rem;
+      resize: vertical; outline: none;
+    }
+    .modal-textarea:focus { border-color: var(--accent-cyan); }
+    .modal-footer {
+      padding: 10px 16px; border-top: 1px solid var(--border-subtle);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .modal-error {
+      display: none; color: #fca5a5; background: var(--alert-red-bg);
+      border: 1px solid var(--alert-red-border); border-radius: 6px;
+      padding: 7px 10px; font-family: var(--font-mono); font-size: 0.73rem;
+    }
+    .modal-error.visible { display: block; }
+
+    /* VIEW SWITCH + DRIVING VIEW */
+    .view-toggle { display:inline-flex; background:var(--bg-input); border:1px solid var(--border-strong); border-radius:8px; padding:3px; gap:3px; }
+    .view-btn { background:transparent; border:none; color:var(--text-secondary); font-family:var(--font-sans); font-size:0.92rem; font-weight:700; padding:8px 16px; border-radius:6px; cursor:pointer; }
+    .view-btn.active { background:#f1f5f9; color:#0b0f15; }
+    .view-btn:focus-visible, .d-btn:focus-visible { outline:3px solid #60a5fa; outline-offset:2px; }
+    body.view-drive .detail-only { display:none !important; }
+    body.view-detail .drive { display:none; }
+    .drive { flex:1; display:grid; grid-template-columns:minmax(260px,28%) 1fr; border-radius:var(--radius); overflow:hidden; border:1px solid var(--border-subtle); }
+    .d-call { background:#1f2630; padding:24px 22px; display:flex; flex-direction:column; gap:18px; }
+    .d-call h2 { font-size:1.1rem; }
+    .d-meta { display:grid; grid-template-columns:auto 1fr; gap:8px 16px; font-size:1rem; border-block:1px solid #3b4656; padding:16px 0; }
+    .d-meta dt { color:#a3afbf; } .d-meta dd { color:#f1f5f9; }
+    .d-notes { list-style:none; display:flex; flex-direction:column; gap:12px; font-size:1.05rem; }
+    .d-notes li { display:grid; grid-template-columns:52px 1fr; gap:8px; }
+    .d-notes time { color:#a3afbf; font-variant-numeric:tabular-nums; }
+    .d-notes li.new { background:#1d4ed8; border-radius:6px; padding:10px; margin:0 -10px; } .d-notes li.new time { color:#dbeafe; }
+    .d-foot { margin-top:auto; color:#a3afbf; font-size:0.85rem; }
+    .d-main { display:flex; flex-direction:column; background:#0b0f15; min-width:0; }
+    .d-head { padding:22px 32px 20px; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; }
+    .d-head h1 { font-size:2.1rem; line-height:1.2; } .d-head p { font-size:1.15rem; color:#cbd5e1; margin-top:4px; }
+    .d-time { color:#cbd5e1; font-size:1rem; }
+    .d-alert { background:#ffe500; color:#14140f; padding:28px 32px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+    .d-alert.info { background:#dbe3ec; }
+    .d-alert strong { display:block; font-size:clamp(1.9rem,3.2vw,2.9rem); line-height:1.2; font-weight:800; }
+    .d-alert span { display:block; font-size:1.3rem; font-weight:600; margin-top:8px; line-height:1.4; }
+    .d-btn { font-family:var(--font-sans); font-weight:700; font-size:1rem; border-radius:8px; padding:12px 18px; cursor:pointer; border:1px solid transparent; white-space:nowrap; }
+    .d-src { background:#fff; color:#14140f; border-color:#14140f; }
+    .d-voice { padding:28px 32px; flex:1; display:flex; flex-direction:column; gap:18px; justify-content:center; }
+    .d-voice p { font-size:clamp(1.5rem,2.2vw,2rem); line-height:1.5; font-weight:600; color:#f8fafc; }
+    .d-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .d-play { background:#f1f5f9; color:#0b0f15; } .d-stop { background:transparent; color:#fecaca; border-color:#ef4444; }
+    .d-state { color:#6ee7b7; font-size:1rem; }
+    .d-facts { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid #2a3442; }
+    .d-facts div { padding:18px 32px; } .d-facts div + div { border-left:1px solid #2a3442; }
+    .d-facts dt { color:#a3afbf; font-size:0.95rem; } .d-facts dd { font-size:1.25rem; font-weight:700; line-height:1.4; }
+    .d-actions { padding:16px 32px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; border-top:1px solid #2a3442; align-items:center; }
+    .d-upd { background:#1d4ed8; color:#fff; } .d-more { background:transparent; color:#e2e8f0; border-color:#64748b; }
+    @media (max-width:900px) { .drive { grid-template-columns:1fr; } .d-main { order:-1; } .d-alert { flex-direction:column; align-items:flex-start; } .d-facts { grid-template-columns:1fr; } .d-facts div + div { border-left:0; border-top:1px solid #2a3442; } .d-head,.d-alert,.d-voice,.d-facts div,.d-actions { padding-left:20px; padding-right:20px; } }
+
+    .scenario-select, .scenario-label { font-family:var(--font-sans); font-size:0.95rem; }
+    .day-head { font-size:1rem; font-weight:700; color:#facc15; padding-top:14px; }
+    .day-head:first-child { padding-top:0; }
+    .view-detail .bullet-item { padding:10px 0 12px; }
+    .d-voice p { font-size:clamp(1.4rem,1.95vw,1.8rem); }
+    .d-voice { padding-top:22px; padding-bottom:22px; }
+    @media (max-width:600px) { .brand-title { white-space:normal; } .top-bar, .scenario-control { min-width:0; max-width:100%; } .d-actions .d-btn { white-space:normal; } }
+    /* SIMPLER DETAIL VIEW */
+    .view-detail .voice-panel, .alert-meta-pills, #recordCountMeta, .alias-tag { display:none !important; }
+    .alert-banner { border:0; padding:14px 16px; }
+    .alert-banner .section-kicker { font-family:var(--font-sans); font-size:0.95rem; letter-spacing:0; }
+    .alert-chip { font-family:var(--font-sans); font-size:1rem; padding:8px 12px; }
+    .chip-age { font-size:0.85rem; background:none; padding:0; }
+    .chip-age.expired { border:0; }
+    .btn-verify { font-family:var(--font-sans); font-size:0.85rem; padding:4px 8px; }
+    .split-grid { grid-template-columns:1fr 1fr; align-items:start; }
+    .panel-header { background:none; padding:16px 20px 0; border:0; }
+    .panel-header .section-kicker { font-family:var(--font-sans); font-size:1.15rem; letter-spacing:0; color:var(--text-primary); }
+    .panel-header > .source-meta { display:none; }
+    .panel-body { padding:12px 20px 20px; gap:20px; overflow:visible; }
+    .summary-section > .section-kicker { display:none; }
+    .bullet-list { gap:0; }
+    .bullet-item { background:none; border:0; border-bottom:1px solid #2a3442; border-radius:0; padding:14px 0; font-size:1.08rem; gap:8px; }
+    .bullet-item:last-child { border-bottom:0; }
+    .bullet-meta-row { order:2; gap:12px; }
+    .rel-badge { font-family:var(--font-sans); font-size:0.9rem; font-weight:600; background:none; border:0; padding:0; }
+    .citation-pill { font-family:var(--font-sans); font-size:0.9rem; padding:5px 11px; }
+    .query-section { background:none; border:0; border-top:1px solid #2a3442; border-radius:0; padding:18px 0 0; margin-top:0; gap:10px; }
+    .query-section .section-kicker { font-family:var(--font-sans); font-size:1rem; letter-spacing:0; color:var(--text-primary); }
+    .quick-chip { font-family:var(--font-sans); font-size:0.92rem; padding:7px 13px; color:#e2e8f0; }
+    .query-input { font-size:1rem; padding:10px 12px; min-width:0; } .btn-ask { font-family:var(--font-sans); font-size:0.95rem; }
+    .query-answer { font-size:1.02rem; padding:12px 14px; }
+    .tab-btn { font-family:var(--font-sans); font-size:0.95rem; padding:8px 14px; }
+    .unit-notice { background:none; border:0; padding:0; font-family:var(--font-sans); font-size:0.95rem; color:var(--text-secondary); justify-content:flex-start; }
+    .btn-excluded { font-family:var(--font-sans); font-size:0.9rem; color:#e2e8f0; border-color:var(--border-strong); padding:4px 10px; }
+    .excluded-box { font-size:0.95rem; }
+    .src-row { display:flex; justify-content:space-between; gap:12px; width:100%; text-align:left; background:none; border:0; border-bottom:1px solid #2a3442; color:#e2e8f0; padding:12px 4px; font-family:var(--font-sans); font-size:1rem; cursor:pointer; }
+    .src-row:hover { background:#17202c; } .src-row span:last-child { color:var(--text-secondary); white-space:nowrap; }
+    .src-row:focus-visible, .citation-pill:focus-visible, .quick-chip:focus-visible, .tab-btn:focus-visible { outline:3px solid #60a5fa; outline-offset:2px; }
+    .src-open { background:#0c1118; border:1px solid var(--highlight-border); border-radius:8px; padding:16px 18px; display:flex; flex-direction:column; gap:8px; }
+    .src-open h3 { font-size:1.12rem; } .src-open .m { font-size:0.9rem; color:var(--text-secondary); }
+    .src-open .source-text, .src-open .cad-mono { font-family:var(--font-sans); font-size:1.08rem; line-height:1.6; color:#f1f5f9; }
+    .sub-section-title { font-family:var(--font-sans); font-size:1rem; letter-spacing:0; color:var(--text-primary); }
+    .dev { background:var(--bg-panel); border-radius:var(--radius); padding:10px 16px; color:var(--text-secondary); font-size:0.92rem; }
+    .dev summary { cursor:pointer; } .dev .status-group { margin-top:10px; }
+    @media (max-width:1020px) { .split-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body class="view-drive">
+  <div class="mdt-shell">
+    <!-- TOP STATUS BAR -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-dot" aria-hidden="true"></div>
+        <div class="brand-title">Pre-Arrival Briefing <span>v3 // Patrol Car Screen</span></div>
+      </div>
+
+      <div class="scenario-control">
+        <label class="scenario-label" for="scenarioSelect">Call:</label>
+        <select id="scenarioSelect" class="scenario-select" aria-label="Select Dispatch Scenario"></select>
+      </div>
+
+      <div class="view-toggle" role="group" aria-label="Choose view">
+        <button type="button" class="view-btn active" id="btnViewDrive" aria-pressed="true">Driving view</button>
+        <button type="button" class="view-btn" id="btnViewDetail" aria-pressed="false">Detail view</button>
+      </div>
+
+    </header>
+
+    <div id="liveNotice" class="live-notice detail-only">
+      Live mode: requesting <code>http://127.0.0.1:8000/api/brief</code>.
+    </div>
+
+    <!-- DRIVING VIEW: ONLY WHAT IS NEEDED EN ROUTE -->
+    <main class="drive" id="driveView" aria-label="Driving view">
+      <aside class="d-call">
+        <h2>Current call (example)</h2>
+        <dl class="d-meta" id="dMeta"></dl>
+        <h2>Dispatch notes</h2>
+        <ul class="d-notes" id="dNotes" aria-live="polite"></ul>
+        <p class="d-foot">All data is fictional. Not a real police system.</p>
+      </aside>
+      <section class="d-main">
+        <header class="d-head"><div><h1 id="dTitle"></h1><p id="dPlace"></p></div><div class="d-time" id="dTime"></div></header>
+        <div class="d-alert" id="dAlert"><div><strong id="dAlertText"></strong><span id="dAlertSub"></span></div><button type="button" class="d-btn d-src" id="dSrc">View source</button></div>
+        <div class="d-voice">
+          <p id="dVoice"></p>
+          <div class="d-row"><button type="button" class="d-btn d-play" id="dPlay">▶ Play brief</button><button type="button" class="d-btn d-stop" id="dStop">■ Stop (Space)</button><span class="d-state" id="dState" role="status"></span></div>
+        </div>
+        <dl class="d-facts"><div><dt>Weapons</dt><dd id="dWeapon"></dd></div><div><dt>Earlier calls</dt><dd id="dHistory"></dd></div></dl>
+        <div class="d-actions"><button type="button" class="d-btn d-upd" id="dUpdate">View 1 new dispatch update</button><button type="button" class="d-btn d-more" id="dMore">Full records (when parked)</button></div>
+      </section>
+    </main>
+
+    <!-- ZONE 1: DETERMINISTIC OFFICER-SAFETY ALERT BANNER -->
+    <section class="alert-banner detail-only" id="alertBanner" aria-label="Deterministic Officer-Safety Alerts">
+      <div class="alert-banner-header">
+        <span class="section-kicker" id="alertBannerKicker">Safety alerts (tap to see the source)</span>
+        <div class="alert-meta-pills">
+          <span class="meta-pill p1" id="priorityPill">Priority 1</span>
+          <span class="meta-pill status" id="caseStatusPill">Under investigation</span>
+          <span class="meta-pill unit" id="unitPill">Unit 4B12</span>
+          <span class="source-meta" id="addressMeta">Henderson • This unit only</span>
+        </div>
+      </div>
+      <div class="alert-chips" id="alertChips"></div>
+    </section>
+
+    <!-- ZONE 2: MAIN 2-COLUMN SPLIT VIEW -->
+    <div class="split-grid detail-only">
+      <!-- LEFT COLUMN -->
+      <section class="panel" aria-label="AI Pre-Arrival Brief and Voice Controls">
+        <div class="panel-header">
+          <span class="section-kicker">Record summary</span>
+          <span class="source-meta">[Space] to stop audio</span>
+        </div>
+
+        <div class="panel-body">
+          <!-- Voice Panel -->
+          <div class="voice-panel">
+            <div class="voice-buttons">
+              <button type="button" class="btn-play" id="btnPlayVoice">▶ Play voice brief</button>
+              <button type="button" class="btn-stop" id="btnStopVoice">■ Stop audio [Space]</button>
+            </div>
+
+            <div class="speaking-status" id="speakingStatus">
+              <div class="wave-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </div>
+              <span id="speakingStatusText">Reading the brief... (press Space to stop)</span>
+            </div>
+
+            <div class="voice-script-box">
+              <div class="voice-script-label">Short voice brief (facts only, no instructions)</div>
+              <div id="spokenScriptText"></div>
+            </div>
+          </div>
+
+          <!-- Summary Bullets -->
+          <div class="summary-section">
+            <div class="section-kicker">Record summary</div>
+            <ul class="bullet-list" id="summaryBullets"></ul>
+          </div>
+
+          <!-- Follow-Up Query -->
+          <div class="query-section">
+            <div class="section-kicker">Ask about these records</div>
+            <div class="quick-chips" id="quickChips"></div>
+            <form class="query-form" id="queryForm">
+              <input
+                type="text"
+                id="queryInput"
+                class="query-input"
+                placeholder="e.g. Past weapon records?"
+                autocomplete="off"
+              />
+              <button type="submit" class="btn-ask">Ask</button>
+            </form>
+            <div class="query-answer" id="queryAnswer"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN -->
+      <section class="panel" aria-label="Raw Source Records and Structured Data">
+        <div class="panel-header">
+          <div class="drawer-tabs" role="tablist">
+            <button type="button" class="tab-btn active" id="tabSourcesBtn" role="tab" aria-selected="true">Original records (<span id="sourceCountTab">0</span>)</button>
+            <button type="button" class="tab-btn" id="tabDetailsBtn" role="tab" aria-selected="false">People, evidence, statements (<span id="detailCountTab">0</span>)</button>
+          </div>
+          <span class="source-meta" id="recordCountMeta">As of 2026-12-27</span>
+        </div>
+
+        <div class="panel-body" id="sourceDrawer">
+          <!-- TAB 1: SOURCE RECORDS -->
+          <div class="tab-pane active" id="paneSources">
+            <div class="unit-notice" id="unitNotice">
+              <span id="unitNoticeText"></span>
+              <button type="button" class="btn-excluded" id="btnToggleExcluded" style="display:none;">View</button>
+            </div>
+            <div class="excluded-box" id="excludedBox"></div>
+            <div id="sourceRecordsContainer" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+
+          <!-- TAB 2: STATEMENTS / EVIDENCE / PERSONS -->
+          <div class="tab-pane" id="paneDetails">
+            <div class="sub-section-title">People</div>
+            <div id="personsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+            <div class="sub-section-title">Evidence</div>
+            <div id="evidenceContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+            <div class="sub-section-title">Statements</div>
+            <div id="statementsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <details class="dev detail-only"><summary>Demo settings (keep closed when presenting)</summary>
+      <div class="status-group">
+        <span class="badge badge-offline" id="offlineBadge">● 100% offline</span>
+        <span class="badge badge-latency" id="latencyBadge">1.4s • Local SQLite + Ollama (simulated)</span>
+        <button type="button" class="btn-json" id="btnOpenJsonModal">+ Import JSON</button>
+        <div class="mode-toggle" role="group" aria-label="Backend Mode Toggle">
+          <button type="button" class="mode-btn active" id="btnDemoMode">Demo</button>
+          <button type="button" class="mode-btn" id="btnLiveMode">Live (127.0.0.1:8000)</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- JSON IMPORT / EXPORT MODAL -->
+  <div class="modal-backdrop" id="jsonModal" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="section-kicker" id="jsonModalTitle" style="color:var(--accent-cyan);">Import / export a custom call as JSON (no code changes)</span>
+        <button type="button" class="tab-btn" id="btnCloseJsonModal">Close</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:0.82rem; color:var(--text-secondary);">
+          Upload or paste a fictional call as JSON and it is added to the call list right away. (It stays in this browser session only and is not sent anywhere.)
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <input type="file" id="jsonFileInput" accept=".json,application/json" style="font-size:0.78rem; color:var(--text-secondary);" />
+          <button type="button" class="btn-json" id="btnLoadTemplateJson">Fill with current call</button>
+          <button type="button" class="btn-json" id="btnDownloadCurrentJson">Save current call as .json</button>
+        </div>
+        <textarea id="jsonTextarea" class="modal-textarea" placeholder='Paste a call JSON object here (e.g. { "id": "custom1", "dropdownLabel": "...", "address": "...", "alerts": [], "bullets": [], "sources": [] })'></textarea>
+        <div id="jsonModalError" class="modal-error"></div>
+      </div>
+      <div class="modal-footer">
+        <span class="source-meta">Accepts a single call object or { "customId": {...} }</span>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="tab-btn" id="btnCancelJsonModal">Cancel</button>
+          <button type="button" class="btn-ask" id="btnImportJson">Add to list</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       100% FICTIONAL HENDERSON, NV SCENARIO DATASET (ZERO REAL CJI)
+       ALL 7 SCENARIOS / 13 CAD CALLS / 11 HAZARDS / 15 STATEMENTS / 16 EVIDENCE
+       ========================================================================== */
+    const DEMO_REFERENCE_DATE = "2026-12-27";
+    const SCENARIOS = {
+  "scenario1": {
+    "id": "scenario1",
+    "dropdownLabel": "1. Domestic violence: 412 Sunset Vista, Unit 204",
+    "callCode": "415-D / 415-V",
+    "priority": 1,
+    "priorityLabel": "Priority 1",
+    "caseStatus": "PENDING_WARRANT",
+    "caseStatusLabel": "Warrant review pending",
+    "officerUnit": "4B12 / 4B15",
+    "address": "412 Sunset Vista Dr, Unit 204, Henderson, NV",
+    "street_number": "412",
+    "street_name": "Sunset Vista Dr",
+    "unit_number": "Unit 204",
+    "latency": "1.4s • Local SQLite + Ollama (simulated)",
+    "unitIsolationNotice": "Unit 204 records only. 1 record from another unit left out",
+    "excludedRecords": [
+      {
+        "id": "CAD-2026-09501",
+        "reportId": "HPD-26-110209",
+        "statementId": "STM-004",
+        "location": "412 Sunset Vista Dr, Unit 108",
+        "reason": "Different unit (204 ≠ 108)",
+        "timestamp": "2026-11-02 23:10",
+        "callType": "415-N (Noise complaint)",
+        "disposition": "GOA / Closed, nothing found",
+        "statement": "Loud TV coming from Unit 108 on the first floor late at night. (Caller statement, not confirmed)",
+        "text": "Responded to a TV noise complaint at Unit 108. The hallway was quiet on arrival and no noise was heard from Unit 108. This is a separate unit from 204, with no signs of violence or threats."
+      }
+    ],
+    "alerts": [
+      {
+        "id": "HAZ-001",
+        "type": "critical",
+        "label": "Protection order",
+        "date": "2026-10-19",
+        "expirationDate": "2027-08-31",
+        "needsVerify": false,
+        "sourceId": "HAZ-001",
+        "quote": "Active temporary protection order (TPO-26-8841). Marcus Vance must stay away."
+      },
+      {
+        "id": "HAZ-002",
+        "type": "critical",
+        "label": "Past handgun seizure (9mm)",
+        "date": "2026-05-14",
+        "expirationDate": null,
+        "needsVerify": false,
+        "sourceId": "HAZ-002",
+        "quote": "unloaded 9mm handgun seized from his waistband."
+      },
+      {
+        "id": "HAZ-003",
+        "type": "hazard",
+        "label": "Gate code #4821",
+        "date": "2026-05-14",
+        "expirationDate": null,
+        "needsVerify": false,
+        "sourceId": "HAZ-003",
+        "quote": "Vehicle gate code: #4821 (east stairwell leads directly to Unit 204)."
+      },
+      {
+        "id": "HAZ-004",
+        "type": "hazard",
+        "label": "Balcony overlooks east alley",
+        "date": "2026-05-14",
+        "expirationDate": null,
+        "needsVerify": false,
+        "sourceId": "HAZ-004",
+        "quote": "Rear balcony overlooks the east alley entrance"
+      }
+    ],
+    "spokenBrief": "Caution. Unit 204, active protection order against Marcus Vance. 9-millimeter handgun seized in May. Not confirmed if he is at the door now, or if anyone is armed. Gate code: 4, 8, 2, 1.",
+    "bullets": [
+      {
+        "text": "Marcus Vance arrested. Unloaded 9mm handgun found in his waistband",
+        "citation": "HPD-26-051488",
+        "quote": "A pat-down found an unloaded 9mm handgun in his waistband.",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Confirmed by record",
+        "aliasMatchNote": "Alias match: 'Marc Vance' = Marcus Vance (date of birth and address checked)"
+      },
+      {
+        "text": "Followed officers' directions once moved away from the door",
+        "citation": "HPD-26-051488",
+        "quote": "Once moved away from the door, Vance followed officers' directions and was arrested without further incident.",
+        "reliability": "OFFICER",
+        "reliabilityLabel": "Seen by officer"
+      },
+      {
+        "text": "Vance reported outside Unit 204 in violation of the order, then left toward Sunset Rd",
+        "citation": "HPD-26-101904",
+        "quote": "Vance left on foot toward Sunset Rd before officers arrived. He was not found in a search of the area, and the report was sent for warrant review.",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Confirmed by record"
+      },
+      {
+        "text": "Caller was locked in the bedroom",
+        "citation": "CAD-2026-04112",
+        "quote": "CALLER LOCKED IN BEDROOM",
+        "reliability": "UNCONFIRMED",
+        "reliabilityLabel": "Caller statement, not confirmed at the time"
+      }
+    ],
+    "quickChips": [
+      "Gate code?",
+      "Past weapon records?",
+      "What helped calm him?",
+      "Which way did he leave?",
+      "What evidence do we have?"
+    ],
+    "qaMap": [
+      {
+        "keywords": [
+          "gate",
+          "code",
+          "entry",
+          "stair"
+        ],
+        "answer": "The location note lists the vehicle gate code as #4821. The east stairwell leads directly to Unit 204.",
+        "citation": "HAZ-003",
+        "quote": "Vehicle gate code: #4821 (east stairwell leads directly to Unit 204)."
+      },
+      {
+        "keywords": [
+          "weapon",
+          "gun",
+          "9mm",
+          "armed"
+        ],
+        "answer": "On May 14, 2026, an unloaded 9mm handgun was seized from Marcus Vance's waistband during his arrest at Unit 204.",
+        "citation": "HPD-26-051488",
+        "quote": "A pat-down found an unloaded 9mm handgun in his waistband."
+      },
+      {
+        "keywords": [
+          "calm",
+          "de-escalat",
+          "behavior",
+          "cooperat"
+        ],
+        "answer": "During the May 2026 arrest, Vance followed officers' directions once he was moved away from the door.",
+        "citation": "HPD-26-051488",
+        "quote": "Once moved away from the door, Vance followed officers' directions"
+      },
+      {
+        "keywords": [
+          "leave",
+          "left",
+          "escape",
+          "fled",
+          "alley",
+          "balcony"
+        ],
+        "answer": "In October 2026, Vance left on foot toward Sunset Rd. The location note says the rear balcony overlooks the east alley entrance.",
+        "citation": "CAD-2026-09305",
+        "quote": "SUBJECT LEFT ON FOOT TOWARD SUNSET RD"
+      },
+      {
+        "keywords": [
+          "evidence",
+          "cctv",
+          "camera",
+          "video",
+          "recording",
+          "warrant"
+        ],
+        "answer": "The unloaded 9mm handgun, 911 recording, body camera video, and a copy of TPO-26-8841 are secured. Parking lot CCTV has been requested from the management office.",
+        "citation": "EVD-005",
+        "quote": "Requested footage of subject leaving toward Sunset Rd"
+      }
+    ],
+    "sources": [
+      {
+        "id": "HAZ-001",
+        "type": "HAZARD",
+        "statusLabel": "Active (until 2027-08-31)",
+        "title": "Location Note — Protection order",
+        "timestamp": "Logged 2026-10-19 • Expires 2027-08-31",
+        "text": "Active temporary protection order (TPO-26-8841). Marcus Vance must stay away."
+      },
+      {
+        "id": "HAZ-002",
+        "type": "HAZARD",
+        "statusLabel": "Permanent record",
+        "title": "Location Note — Past weapon seizure",
+        "timestamp": "Logged 2026-05-14",
+        "text": "During the 2026-05-14 arrest, unloaded 9mm handgun seized from his waistband."
+      },
+      {
+        "id": "HAZ-003",
+        "type": "HAZARD",
+        "statusLabel": "Access info",
+        "title": "Location Note — Gate code",
+        "timestamp": "Logged 2026-05-14",
+        "text": "Vehicle gate code: #4821 (east stairwell leads directly to Unit 204)."
+      },
+      {
+        "id": "HAZ-004",
+        "type": "HAZARD",
+        "statusLabel": "Site view note",
+        "title": "Location Note — Balcony view",
+        "timestamp": "Logged 2026-05-14",
+        "text": "Rear balcony overlooks the east alley entrance."
+      },
+      {
+        "id": "HPD-26-101904",
+        "type": "RMS",
+        "statusLabel": "Warrant review pending",
+        "title": "Incident Report — Protection order violation (4B15)",
+        "timestamp": "2026-10-19 20:15 (updated 2026-10-20)",
+        "text": "Victim Elena Reyes reported that Marcus Vance was standing outside Unit 204 in violation of active protection order TPO-26-8841 (valid through Aug 2027). Vance left on foot toward Sunset Rd before officers arrived. He was not found in a search of the area, and the report was sent for warrant review."
+      },
+      {
+        "id": "CAD-2026-09305",
+        "type": "CAD",
+        "statusLabel": "Report written",
+        "title": "Call Record — 415-V Protection order violation (Priority 1)",
+        "timestamp": "2026-10-19 19:45",
+        "text": "19:45:22 [DISP-21] CALLER ON 702-555-0148 / SAYS MARCUS VANCE IS IN PARKING LOT NEAR UNIT 204\n19:46:05 [DISP-21] CALLER SAYS AUG 2026 PROTECTION ORDER IS ACTIVE / SUBJECT LEFT ON FOOT TOWARD SUNSET RD"
+      },
+      {
+        "id": "HPD-26-051488",
+        "type": "RMS",
+        "statusLabel": "Arrest made, case forwarded",
+        "title": "Incident Report — Domestic violence / Concealed weapon arrest (4B12)",
+        "timestamp": "2026-05-14 23:05 (updated 2026-05-15)",
+        "text": "Officers responded to 412 Sunset Vista Dr, Unit 204 for a domestic disturbance and contacted Marcus Vance in the outside hallway. A pat-down found an unloaded 9mm handgun in his waistband. Once moved away from the door, Vance followed officers' directions and was arrested without further incident."
+      },
+      {
+        "id": "CAD-2026-04112",
+        "type": "CAD",
+        "statusLabel": "Arrest made",
+        "title": "Call Record — 415-D Domestic violence (Priority 1)",
+        "timestamp": "2026-05-14 22:18",
+        "text": "22:18:15 [DISP-14] CALLER (ELENA REYES) SAYS EX-BOYFRIEND MARC VANCE IS POUNDING ON DOOR OF UNIT 204 / YELLING\n22:19:02 [DISP-14] CALLER SAYS SUBJECT MAY HAVE 9MM IN WAISTBAND / NO SHOTS FIRED / CALLER LOCKED IN BEDROOM\n22:24:40 [DISP-14] 4B12, 4B15 ON SCENE / SUBJECT DETAINED IN HALLWAY"
+      }
+    ],
+    "persons": [
+      {
+        "id": "PER-001",
+        "name": "Marcus Vance",
+        "dob": "1987-03-19",
+        "phone": "702-555-0111",
+        "role": "Suspect",
+        "match": "ALIAS_MATCH",
+        "aliases": [
+          "Marc Vance",
+          "M. Vance"
+        ],
+        "flags": [
+          "TPO_ACTIVE:TPO-26-8841",
+          "PRIOR_WEAPON:9mm"
+        ],
+        "note": "Caller said \"Marc Vance.\" Date of birth and address confirm he is Marcus Vance"
+      },
+      {
+        "id": "PER-002",
+        "name": "Elena Reyes",
+        "dob": "1991-08-04",
+        "phone": "702-555-0148",
+        "role": "Caller / Victim",
+        "match": "CONFIRMED",
+        "aliases": [],
+        "flags": [],
+        "note": "Protected person on the protection order"
+      }
+    ],
+    "statements": [
+      {
+        "id": "STM-001",
+        "cadId": "CAD-2026-04112",
+        "type": "911 caller",
+        "reliability": "UNCONFIRMED",
+        "reliabilityLabel": "Not confirmed",
+        "time": "2026-05-14 22:18",
+        "content": "My ex-boyfriend Marc Vance is pounding on the door of Unit 204 and yelling. He may have a 9mm handgun in his waistband. I'm locked in the bedroom."
+      },
+      {
+        "id": "STM-002",
+        "cadId": "CAD-2026-04112",
+        "type": "Seen by officer",
+        "reliability": "OFFICER",
+        "reliabilityLabel": "Confirmed by officer",
+        "time": "2026-05-14 22:26",
+        "content": "Contacted Marcus Vance in the outside hallway. He followed directions once moved away from the door. A pat-down found one unloaded 9mm handgun, which was seized."
+      },
+      {
+        "id": "STM-003",
+        "cadId": "CAD-2026-09305",
+        "type": "Victim statement",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "On record",
+        "time": "2026-10-19 19:46",
+        "content": "The August protection order is still active. Marcus Vance was standing in the parking lot outside Unit 204, then walked off toward Sunset Rd."
+      }
+    ],
+    "evidence": [
+      {
+        "id": "EVD-001",
+        "cadId": "CAD-2026-04112",
+        "type": "Seized weapon",
+        "status": "SECURED",
+        "statusLabel": "Secured",
+        "time": "2026-05-14 22:32",
+        "location": "Evidence room, Locker B-14",
+        "description": "One unloaded 9mm semi-automatic handgun (serial number checked, magazine stored separately)"
+      },
+      {
+        "id": "EVD-002",
+        "cadId": "CAD-2026-04112",
+        "type": "911 recording",
+        "status": "SECURED",
+        "statusLabel": "Secured",
+        "time": "2026-05-14 22:25",
+        "location": "CAD audio archive",
+        "description": "Elena Reyes 911 call recording (2 min 18 sec)"
+      },
+      {
+        "id": "EVD-003",
+        "cadId": "CAD-2026-04112",
+        "type": "Body camera video",
+        "status": "SECURED",
+        "statusLabel": "Secured",
+        "time": "2026-05-14 23:10",
+        "location": "Body camera local storage",
+        "description": "Video from unit 4B12 of the arrest and pat-down"
+      },
+      {
+        "id": "EVD-004",
+        "cadId": "CAD-2026-09305",
+        "type": "Court order",
+        "status": "SECURED",
+        "statusLabel": "Secured",
+        "time": "2026-10-19 20:05",
+        "location": "RMS document folder",
+        "description": "Copy of protection order TPO-26-8841 (valid until 2027-08-31)"
+      },
+      {
+        "id": "EVD-005",
+        "cadId": "CAD-2026-09305",
+        "type": "CCTV",
+        "status": "REQUESTED",
+        "statusLabel": "Requested",
+        "time": "Waiting for reply",
+        "location": "Apartment management office, parking lot",
+        "description": "Requested footage of subject leaving toward Sunset Rd"
+      }
+    ],
+    "drive": {
+      "type": "Domestic violence 415-D",
+      "title": "Someone pounding on door, yelling",
+      "place": "412 Sunset Vista, Unit 204",
+      "time": "21:42",
+      "notes": [
+        [
+          "21:42",
+          "Caller: someone is pounding on the door of Unit 204 and yelling."
+        ],
+        [
+          "21:43",
+          "Not confirmed who is at the door."
+        ],
+        [
+          "21:43",
+          "No weapons mentioned."
+        ]
+      ],
+      "update": [
+        "21:45",
+        "Caller: the hallway is quiet now. (Not confirmed)"
+      ],
+      "level": "warn",
+      "alert": "Protection order, past handgun",
+      "sub": "About Marcus Vance, from earlier calls. Not confirmed if he is at the door now",
+      "src": "HAZ-001",
+      "weapon": "Handgun seized in May / Now unknown",
+      "history": "2 calls: May arrest, Oct order violation",
+      "voice": "Caution. Unit 204, active protection order against Marcus Vance. 9-millimeter handgun seized in May. Not confirmed if he is at the door now, or if anyone is armed. Gate code: 4, 8, 2, 1."
+    }
+  },
+  "scenario2": {
+    "id": "scenario2",
+    "dropdownLabel": "2. Welfare check: 885 Horizon Ridge, Apt 112",
+    "callCode": "WELF-CHK",
+    "priority": 2,
+    "priorityLabel": "Priority 2",
+    "caseStatus": "CLOSED_ON_SCENE",
+    "caseStatusLabel": "Closed on scene",
+    "officerUnit": "3A08 / 3A11",
+    "address": "885 Horizon Ridge Pkwy, Apt 112, Henderson, NV",
+    "street_number": "885",
+    "street_name": "Horizon Ridge Pkwy",
+    "unit_number": "Apt 112",
+    "latency": "1.2s • Local SQLite + Ollama (simulated)",
+    "unitIsolationNotice": "Apt 112 records only. 0 neighbor calls left out.",
+    "excludedRecords": [],
+    "alerts": [
+      {
+        "id": "HAZ-005",
+        "type": "hazard",
+        "label": "Sirens and lights increased distress",
+        "date": "2026-03-22",
+        "expirationDate": null,
+        "needsVerify": false,
+        "sourceId": "HAZ-005",
+        "quote": "Sirens and flashing lights sharply increase distress."
+      },
+      {
+        "id": "HAZ-006",
+        "type": "hazard",
+        "label": "Emergency contact: sister Sarah Chen",
+        "date": "2026-08-11",
+        "expirationDate": null,
+        "needsVerify": false,
+        "sourceId": "HAZ-006",
+        "quote": "Family emergency contact: sister Sarah Chen (702-555-0199)."
+      }
+    ],
+    "spokenBrief": "Welfare check. In March, sirens and flashing lights increased his distress. In August, he responded calmly to one officer speaking softly. No past weapons on record. Current status unknown.",
+    "bullets": [
+      {
+        "text": "No weapons history in the report. Current status unknown",
+        "citation": "HPD-26-084419",
+        "quote": "no history of weapons or physical aggression.",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Confirmed by record"
+      },
+      {
+        "text": "Sirens and lights increased his distress",
+        "citation": "HPD-26-031102",
+        "quote": "Flashing lights and sirens noticeably increased Chen's distress.",
+        "reliability": "OFFICER",
+        "reliabilityLabel": "Seen by officer"
+      },
+      {
+        "text": "Responded calmly to one officer speaking softly",
+        "citation": "HPD-26-084419",
+        "quote": "He responded calmly to one officer speaking softly",
+        "reliability": "OFFICER",
+        "reliabilityLabel": "Seen by officer"
+      },
+      {
+        "text": "Emergency contact: sister Sarah Chen 702-555-0199",
+        "citation": "CAD-2026-06120",
+        "quote": "SISTER SARAH CHEN (702-555-0199) ON HER WAY TO HELP",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Confirmed by record"
+      }
+    ],
+    "quickChips": [
+      "What helped calm him?",
+      "Past weapon records?",
+      "Emergency contact?"
+    ],
+    "qaMap": [
+      {
+        "keywords": [
+          "calm",
+          "de-escalat",
+          "siren",
+          "light",
+          "voice",
+          "distress"
+        ],
+        "answer": "In past records, flashing lights and sirens greatly increased his distress. He responded calmly when officers turned off the lights and stepped back, or when one officer spoke softly.",
+        "citation": "HPD-26-084419",
+        "quote": "He responded calmly to one officer speaking softly"
+      },
+      {
+        "keywords": [
+          "weapon",
+          "gun",
+          "knife",
+          "violen"
+        ],
+        "answer": "The August report says he has no history of weapons or physical aggression. The March report does not mention weapons. Current status is unknown.",
+        "citation": "HPD-26-084419",
+        "quote": "no history of weapons or physical aggression."
+      },
+      {
+        "keywords": [
+          "contact",
+          "sister",
+          "family",
+          "sarah"
+        ],
+        "answer": "The family emergency contact is his sister, Sarah Chen (702-555-0199).",
+        "citation": "HAZ-006",
+        "quote": "Family emergency contact: sister Sarah Chen (702-555-0199)."
+      }
+    ],
+    "sources": [
+      {
+        "id": "HAZ-005",
+        "type": "HAZARD",
+        "statusLabel": "Medical / crisis note",
+        "title": "Location Note — Mental health crisis",
+        "timestamp": "Logged 2026-03-22",
+        "text": "Mental health crisis note: Sirens and flashing lights sharply increase distress. Cooperated with one officer speaking in a low voice."
+      },
+      {
+        "id": "HAZ-006",
+        "type": "HAZARD",
+        "statusLabel": "Emergency contact",
+        "title": "Location Note — Emergency contact",
+        "timestamp": "Logged 2026-08-11",
+        "text": "Family emergency contact: sister Sarah Chen (702-555-0199)."
+      },
+      {
+        "id": "HPD-26-084419",
+        "type": "RMS",
+        "statusLabel": "Closed on scene",
+        "title": "Incident Report — Welfare check / Crisis follow-up (3A08)",
+        "timestamp": "2026-08-11 16:40",
+        "text": "Contacted David Chen at 885 Horizon Ridge Pkwy, Apt 112 after his family asked for a welfare check. As in March, he has no history of weapons or physical aggression. He responded calmly to one officer speaking softly and agreed to talk with his sister, Sarah Chen."
+      },
+      {
+        "id": "CAD-2026-06120",
+        "type": "CAD",
+        "statusLabel": "Closed",
+        "title": "Call Record — Welfare check (Priority 2)",
+        "timestamp": "2026-08-11 15:52",
+        "text": "15:52:10 [DISP-04] CALLER (SARAH CHEN) REQUESTS WELFARE CHECK ON BROTHER DAVID CHEN, APT 112\n15:53:01 [DISP-04] CALLER SAYS NO WEAPONS / LOUD NOISES CAUSE PANIC\n16:04:18 [DISP-04] SISTER SARAH CHEN (702-555-0199) ON HER WAY TO HELP"
+      },
+      {
+        "id": "HPD-26-031102",
+        "type": "RMS",
+        "statusLabel": "Closed on scene",
+        "title": "Incident Report — Mental health crisis call (3A11)",
+        "timestamp": "2026-03-22 11:15",
+        "text": "Responded to Apt 112 for a welfare check on David Chen. Flashing lights and sirens noticeably increased Chen's distress. After officers turned off the lights and stepped back, Chen opened the door himself and was evaluated without incident."
+      }
+    ],
+    "persons": [
+      {
+        "id": "PER-003",
+        "name": "David Chen",
+        "dob": "1995-11-27",
+        "phone": "702-555-0182",
+        "role": "Subject",
+        "match": "CONFIRMED",
+        "aliases": [],
+        "flags": [
+          "CRISIS_DEESCALATION_NOTE",
+          "NO_SIREN_LIGHTS"
+        ],
+        "note": "No past weapons on record / Current status unknown"
+      },
+      {
+        "id": "PER-004",
+        "name": "Sarah Chen",
+        "dob": "1992-05-14",
+        "phone": "702-555-0199",
+        "role": "Caller / Family",
+        "match": "CONFIRMED",
+        "aliases": [],
+        "flags": [],
+        "note": "Sister / Listed emergency contact"
+      }
+    ],
+    "statements": [
+      {
+        "id": "STM-005",
+        "cadId": "CAD-2026-031102",
+        "type": "Seen by officer",
+        "reliability": "OFFICER",
+        "reliabilityLabel": "Confirmed by officer",
+        "time": "2026-03-22 11:02",
+        "content": "With sirens and lights on, the subject showed severe distress at the window. After officers turned them off and stepped back, he opened the door and talked with them."
+      },
+      {
+        "id": "STM-006",
+        "cadId": "CAD-2026-06120",
+        "type": "911 caller",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "On record",
+        "time": "2026-08-11 15:53",
+        "content": "My brother David has no weapons, but loud noises make him panic. I'm on my way to help."
+      }
+    ],
+    "evidence": [
+      {
+        "id": "EVD-006",
+        "cadId": "CAD-2026-06120",
+        "type": "911 recording",
+        "status": "SECURED",
+        "statusLabel": "Secured",
+        "time": "2026-08-11 16:10",
+        "location": "CAD audio archive",
+        "description": "Recording of sister Sarah Chen's welfare check request"
+      }
+    ],
+    "drive": {
+      "type": "Welfare check",
+      "title": "Family asking for a welfare check",
+      "place": "885 Horizon Ridge, Apt 112",
+      "time": "15:10",
+      "notes": [
+        [
+          "15:10",
+          "Caller: can't reach a family member."
+        ],
+        [
+          "15:11",
+          "No weapons mentioned."
+        ]
+      ],
+      "update": [
+        "15:14",
+        "Caller: family is on the way to the scene. (Not confirmed)"
+      ],
+      "level": "warn",
+      "alert": "Sirens and lights increased distress in March",
+      "sub": "Seen by an officer on Mar 22. Current status unknown",
+      "src": "HPD-26-031102",
+      "weapon": "None on record / Now unknown",
+      "history": "2 calls: Mar and Aug welfare checks",
+      "voice": "Welfare check. In March, sirens and flashing lights increased his distress. In August, he responded calmly to one officer speaking softly. No past weapons on record. Current status unknown."
+    }
+  },
+  "scenario3": {
+    "id": "scenario3",
+    "dropdownLabel": "3. Commercial burglary: 2100 W Warm Springs, Ste C",
+    "callCode": "459 / 459-A",
+    "priority": 1,
+    "priorityLabel": "Priority 1",
+    "caseStatus": "OPEN_INVESTIGATION",
+    "caseStatusLabel": "Under investigation",
+    "officerUnit": "2A04 / 2A07",
+    "address": "2100 W Warm Springs Rd, Ste C, Henderson, NV",
+    "street_number": "2100",
+    "street_name": "W Warm Springs Rd",
+    "unit_number": "Ste C",
+    "latency": "1.6s • Local SQLite + Ollama (simulated)",
+    "unitIsolationNotice": "Suite C records only. 0 neighbor calls left out.",
+    "excludedRecords": [],
+    "alerts": [
+      {
+        "id": "ALT-3-1",
+        "type": "critical",
+        "label": "2 burglaries this year",
+        "date": "2026-07-15",
+        "expirationDate": null,
+        "needsVerify": false,
+        "sourceId": "HPD-26-071530",
+        "quote": "Second after-hours break-in through the rear service door in five months."
+      },
+      {
+        "id": "ALT-3-2",
+        "type": "critical",
+        "label": "Related vehicle: silver 4-door",
+        "date": "2026-02-09",
+        "expirationDate": null,
+        "needsVerify": false,
+        "sourceId": "HPD-26-020911",
+        "quote": "an older silver 4-door sedan parked along the west curb with its headlights off for 12 minutes."
+      },
+      {
+        "id": "HAZ-008",
+        "type": "hazard",
+        "label": "Past escape route: south drainage wash",
+        "date": "2026-07-15",
+        "expirationDate": null,
+        "needsVerify": false,
+        "sourceId": "HAZ-008",
+        "quote": "rear loading dock → south concrete drainage wash."
+      },
+      {
+        "id": "HAZ-007",
+        "type": "hazard",
+        "label": "Alarm panel: inside east door",
+        "date": "2026-07-15",
+        "expirationDate": null,
+        "needsVerify": false,
+        "sourceId": "HAZ-007",
+        "quote": "Main alarm panel: just inside the east service door."
+      }
+    ],
+    "spokenBrief": "Commercial burglar alarm. Two break-ins here this year. In July, the suspect left through the rear loading dock toward the south drainage wash. Alarm panel is inside the east service door. Number of people and weapons unknown.",
+    "bullets": [
+      {
+        "text": "After-hours break-in, second since February",
+        "citation": "HPD-26-071530",
+        "quote": "Second after-hours break-in through the rear service door in five months.",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Confirmed by record"
+      },
+      {
+        "text": "CCTV showed a silver 4-door car. Part of the plate was unreadable",
+        "citation": "HPD-26-020911",
+        "quote": "an older silver 4-door sedan parked along the west curb with its headlights off for 12 minutes.",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Confirmed by record"
+      },
+      {
+        "text": "Suspect left through the rear loading dock to the south drainage wash",
+        "citation": "HPD-26-071530",
+        "quote": "a lone suspect left on foot through the rear loading dock toward the south concrete drainage wash.",
+        "reliability": "OFFICER",
+        "reliabilityLabel": "Seen by officer"
+      },
+      {
+        "text": "Alarm panel is inside the east service door",
+        "citation": "CAD-2026-05501",
+        "quote": "ALARM PANEL IS INSIDE EAST SERVICE DOOR",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Confirmed by record"
+      }
+    ],
+    "quickChips": [
+      "Which way did he leave?",
+      "Suspect vehicle?",
+      "Where is the alarm panel?",
+      "Evidence status?"
+    ],
+    "qaMap": [
+      {
+        "keywords": [
+          "leave",
+          "escape",
+          "fled",
+          "dock",
+          "wash"
+        ],
+        "answer": "In July 2026, the suspect left through the rear loading dock toward the south concrete drainage wash.",
+        "citation": "HPD-26-071530",
+        "quote": "a lone suspect left on foot through the rear loading dock toward the south concrete drainage wash."
+      },
+      {
+        "keywords": [
+          "vehicle",
+          "sedan",
+          "plate",
+          "silver"
+        ],
+        "answer": "In the February case, CCTV showed an older silver 4-door sedan parked with its headlights off for 12 minutes. Part of the plate was unreadable, and image enhancement is pending.",
+        "citation": "HPD-26-020911",
+        "quote": "an older silver 4-door sedan parked along the west curb with its headlights off for 12 minutes."
+      },
+      {
+        "keywords": [
+          "panel",
+          "east"
+        ],
+        "answer": "The main alarm panel is just inside the east service door.",
+        "citation": "HAZ-007",
+        "quote": "Main alarm panel: just inside the east service door."
+      },
+      {
+        "keywords": [
+          "evidence",
+          "analysis",
+          "cctv",
+          "photo"
+        ],
+        "answer": "February CCTV and lock photos, plus the July alarm log and tool mark photos, are secured. CCTV from the lot next door is waiting for plate image enhancement.",
+        "citation": "EVD-010",
+        "quote": "Partial plate frames waiting for image enhancement"
+      }
+    ],
+    "sources": [
+      {
+        "id": "HAZ-007",
+        "type": "HAZARD",
+        "statusLabel": "Building note",
+        "title": "Location Note — Alarm panel",
+        "timestamp": "Logged 2026-07-15",
+        "text": "Main alarm panel: just inside the east service door."
+      },
+      {
+        "id": "HAZ-008",
+        "type": "HAZARD",
+        "statusLabel": "Past escape route",
+        "title": "Location Note — Past escape route",
+        "timestamp": "Logged 2026-07-15",
+        "text": "Past burglary suspect's route: rear loading dock → south concrete drainage wash."
+      },
+      {
+        "id": "HPD-26-071530",
+        "type": "RMS",
+        "statusLabel": "Cases being investigated together",
+        "title": "Incident Report — 459 Commercial burglary (2A04)",
+        "timestamp": "2026-07-15 03:20 (updated 2026-07-20)",
+        "text": "Second after-hours break-in through the rear service door in five months. As officers reached the front of the building, a lone suspect left on foot through the rear loading dock toward the south concrete drainage wash. Pry marks were similar to the February case."
+      },
+      {
+        "id": "CAD-2026-05501",
+        "type": "CAD",
+        "statusLabel": "Report written",
+        "title": "Call Record — 459-A Commercial alarm (Priority 1)",
+        "timestamp": "2026-07-15 02:58",
+        "text": "02:58:12 [DISP-09] BURGLAR ALARM / MOTION IN ZONE 3, REAR LOADING DOCK, STE C\n02:59:04 [DISP-09] KEYHOLDER: ALARM PANEL IS INSIDE EAST SERVICE DOOR\n03:03:40 [DISP-09] 2A04 SAW SUBJECT RUNNING INTO SOUTH WASH / K9 REQUESTED"
+      },
+      {
+        "id": "HPD-26-020911",
+        "type": "RMS",
+        "statusLabel": "Under investigation",
+        "title": "Incident Report — 459 Commercial burglary (2A07)",
+        "timestamp": "2026-02-09 04:10 (updated 2026-02-14)",
+        "text": "Note: part of the suspect vehicle's plate was unreadable.\nAn unknown suspect pried open the rear service door at 2100 W Warm Springs Rd, Ste C and took boxed electronics. CCTV showed an older silver 4-door sedan parked along the west curb with its headlights off for 12 minutes."
+      }
+    ],
+    "persons": [
+      {
+        "id": "PER-005",
+        "name": "Daniel Park",
+        "dob": "1979-10-08",
+        "phone": "702-555-0163",
+        "role": "Keyholder",
+        "match": "CONFIRMED",
+        "aliases": [],
+        "flags": [],
+        "note": "Store manager / Gave alarm panel location"
+      }
+    ],
+    "statements": [
+      {
+        "id": "STM-007",
+        "cadId": "CAD-2026-020911",
+        "type": "Manager's written statement",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "On record",
+        "time": "2026-02-09 04:05",
+        "content": "Around 3:30 AM, the lock on the back door had been pried open and several boxes of electronics were gone."
+      },
+      {
+        "id": "STM-008",
+        "cadId": "CAD-2026-05501",
+        "type": "911 caller",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "On record",
+        "time": "2026-07-15 02:59",
+        "content": "The main alarm panel is inside the east service door. Motion was detected in Zone 3 at the rear loading dock of Suite C."
+      },
+      {
+        "id": "STM-009",
+        "cadId": "CAD-2026-05501",
+        "type": "Seen by officer",
+        "reliability": "OFFICER",
+        "reliabilityLabel": "Confirmed by officer",
+        "time": "2026-07-15 03:03",
+        "content": "Unit 2A04 saw one suspect running toward the south concrete drainage wash."
+      }
+    ],
+    "evidence": [
+      {
+        "id": "EVD-007",
+        "cadId": "CAD-2026-020911",
+        "type": "CCTV",
+        "status": "SECURED",
+        "statusLabel": "Secured",
+        "time": "2026-02-09 09:15",
+        "location": "Suite C, west wall camera #2",
+        "description": "Video of an older silver 4-door sedan parked for 12 minutes with headlights off"
+      },
+      {
+        "id": "EVD-008",
+        "cadId": "CAD-2026-020911",
+        "type": "Scene photos",
+        "status": "SECURED",
+        "statusLabel": "Secured",
+        "time": "2026-02-09 04:12",
+        "location": "RMS photo folder",
+        "description": "4 close-up photos of the pried back door lock"
+      },
+      {
+        "id": "EVD-009",
+        "cadId": "CAD-2026-05501",
+        "type": "Alarm log",
+        "status": "SECURED",
+        "statusLabel": "Secured",
+        "time": "2026-07-15 03:05",
+        "location": "Exported from the security company's alarm server",
+        "description": "02:58:12 motion log, loading dock Zone 3"
+      },
+      {
+        "id": "EVD-010",
+        "cadId": "CAD-2026-05501",
+        "type": "CCTV",
+        "status": "PENDING_LAB",
+        "statusLabel": "Waiting for analysis",
+        "time": "2026-07-16 10:00",
+        "location": "Parking lot camera next door",
+        "description": "Partial plate frames waiting for image enhancement"
+      },
+      {
+        "id": "EVD-011",
+        "cadId": "CAD-2026-05501",
+        "type": "Scene photos",
+        "status": "SECURED",
+        "statusLabel": "Secured",
+        "time": "2026-07-15 03:25",
+        "location": "RMS photo folder",
+        "description": "6 tool mark photos (to compare with the February case)"
+      }
+    ],
+    "drive": {
+      "type": "Commercial alarm 459-A",
+      "title": "Commercial burglar alarm",
+      "place": "2100 W Warm Springs, Ste C",
+      "time": "02:31",
+      "notes": [
+        [
+          "02:31",
+          "Burglar alarm at Suite C."
+        ],
+        [
+          "02:32",
+          "Motion detected at the rear loading dock."
+        ],
+        [
+          "02:32",
+          "Number of people and weapons not confirmed."
+        ]
+      ],
+      "update": [
+        "02:35",
+        "Alarm company: no further motion detected."
+      ],
+      "level": "warn",
+      "alert": "2 burglaries here this year",
+      "sub": "In July, the suspect left through the rear loading dock to the south drainage wash",
+      "src": "HPD-26-071530",
+      "weapon": "None on record / Now unknown",
+      "history": "2 calls: Feb and Jul burglaries",
+      "voice": "Commercial burglar alarm. Two break-ins here this year. In July, the suspect left through the rear loading dock toward the south drainage wash. Alarm panel is inside the east service door. Number of people and weapons unknown."
+    }
+  },
+  "scenario4": {
+    "id": "scenario4",
+    "dropdownLabel": "4. Noise dispute, fight: Juniper Court, Bldg C Unit 214",
+    "callCode": "242-ASSAULT",
+    "priority": 1,
+    "priorityLabel": "Priority 1",
+    "caseStatus": "OPEN_INVESTIGATION",
+    "caseStatusLabel": "Under investigation",
+    "officerUnit": "4B12",
+    "address": "1180 Juniper Ct, Bldg C Unit 214, Henderson, NV",
+    "street_number": "1180",
+    "street_name": "Juniper Ct",
+    "unit_number": "Bldg C Unit 214",
+    "latency": "1.5s • Local SQLite + Ollama (simulated)",
+    "unitIsolationNotice": "Bldg C Unit 214 records only. 3 calls in the last 30 days, 0 neighbor calls left out.",
+    "excludedRecords": [],
+    "alerts": [
+      {
+        "id": "HAZ-011",
+        "type": "hazard",
+        "label": "Large dog near front door",
+        "date": "2026-12-14",
+        "expirationDate": null,
+        "needsVerify": true,
+        "sourceId": "HAZ-011",
+        "quote": "2026-12-14, seen by responding officer: large dog loose near the front door. Needs to be rechecked."
+      }
+    ],
+    "spokenBrief": "Caution. Large dog near the front door, seen December 14, not confirmed today. Reported fight over noise. Third call this month. No past weapons on record. Current status unknown.",
+    "bullets": [
+      {
+        "text": "Two people separated after a fight. One had minor bruises, weapons not confirmed",
+        "citation": "HPD-26-122412",
+        "quote": "Two people were separated at the scene, and the victim, Kevin Miller, had minor bruises. It is not confirmed whether anyone had a weapon.",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Confirmed by record"
+      },
+      {
+        "text": "Large dog seen loose near the front door",
+        "citation": "HPD-26-121418",
+        "quote": "A large dog was loose near the front door of Unit 214, so a caution note was added.",
+        "reliability": "OFFICER",
+        "reliabilityLabel": "Seen by officer"
+      },
+      {
+        "text": "Argument over noise. Closed with a verbal warning",
+        "citation": "HPD-26-120312",
+        "quote": "Both sides were given a verbal warning and the call was closed.",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Confirmed by record"
+      },
+      {
+        "text": "3 scene photos secured, CCTV requested",
+        "citation": "EVD-012",
+        "quote": "Requested Dec 24, 1:00–2:30 PM footage from the management office",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Confirmed by record"
+      }
+    ],
+    "quickChips": [
+      "When was the dog seen?",
+      "Any weapons confirmed?",
+      "Evidence status?",
+      "Earlier calls?"
+    ],
+    "qaMap": [
+      {
+        "keywords": [
+          "dog",
+          "animal"
+        ],
+        "answer": "The note was added on December 14, 2026, when an officer saw a large dog loose near the front door. It needs to be rechecked.",
+        "citation": "HAZ-011",
+        "quote": "2026-12-14, seen by responding officer: large dog loose near the front door. Needs to be rechecked."
+      },
+      {
+        "keywords": [
+          "weapon",
+          "knife",
+          "gun"
+        ],
+        "answer": "It is not confirmed whether anyone had a weapon. In the first statement, the victim said he did not see one.",
+        "citation": "HPD-26-122412",
+        "quote": "It is not confirmed whether anyone had a weapon."
+      },
+      {
+        "keywords": [
+          "evidence",
+          "photo",
+          "cctv"
+        ],
+        "answer": "3 photos of the hallway and bruises are secured. CCTV from the Bldg C elevator and parking lot has been requested from the management office.",
+        "citation": "EVD-012",
+        "quote": "Requested Dec 24, 1:00–2:30 PM footage from the management office"
+      },
+      {
+        "keywords": [
+          "earlier",
+          "previous",
+          "past",
+          "history",
+          "noise"
+        ],
+        "answer": "December 3: argument over noise, closed with a verbal warning. December 14: verbal argument, no injuries or weapons, closed on scene.",
+        "citation": "HPD-26-120312",
+        "quote": "Both sides were given a verbal warning and the call was closed."
+      }
+    ],
+    "sources": [
+      {
+        "id": "HAZ-011",
+        "type": "HAZARD",
+        "statusLabel": "Needs recheck",
+        "title": "Location Note — Large dog at front door",
+        "timestamp": "Logged 2026-12-14",
+        "text": "2026-12-14, seen by responding officer: large dog loose near the front door. Needs to be rechecked."
+      },
+      {
+        "id": "HPD-26-122412",
+        "type": "RMS",
+        "statusLabel": "Under investigation",
+        "title": "Incident Report — 242 Fight, first response (4B12)",
+        "timestamp": "2026-12-24 14:30 (updated 2026-12-26)",
+        "text": "Responded to a reported fight over noise. Two people were separated at the scene, and the victim, Kevin Miller, had minor bruises. It is not confirmed whether anyone had a weapon. CCTV from the Bldg C elevator and parking lot has been requested."
+      },
+      {
+        "id": "HPD-26-121418",
+        "type": "RMS",
+        "statusLabel": "Closed on scene",
+        "title": "Incident Report — 415-D Verbal argument, closed (4B09)",
+        "timestamp": "2026-12-14 18:55",
+        "text": "Two residents had a verbal argument. No injuries or weapons were found, and the call was closed on scene. A large dog was loose near the front door of Unit 214, so a caution note was added."
+      },
+      {
+        "id": "HPD-26-120312",
+        "type": "RMS",
+        "statusLabel": "Closed with verbal warning",
+        "title": "Incident Report — 415-N Argument over noise (4B05)",
+        "timestamp": "2026-12-03 21:40",
+        "text": "Responded to Juniper Court, Bldg C Unit 214 for an argument over noise. There was no physical contact or property damage. Both sides were given a verbal warning and the call was closed."
+      }
+    ],
+    "persons": [
+      {
+        "id": "PER-010",
+        "name": "Kevin Miller",
+        "dob": "1992-09-05",
+        "phone": "702-555-0189",
+        "role": "Victim",
+        "match": "CONFIRMED",
+        "aliases": [],
+        "flags": [],
+        "note": "Lives in Unit 214, minor bruises (also involved in the Dec 14 argument)"
+      },
+      {
+        "id": "PER-011",
+        "name": "Jason Carter",
+        "dob": "1991-06-30",
+        "phone": "702-555-0193",
+        "role": "Suspect",
+        "match": "CONFIRMED",
+        "aliases": [],
+        "flags": [],
+        "note": "Separated at the scene (also involved in the Dec 14 argument)"
+      }
+    ],
+    "statements": [
+      {
+        "id": "STM-010",
+        "cadId": "CAD-2026-121402",
+        "type": "Seen by officer",
+        "reliability": "OFFICER",
+        "reliabilityLabel": "Confirmed by officer",
+        "time": "2026-12-14 18:45",
+        "content": "Residents in a verbal argument, no injuries or weapons. Saw a large dog loose near the front door and added a safety note."
+      },
+      {
+        "id": "STM-011",
+        "cadId": "CAD-2026-122412",
+        "type": "Victim's first statement",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "On record",
+        "time": "2026-12-24 14:08",
+        "content": "We argued about noise and it turned into a fight. I got bruises on my arm and shoulder from being pushed. I didn't see a weapon."
+      },
+      {
+        "id": "STM-012",
+        "cadId": "CAD-2026-122412",
+        "type": "Suspect statement",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "On record",
+        "time": "2026-12-24 14:15",
+        "content": "Says the other person yelled first and blocked the door, so they pushed each other."
+      }
+    ],
+    "evidence": [
+      {
+        "id": "EVD-012",
+        "cadId": "CAD-2026-122412",
+        "type": "CCTV",
+        "status": "REQUESTED",
+        "statusLabel": "Requested",
+        "time": "Waiting for reply",
+        "location": "Bldg C elevator and parking lot",
+        "description": "Requested Dec 24, 1:00–2:30 PM footage from the management office"
+      },
+      {
+        "id": "EVD-013",
+        "cadId": "CAD-2026-122412",
+        "type": "Scene photos",
+        "status": "SECURED",
+        "statusLabel": "Secured",
+        "time": "2026-12-24 14:22",
+        "location": "RMS photo folder",
+        "description": "3 photos of the hallway and the victim's minor bruises"
+      }
+    ],
+    "drive": {
+      "type": "Assault 242",
+      "title": "Noise dispute, fight reported",
+      "place": "1180 Juniper Court, Bldg C Unit 214",
+      "time": "14:01",
+      "notes": [
+        [
+          "14:01",
+          "Caller: arguing with a neighbor over noise, pushing each other."
+        ],
+        [
+          "14:02",
+          "Weapons not confirmed."
+        ]
+      ],
+      "update": [
+        "14:05",
+        "Caller: the two people are apart now. (Not confirmed)"
+      ],
+      "level": "warn",
+      "alert": "Large dog seen loose near front door",
+      "sub": "Seen by an officer on Dec 14. Not confirmed if it is still there",
+      "src": "HAZ-011",
+      "weapon": "None on record / Now unknown",
+      "history": "2 calls: Dec 3 and 14, both closed on scene",
+      "voice": "Caution. Large dog near the front door, seen December 14, not confirmed today. Reported fight over noise. Third call this month. No past weapons on record. Current status unknown."
+    }
+  },
+  "scenario5": {
+    "id": "scenario5",
+    "dropdownLabel": "5. Knocking, same-name records: 1530 Palo Verde, Unit B",
+    "callCode": "415-T",
+    "priority": 2,
+    "priorityLabel": "Priority 2",
+    "caseStatus": "OPEN_INVESTIGATION",
+    "caseStatusLabel": "Identity check needed",
+    "officerUnit": "5C02",
+    "address": "1530 Palo Verde Ave, Unit B, Henderson, NV",
+    "street_number": "1530",
+    "street_name": "Palo Verde Ave",
+    "unit_number": "Unit B",
+    "latency": "1.3s • Local SQLite + Ollama (simulated)",
+    "unitIsolationNotice": "Records for a same-name person (born 1989) and a former tenant (moved out around 2025) were not linked to the caller.",
+    "excludedRecords": [],
+    "alerts": [
+      {
+        "id": "ALT-5-AMB",
+        "type": "neutral",
+        "label": "Same name, different person",
+        "date": "2026-12-19",
+        "expirationDate": null,
+        "needsVerify": false,
+        "sourceId": "HPD-26-121910",
+        "quote": "Records for another Michael Kim (born 1989) also came up, but they can't be linked until it is confirmed whether they are the same person."
+      },
+      {
+        "id": "HAZ-009",
+        "type": "hazard",
+        "label": "Former tenant's weapon record",
+        "date": "2025-12-31",
+        "expirationDate": "2025-12-31",
+        "needsVerify": true,
+        "sourceId": "HAZ-009",
+        "quote": "Weapon seizure record linked to a former tenant (moved out around 2025). Not confirmed if related to the current resident."
+      },
+      {
+        "id": "HAZ-010",
+        "type": "hazard",
+        "label": "Broken front door lock",
+        "date": "2025-06-10",
+        "expirationDate": "2026-06-10",
+        "needsVerify": true,
+        "sourceId": "HAZ-010",
+        "quote": "Front iron door lock broken (not confirmed if repaired)."
+      }
+    ],
+    "spokenBrief": "Report of a stranger knocking. The weapon record at this address belongs to a former tenant and expired in 2025. No confirmed link to the current resident. Current weapons status unknown.",
+    "bullets": [
+      {
+        "text": "A stranger knocked and used the former tenant's name",
+        "citation": "STM-013",
+        "quote": "I moved in three months ago, and a stranger knocked on the door using the former tenant's name.",
+        "reliability": "UNCONFIRMED",
+        "reliabilityLabel": "Caller statement, not confirmed"
+      },
+      {
+        "text": "Records for a same-name person born in 1989 were not linked",
+        "citation": "HPD-26-121910",
+        "quote": "Records for another Michael Kim (born 1989) also came up, but they can't be linked until it is confirmed whether they are the same person.",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Record checked, not linked"
+      },
+      {
+        "text": "Former tenant's weapon record has expired. No confirmed link to the current resident",
+        "citation": "HAZ-009",
+        "quote": "Weapon seizure record linked to a former tenant (moved out around 2025). Not confirmed if related to the current resident.",
+        "reliability": "UNCONFIRMED",
+        "reliabilityLabel": "Old note, needs recheck"
+      },
+      {
+        "text": "No doorbell camera",
+        "citation": "EVD-014",
+        "quote": "Confirmed no doorbell camera (still need to ask about neighbors' cameras)",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Confirmed by record"
+      }
+    ],
+    "quickChips": [
+      "Is it the same person?",
+      "Former tenant's weapon record?",
+      "Any doorbell camera?"
+    ],
+    "qaMap": [
+      {
+        "keywords": [
+          "same",
+          "michael",
+          "kim",
+          "birth"
+        ],
+        "answer": "The current tenant is Michael Kim, born 1990-04-12. The record found is for another Michael Kim, born 1989-11-03. The birth dates don't match, so the records are not linked.",
+        "citation": "HPD-26-121910",
+        "quote": "Records for another Michael Kim (born 1989) also came up, but they can't be linked until it is confirmed whether they are the same person."
+      },
+      {
+        "keywords": [
+          "former",
+          "tenant",
+          "weapon",
+          "brooks",
+          "tyler"
+        ],
+        "answer": "There is an old weapon seizure note for Tyler Brooks (moved out around 2025), which expired 2025-12-31. It is not confirmed whether it is related to this call or the current resident.",
+        "citation": "HAZ-009",
+        "quote": "Weapon seizure record linked to a former tenant (moved out around 2025). Not confirmed if related to the current resident."
+      },
+      {
+        "keywords": [
+          "cctv",
+          "camera",
+          "doorbell",
+          "video"
+        ],
+        "answer": "There is no doorbell camera at this rental home. Neighbors' cameras still need to be checked.",
+        "citation": "EVD-014",
+        "quote": "Confirmed no doorbell camera (still need to ask about neighbors' cameras)"
+      }
+    ],
+    "sources": [
+      {
+        "id": "HAZ-009",
+        "type": "HAZARD",
+        "statusLabel": "Expired (2025-12-31)",
+        "title": "Location Note — Former tenant record",
+        "timestamp": "Expired 2025-12-31",
+        "text": "Weapon seizure record linked to a former tenant (moved out around 2025). Not confirmed if related to the current resident."
+      },
+      {
+        "id": "HAZ-010",
+        "type": "HAZARD",
+        "statusLabel": "Expired (2026-06-10)",
+        "title": "Location Note — Iron door lock",
+        "timestamp": "Logged 2025-06-10 • Expired 2026-06-10",
+        "text": "2025-06-10 record: Front iron door lock broken (not confirmed if repaired)."
+      },
+      {
+        "id": "HPD-26-121910",
+        "type": "RMS",
+        "statusLabel": "Identity check needed",
+        "title": "Incident Report — 415-T Trespassing, knocking on door (5C02)",
+        "timestamp": "2026-12-19 20:45 (updated 2026-12-20)",
+        "text": "Current tenant Michael Kim (born 1990) reported that an unknown man knocked on his door. A search also showed a weapon record for former tenant Tyler Brooks (moved out around 2025). Records for another Michael Kim (born 1989) also came up, but they can't be linked until it is confirmed whether they are the same person."
+      }
+    ],
+    "persons": [
+      {
+        "id": "PER-006",
+        "name": "Michael Kim",
+        "dob": "1990-04-12",
+        "phone": "702-555-0124",
+        "role": "Current tenant / Caller",
+        "match": "CONFIRMED",
+        "aliases": [
+          "Mike Kim"
+        ],
+        "flags": [],
+        "note": "Current tenant, born 1990 (no safety flags)"
+      },
+      {
+        "id": "PER-007",
+        "name": "Michael Kim",
+        "dob": "1989-11-03",
+        "phone": "702-555-0177",
+        "role": "Search result only",
+        "match": "AMBIGUOUS",
+        "aliases": [
+          "M. Kim"
+        ],
+        "flags": [
+          "PRIOR_DISORDERLY_2024"
+        ],
+        "note": "Same name, born 1989. Birth date doesn't match, do not link"
+      },
+      {
+        "id": "PER-008",
+        "name": "Tyler Brooks",
+        "dob": "1985-07-22",
+        "phone": "702-555-0136",
+        "role": "Former tenant",
+        "match": "AMBIGUOUS",
+        "aliases": [],
+        "flags": [
+          "FORMER_WEAPON_SEIZURE_2025"
+        ],
+        "note": "Lived here until around 2025. No confirmed link to this call"
+      }
+    ],
+    "statements": [
+      {
+        "id": "STM-013",
+        "cadId": "CAD-2026-121910",
+        "type": "911 caller",
+        "reliability": "UNCONFIRMED",
+        "reliabilityLabel": "Not confirmed",
+        "time": "2026-12-19 20:13",
+        "content": "I moved in three months ago, and a stranger knocked on the door using the former tenant's name."
+      }
+    ],
+    "evidence": [
+      {
+        "id": "EVD-014",
+        "cadId": "CAD-2026-121910",
+        "type": "CCTV",
+        "status": "NOT_AVAILABLE",
+        "statusLabel": "Not available",
+        "time": "Checked",
+        "location": "Rental home, front doorbell",
+        "description": "Confirmed no doorbell camera (still need to ask about neighbors' cameras)"
+      }
+    ],
+    "drive": {
+      "type": "Trespassing 415-T",
+      "title": "Stranger knocking on the door",
+      "place": "1530 Palo Verde, Unit B",
+      "time": "20:13",
+      "notes": [
+        [
+          "20:13",
+          "Caller: a stranger is knocking and using the former tenant's name."
+        ],
+        [
+          "20:14",
+          "Not confirmed who the person is."
+        ]
+      ],
+      "update": [
+        "20:17",
+        "Caller: can't hear anything now. (Not confirmed)"
+      ],
+      "level": "info",
+      "alert": "Weapon record belongs to a former tenant",
+      "sub": "Expired in 2025. No confirmed link to the current resident",
+      "src": "HAZ-009",
+      "weapon": "Former tenant's record only / Now unknown",
+      "history": "Same-name person's records not linked",
+      "voice": "Report of a stranger knocking. The weapon record at this address belongs to a former tenant and expired in 2025. No confirmed link to the current resident. Current weapons status unknown."
+    }
+  },
+  "scenario6": {
+    "id": "scenario6",
+    "dropdownLabel": "6. Suspicious vehicle: 3050 St Rose Pkwy",
+    "callCode": "SUSP-VEH",
+    "priority": 2,
+    "priorityLabel": "Priority 2",
+    "caseStatus": "OPEN_INVESTIGATION",
+    "caseStatusLabel": "Plate check pending",
+    "officerUnit": "1D06",
+    "address": "3050 St Rose Pkwy, Lot A, Henderson, NV",
+    "street_number": "3050",
+    "street_name": "St Rose Pkwy",
+    "unit_number": "Lot A",
+    "latency": "1.1s • Local SQLite + Ollama (simulated)",
+    "unitIsolationNotice": "Lot A records only. The caller's words were not changed to \"gun\" or \"weapon.\"",
+    "excludedRecords": [],
+    "alerts": [
+      {
+        "id": "ALT-6-UNCONF",
+        "type": "neutral",
+        "label": "Object not identified",
+        "date": "2026-12-22",
+        "expirationDate": null,
+        "needsVerify": false,
+        "sourceId": "HPD-26-122245",
+        "quote": "It is not confirmed whether the object was a weapon or a tool."
+      }
+    ],
+    "spokenBrief": "Suspicious vehicle in a parking lot. The caller saw a long, dark object but doesn't know what it was. Not confirmed as a weapon. No safety records for this location.",
+    "bullets": [
+      {
+        "text": "Someone got out of a car, possibly holding a long, dark object",
+        "citation": "STM-014",
+        "quote": "the person who got out seems to be holding a long, dark object. I couldn't see exactly what it was.",
+        "reliability": "UNCONFIRMED",
+        "reliabilityLabel": "Caller statement, not confirmed"
+      },
+      {
+        "text": "Not confirmed whether the object was a weapon or a tool",
+        "citation": "HPD-26-122245",
+        "quote": "It is not confirmed whether the object was a weapon or a tool.",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Confirmed by record"
+      },
+      {
+        "text": "The vehicle was gone when officers arrived. Plate check pending",
+        "citation": "HPD-26-122245",
+        "quote": "The vehicle had already left when officers arrived.",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Confirmed by record"
+      }
+    ],
+    "quickChips": [
+      "Was it a gun?",
+      "Is the vehicle still there?",
+      "What evidence do we have?"
+    ],
+    "qaMap": [
+      {
+        "keywords": [
+          "gun",
+          "weapon",
+          "knife",
+          "object"
+        ],
+        "answer": "Not confirmed. The caller only said the person seemed to be holding \"a long, dark object\" and couldn't see exactly what it was. It could be a weapon or a tool.",
+        "citation": "STM-014",
+        "quote": "holding a long, dark object. I couldn't see exactly what it was."
+      },
+      {
+        "keywords": [
+          "vehicle",
+          "still",
+          "car"
+        ],
+        "answer": "The vehicle had already left when officers arrived, and the plate check is pending.",
+        "citation": "HPD-26-122245",
+        "quote": "The vehicle had already left when officers arrived."
+      },
+      {
+        "keywords": [
+          "evidence",
+          "recording",
+          "911"
+        ],
+        "answer": "Rachel Morales's 911 recording (EVD-015) is secured.",
+        "citation": "EVD-015",
+        "quote": "Rachel Morales's original 911 call (describes a dark object)"
+      }
+    ],
+    "sources": [
+      {
+        "id": "HPD-26-122245",
+        "type": "RMS",
+        "statusLabel": "Plate check pending",
+        "title": "Incident Report — Suspicious vehicle (1D06)",
+        "timestamp": "2026-12-23 00:15 (updated 2026-12-23 11:30)",
+        "text": "Caller reported that a person from a parked car in a lot late at night seemed to be holding a long, dark object. The vehicle had already left when officers arrived. It is not confirmed whether the object was a weapon or a tool."
+      }
+    ],
+    "persons": [
+      {
+        "id": "PER-009",
+        "name": "Rachel Morales",
+        "dob": "1994-02-18",
+        "phone": "702-555-0155",
+        "role": "Caller",
+        "match": "CONFIRMED",
+        "aliases": [],
+        "flags": [],
+        "note": "Saw the vehicle in the parking lot"
+      }
+    ],
+    "statements": [
+      {
+        "id": "STM-014",
+        "cadId": "CAD-2026-122245",
+        "type": "911 caller",
+        "reliability": "UNCONFIRMED",
+        "reliabilityLabel": "Not confirmed",
+        "time": "2026-12-22 23:44",
+        "content": "There's a car with its engine off in the lot next to the gas station, and the person who got out seems to be holding a long, dark object. I couldn't see exactly what it was."
+      }
+    ],
+    "evidence": [
+      {
+        "id": "EVD-015",
+        "cadId": "CAD-2026-122245",
+        "type": "911 recording",
+        "status": "SECURED",
+        "statusLabel": "Secured",
+        "time": "2026-12-22 23:55",
+        "location": "CAD audio archive",
+        "description": "Rachel Morales's original 911 call (describes a dark object)"
+      }
+    ],
+    "drive": {
+      "type": "Suspicious vehicle",
+      "title": "Suspicious vehicle in parking lot",
+      "place": "3050 St Rose Pkwy, Lot A",
+      "time": "23:44",
+      "notes": [
+        [
+          "23:44",
+          "Caller: a person got out of a car with its engine off, maybe holding a long, dark object."
+        ],
+        [
+          "23:45",
+          "Caller couldn't see exactly what it was."
+        ]
+      ],
+      "update": [
+        "23:49",
+        "Caller: the car may have left. (Not confirmed)"
+      ],
+      "level": "info",
+      "alert": "Object in hand not identified",
+      "sub": "Caller couldn't see it clearly. Could be a weapon or a tool",
+      "src": "STM-014",
+      "weapon": "Nothing confirmed / Now unknown",
+      "history": "No safety records for this location",
+      "voice": "Suspicious vehicle in a parking lot. The caller saw a long, dark object but doesn't know what it was. Not confirmed as a weapon. No safety records for this location."
+    }
+  },
+  "scenario7": {
+    "id": "scenario7",
+    "dropdownLabel": "7. No records: 740 Juniper Ridge Ct",
+    "callCode": "SUSP-PROWL",
+    "priority": 1,
+    "priorityLabel": "Priority 1",
+    "caseStatus": "ACTIVE_DISPATCH",
+    "caseStatusLabel": "Officers en route",
+    "officerUnit": "6A01",
+    "address": "740 Juniper Ridge Ct, Henderson, NV (single-family home)",
+    "street_number": "740",
+    "street_name": "Juniper Ridge Ct",
+    "unit_number": "",
+    "latency": "0.9s • Local SQLite + Ollama (simulated)",
+    "unitIsolationNotice": "Single-family home. 0 past calls or safety records.",
+    "excludedRecords": [],
+    "alerts": [
+      {
+        "id": "ALT-7-EMPTY",
+        "type": "neutral",
+        "label": "No past records",
+        "date": "2026-12-26",
+        "expirationDate": null,
+        "needsVerify": false,
+        "sourceId": "HPD-26-122608",
+        "quote": "This address has no past calls or safety records. No records does not mean it is safe."
+      }
+    ],
+    "spokenBrief": "Flashlight reported in a backyard. This address has no past records. That does not mean it is safe. Number of people and weapons unknown.",
+    "bullets": [
+      {
+        "text": "A flashlight moved twice near the backyard fence",
+        "citation": "STM-015",
+        "quote": "A flashlight moved twice near the backyard fence. I can't see how many people there are.",
+        "reliability": "UNCONFIRMED",
+        "reliabilityLabel": "Caller statement, not confirmed"
+      },
+      {
+        "text": "No past calls or safety records here. That does not mean it is safe",
+        "citation": "HPD-26-122608",
+        "quote": "This address has no past calls or safety records. No records does not mean it is safe.",
+        "reliability": "VERIFIED",
+        "reliabilityLabel": "Record checked (0 found)"
+      },
+      {
+        "text": "Number of people, identity, and weapons all unknown",
+        "citation": "HPD-26-122608",
+        "quote": "A caller reported a flashlight in the backyard of a home they moved into two months ago.",
+        "reliability": "UNCONFIRMED",
+        "reliabilityLabel": "En route, not confirmed"
+      }
+    ],
+    "quickChips": [
+      "Any past calls?",
+      "How many people?",
+      "Any weapon records?"
+    ],
+    "qaMap": [
+      {
+        "keywords": [
+          "how many",
+          "people",
+          "weapon",
+          "gun",
+          "knife"
+        ],
+        "answer": "The caller only saw a flashlight and couldn't tell how many people there were. The number of people and weapons are both unknown.",
+        "citation": "STM-015",
+        "quote": "I can't see how many people there are."
+      },
+      {
+        "keywords": [
+          "past",
+          "previous",
+          "history",
+          "safe",
+          "record"
+        ],
+        "answer": "This is a new home with no past calls or safety records. No records does not mean the scene is safe.",
+        "citation": "HPD-26-122608",
+        "quote": "This address has no past calls or safety records. No records does not mean it is safe."
+      }
+    ],
+    "sources": [
+      {
+        "id": "HPD-26-122608",
+        "type": "RMS",
+        "statusLabel": "En route (open)",
+        "title": "Incident Report — Possible prowler, draft (6A01)",
+        "timestamp": "2026-12-26 22:09",
+        "text": "A caller reported a flashlight in the backyard of a home they moved into two months ago. This address has no past calls or safety records. No records does not mean it is safe."
+      }
+    ],
+    "persons": [
+      {
+        "id": "PER-012",
+        "name": "Brian Lee",
+        "dob": "1988-03-14",
+        "phone": "702-555-0141",
+        "role": "Homeowner / Caller",
+        "match": "CONFIRMED",
+        "aliases": [],
+        "flags": [],
+        "note": "Owner of the new home"
+      }
+    ],
+    "statements": [
+      {
+        "id": "STM-015",
+        "cadId": "CAD-2026-122608",
+        "type": "911 caller",
+        "reliability": "UNCONFIRMED",
+        "reliabilityLabel": "Not confirmed",
+        "time": "2026-12-26 22:08",
+        "content": "A flashlight moved twice near the backyard fence. I can't see how many people there are."
+      }
+    ],
+    "evidence": [
+      {
+        "id": "EVD-016",
+        "cadId": "CAD-2026-122608",
+        "type": "911 recording",
+        "status": "SECURED",
+        "statusLabel": "Secured",
+        "time": "2026-12-26 22:10",
+        "location": "CAD audio archive",
+        "description": "Recording of the backyard flashlight call (officers en route)"
+      }
+    ],
+    "drive": {
+      "type": "Possible prowler",
+      "title": "Flashlight in the backyard",
+      "place": "740 Juniper Ridge Ct",
+      "time": "22:08",
+      "notes": [
+        [
+          "22:08",
+          "Caller: a flashlight moved twice near the backyard fence."
+        ],
+        [
+          "22:08",
+          "Caller can't see how many people there are."
+        ]
+      ],
+      "update": [
+        "22:12",
+        "Caller: the light is gone now. (Not confirmed)"
+      ],
+      "level": "info",
+      "alert": "No past records",
+      "sub": "No records does not mean it is safe",
+      "src": "HPD-26-122608",
+      "weapon": "None on record / Now unknown",
+      "history": "0 calls",
+      "voice": "Flashlight reported in a backyard. This address has no past records. That does not mean it is safe. Number of people and weapons unknown."
+    }
+  }
+};
+
+    /* ==========================================================================
+       APPLICATION STATE & DOM REFERENCES
+       ========================================================================== */
+    let currentScenarioKey = "scenario1";
+    let isLiveMode = false;
+    let isFallbackActive = false;
+    let activeScenarioData = SCENARIOS.scenario1;
+    let activeTab = "sources";
+    const hazardVerificationState = {}; // key: `${scenarioId}::${alertId}` => 'keep' | 'cleared'
+
+    const scenarioSelect = document.getElementById("scenarioSelect");
+    const offlineBadge = document.getElementById("offlineBadge");
+    const latencyBadge = document.getElementById("latencyBadge");
+    const btnDemoMode = document.getElementById("btnDemoMode");
+    const btnLiveMode = document.getElementById("btnLiveMode");
+    const liveNotice = document.getElementById("liveNotice");
+
+    const alertBanner = document.getElementById("alertBanner");
+    const alertBannerKicker = document.getElementById("alertBannerKicker");
+    const priorityPill = document.getElementById("priorityPill");
+    const caseStatusPill = document.getElementById("caseStatusPill");
+    const unitPill = document.getElementById("unitPill");
+    const addressMeta = document.getElementById("addressMeta");
+    const alertChips = document.getElementById("alertChips");
+
+    const spokenScriptText = document.getElementById("spokenScriptText");
+    const summaryBullets = document.getElementById("summaryBullets");
+    const quickChips = document.getElementById("quickChips");
+    const queryForm = document.getElementById("queryForm");
+    const queryInput = document.getElementById("queryInput");
+    const queryAnswer = document.getElementById("queryAnswer");
+
+    const tabSourcesBtn = document.getElementById("tabSourcesBtn");
+    const tabDetailsBtn = document.getElementById("tabDetailsBtn");
+    const paneSources = document.getElementById("paneSources");
+    const paneDetails = document.getElementById("paneDetails");
+    const sourceCountTab = document.getElementById("sourceCountTab");
+    const detailCountTab = document.getElementById("detailCountTab");
+
+    const unitNotice = document.getElementById("unitNotice");
+    const unitNoticeText = document.getElementById("unitNoticeText");
+    const btnToggleExcluded = document.getElementById("btnToggleExcluded");
+    const excludedBox = document.getElementById("excludedBox");
+    const sourceRecordsContainer = document.getElementById("sourceRecordsContainer");
+    const personsContainer = document.getElementById("personsContainer");
+    const evidenceContainer = document.getElementById("evidenceContainer");
+    const statementsContainer = document.getElementById("statementsContainer");
+
+    const btnPlayVoice = document.getElementById("btnPlayVoice");
+    const btnStopVoice = document.getElementById("btnStopVoice");
+    const speakingStatus = document.getElementById("speakingStatus");
+    const speakingStatusText = document.getElementById("speakingStatusText");
+
+    const jsonModal = document.getElementById("jsonModal");
+    const btnOpenJsonModal = document.getElementById("btnOpenJsonModal");
+    const btnCloseJsonModal = document.getElementById("btnCloseJsonModal");
+    const btnCancelJsonModal = document.getElementById("btnCancelJsonModal");
+    const btnImportJson = document.getElementById("btnImportJson");
+    const btnLoadTemplateJson = document.getElementById("btnLoadTemplateJson");
+    const btnDownloadCurrentJson = document.getElementById("btnDownloadCurrentJson");
+    const jsonFileInput = document.getElementById("jsonFileInput");
+    const jsonTextarea = document.getElementById("jsonTextarea");
+    const jsonModalError = document.getElementById("jsonModalError");
+
+    /* ==========================================================================
+       UTILITY FUNCTIONS
+       ========================================================================== */
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightVerbatim(rawText, quote) {
+      const safeText = escapeHtml(rawText);
+      if (!quote) return safeText;
+      const safeQuote = escapeHtml(quote);
+      const idx = safeText.indexOf(safeQuote);
+      if (idx === -1) return safeText;
+      return (
+        safeText.slice(0, idx) +
+        `<mark class="verbatim-hit">${safeQuote}</mark>` +
+        safeText.slice(idx + safeQuote.length)
+      );
+    }
+
+    // Event date/time of a record; "Expired" only dates are not event dates
+    function recordTime(id) {
+      const d = activeScenarioData;
+      const src = (d.sources || []).find((x) => x.id === id);
+      const other = [...(d.statements || []), ...(d.evidence || [])].find((x) => x.id === id);
+      const raw = src ? String(src.timestamp || "") : other ? String(other.time || "") : "";
+      if (raw.startsWith("Expired")) return "";
+      const m = raw.match(/\d{4}-\d{2}-\d{2}( \d{2}:\d{2})?/);
+      return m ? m[0] : "";
+    }
+    function dayLabel(t) {
+      if (!t) return "";
+      const [y, m, d] = t.slice(0, 10).split("-").map(Number);
+      return `${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m - 1]} ${d}${y === Number(DEMO_REFERENCE_DATE.slice(0, 4)) ? "" : ", " + y}`;
+    }
+    // Newest first; undated records last; ties keep their order
+    function byNewest(list, idOf) {
+      return [...list].sort((p, q) => {
+        const a = recordTime(idOf(p)), b = recordTime(idOf(q));
+        return a === b ? 0 : !a ? 1 : !b ? -1 : a < b ? 1 : -1;
+      });
+    }
+    function sourceKind(id) {
+      const d = activeScenarioData;
+      const src = (d.sources || []).find((x) => x.id === id);
+      if (src) return src.type === "HAZARD" ? "Location note" : src.type === "CAD" ? "Call record" : "Report";
+      if ((d.statements || []).some((x) => x.id === id)) return "Caller statement";
+      if ((d.evidence || []).some((x) => x.id === id)) return "Evidence record";
+      return id;
+    }
+    function sourceLabel(id) {
+      const day = dayLabel(recordTime(id)), kind = sourceKind(id); return day ? `${day} ${kind.toLowerCase()}` : kind;
+    }
+
+    function computeAgeLabel(dateStr, expDateStr) {
+      const refMs = Date.parse(DEMO_REFERENCE_DATE + "T00:00:00Z");
+      if (expDateStr) {
+        const expMs = Date.parse(expDateStr + "T00:00:00Z");
+        if (!Number.isNaN(expMs)) {
+          const diffExp = Math.round((expMs - refMs) / 86400000);
+          if (diffExp < 0) {
+            return { text: `expired ${Math.abs(diffExp)} days ago`, expired: true };
+          }
+          return { text: `active until ${expDateStr}`, expired: false };
+        }
+      }
+      if (dateStr) {
+        const dMs = Date.parse(dateStr + "T00:00:00Z");
+        if (!Number.isNaN(dMs)) {
+          const daysAgo = Math.round((refMs - dMs) / 86400000);
+          if (daysAgo <= 0) return { text: "today", expired: false };
+          if (daysAgo < 60) return { text: `${daysAgo} days ago`, expired: false };
+          return { text: `about ${Math.round(daysAgo / 30)} months ago`, expired: false };
+        }
+      }
+      return null;
+    }
+
+    function populateScenarioDropdown() {
+      scenarioSelect.innerHTML = Object.keys(SCENARIOS)
+        .map((key) => {
+          const s = SCENARIOS[key];
+          const label = s.dropdownLabel || `[Added] ${s.address || key}`;
+          return `<option value="${escapeHtml(key)}">${escapeHtml(label)}</option>`;
+        })
+        .join("");
+      scenarioSelect.value = currentScenarioKey;
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      const isSources = tabName === "sources";
+      tabSourcesBtn.classList.toggle("active", isSources);
+      tabSourcesBtn.setAttribute("aria-selected", String(isSources));
+      tabDetailsBtn.classList.toggle("active", !isSources);
+      tabDetailsBtn.setAttribute("aria-selected", String(!isSources));
+      paneSources.classList.toggle("active", isSources);
+      paneDetails.classList.toggle("active", !isSources);
+    }
+
+    tabSourcesBtn.addEventListener("click", () => switchTab("sources"));
+    tabDetailsBtn.addEventListener("click", () => switchTab("details"));
+
+    /* ==========================================================================
+       VOICE SYNTHESIS (FIXED: DOM-SAFE STATUS + KO-KR VOICE + SAFE SPACEBAR)
+       ========================================================================== */
+    let availableVoices = [];
+    function loadVoices() {
+      if ("speechSynthesis" in window) {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+    }
+    loadVoices();
+    if ("speechSynthesis" in window && "onvoiceschanged" in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function stopAudio() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      speakingStatus.classList.remove("active", "unsupported");
+    }
+
+    function playVoiceBrief(textToSpeak) {
+      stopAudio();
+      if (!("speechSynthesis" in window)) {
+        speakingStatusText.textContent = "This browser does not support speech.";
+        speakingStatus.classList.add("active", "unsupported");
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(textToSpeak || activeScenarioData.spokenBrief || "");
+      utterance.lang = "en-US";
+      const koVoice = availableVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
+      if (koVoice) utterance.voice = koVoice;
+      utterance.rate = 1.05;
+      utterance.pitch = 0.98;
+
+      utterance.onstart = () => {
+        speakingStatusText.textContent = "Reading the brief... (press Space to stop)";
+        speakingStatus.classList.remove("unsupported");
+        speakingStatus.classList.add("active");
+      };
+      utterance.onend = () => speakingStatus.classList.remove("active");
+      utterance.onerror = () => speakingStatus.classList.remove("active");
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    btnPlayVoice.addEventListener("click", () => playVoiceBrief(activeScenarioData.spokenBrief));
+    btnStopVoice.addEventListener("click", stopAudio);
+
+    // Fixed keyboard handling: do NOT hijack Spacebar on buttons, selects, inputs, textareas
+    window.addEventListener("keydown", (event) => {
+      if (event.code !== "Space") return;
+      const target = event.target;
+      if (target && target.matches && target.matches("input, textarea, select, button, [contenteditable='true']")) {
+        return;
+      }
+      if (jsonModal.classList.contains("open")) return;
+      event.preventDefault();
+      stopAudio();
+    });
+
+    /* ==========================================================================
+       RENDER SCENARIO DATA
+       ========================================================================== */
+    function renderAlertChips(data) {
+      const alerts = data.alerts || [];
+      const hasCritical = alerts.some((a) => a.type === "critical");
+      const hasHazard = alerts.some((a) => a.type === "hazard");
+
+      alertBanner.classList.remove("neutral-accent", "amber-accent");
+      if (hasCritical) {
+        alertBannerKicker.textContent = "Safety alerts (tap to see the source)";
+      } else if (hasHazard) {
+        alertBanner.classList.add("amber-accent");
+        alertBannerKicker.textContent = "Caution notes (tap to see the source)";
+      } else {
+        alertBanner.classList.add("neutral-accent");
+        alertBannerKicker.textContent = "Safety records (tap to see the source)";
+      }
+
+      alertChips.innerHTML = alerts
+        .map((a, idx) => {
+          const chipId = a.id || `ALT-${idx}`;
+          const stateKey = `${data.id}::${chipId}`;
+          const verifyState = hazardVerificationState[stateKey] || null;
+          const cls = a.type === "critical" ? "critical" : a.type === "hazard" ? "hazard" : "neutral";
+          const icon = a.type === "critical" ? "▲" : a.type === "hazard" ? "◆" : "●";
+          const ageInfo = computeAgeLabel(a.date, a.expirationDate);
+          const ageHtml = ageInfo
+            ? `<span class="chip-age ${ageInfo.expired ? "expired" : ""}">${escapeHtml(ageInfo.text)}</span>`
+            : "";
+          const verifyBtns = a.needsVerify
+            ? `<span class="verify-actions" data-stop-jump="1">
+                 <button type="button" class="btn-verify ${verifyState === "keep" ? "active-keep" : ""}" data-verify-key="${escapeHtml(stateKey)}" data-verify-val="keep">✓ Still valid</button>
+                 <button type="button" class="btn-verify ${verifyState === "cleared" ? "active-clear" : ""}" data-verify-key="${escapeHtml(stateKey)}" data-verify-val="cleared">✕ Cleared</button>
+               </span>`
+            : "";
+
+          return `<div class="alert-chip ${cls} ${verifyState === "cleared" ? "cleared" : ""}" role="button" tabindex="0" data-source-id="${escapeHtml(a.sourceId || "")}" data-quote="${escapeHtml(a.quote || "")}" title="View the source">
+            <span>${icon} ${escapeHtml(a.label)}</span>
+            ${ageHtml}
+            ${verifyBtns}
+          </div>`;
+        })
+        .join("");
+    }
+
+    function renderDetailsTab(data, targetId, highlightQuote) {
+      const persons = data.persons || [];
+      const evidence = data.evidence || [];
+      const statements = data.statements || [];
+
+      detailCountTab.textContent = String(persons.length + evidence.length + statements.length);
+
+      personsContainer.innerHTML = persons.length
+        ? persons
+            .map((p) => {
+              const isAmbig = p.match === "AMBIGUOUS";
+              const matchTag =
+                p.match === "ALIAS_MATCH"
+                  ? `<span class="alias-tag">Alias match</span>`
+                  : isAmbig
+                  ? `<span class="rel-badge rel-unconfirmed">⚠ Link not confirmed</span>`
+                  : `<span class="rel-badge rel-officer">Identity confirmed</span>`;
+              const flagsHtml = (p.flags || []).length
+                ? `<div style="font-family:var(--font-mono); font-size:0.71rem; color:#fca5a5;">Flags: ${escapeHtml(p.flags.join(", "))}</div>`
+                : "";
+              const aliasesHtml = (p.aliases || []).length
+                ? `<div class="source-meta">Also known as: ${escapeHtml(p.aliases.join(", "))}</div>`
+                : "";
+              return `<article class="source-card ${isAmbig ? "ambiguous-card" : ""}" id="src-${escapeHtml(p.id)}">
+                <div class="source-card-header">
+                  <div>
+                    <span class="source-id">${escapeHtml(p.id)}</span>
+                    <strong style="margin-left:6px; font-size:0.86rem;">${escapeHtml(p.name)}</strong>
+                    <span class="source-meta" style="margin-left:6px;">(${escapeHtml(p.dob || "DOB unknown")})</span>
+                  </div>
+                  ${matchTag}
+                </div>
+                <div class="source-meta">${escapeHtml(p.role)} • Phone: ${escapeHtml(p.phone || "unknown")}</div>
+                ${aliasesHtml}
+                ${flagsHtml}
+                <div style="font-size:0.82rem; color:#cbd5e1;">${escapeHtml(p.note || "")}</div>
+              </article>`;
+            })
+            .join("")
+        : `<div class="source-meta">No people on record.</div>`;
+
+      evidenceContainer.innerHTML = evidence.length
+        ? evidence
+            .map((ev) => {
+              const isTarget = targetId && ev.id === targetId;
+              const statusCls =
+                ev.status === "SECURED"
+                  ? "evd-secured"
+                  : ev.status === "REQUESTED"
+                  ? "evd-requested"
+                  : ev.status === "PENDING_LAB"
+                  ? "evd-pending"
+                  : "evd-none";
+              const descHtml = isTarget ? highlightVerbatim(ev.description, highlightQuote) : escapeHtml(ev.description);
+              return `<article class="source-card ${isTarget ? "active-target" : ""}" id="src-${escapeHtml(ev.id)}">
+                <div class="source-card-header">
+                  <div>
+                    <span class="source-type-tag tag-evd">${escapeHtml(ev.type)}</span>
+                    <span class="source-id" style="margin-left:6px;">${escapeHtml(ev.id)}</span>
+                  </div>
+                  <span class="evd-status ${statusCls}">${escapeHtml(ev.statusLabel || ev.status)}</span>
+                </div>
+                <div class="source-meta">${escapeHtml(ev.cadId || "")} • ${escapeHtml(ev.time || "")} • ${escapeHtml(ev.location || "")}</div>
+                <div class="source-text">${descHtml}</div>
+              </article>`;
+            })
+            .join("")
+        : `<div class="source-meta">No evidence on record.</div>`;
+
+      statementsContainer.innerHTML = statements.length
+        ? statements
+            .map((st) => {
+              const isTarget = targetId && st.id === targetId;
+              const relCls =
+                st.reliability === "OFFICER"
+                  ? "rel-officer"
+                  : st.reliability === "VERIFIED"
+                  ? "rel-verified"
+                  : "rel-unconfirmed";
+              const contentHtml = isTarget ? highlightVerbatim(st.content, highlightQuote) : escapeHtml(st.content);
+              return `<article class="source-card ${isTarget ? "active-target" : ""}" id="src-${escapeHtml(st.id)}">
+                <div class="source-card-header">
+                  <div>
+                    <span class="source-type-tag tag-stm">${escapeHtml(st.type)}</span>
+                    <span class="source-id" style="margin-left:6px;">${escapeHtml(st.id)}</span>
+                  </div>
+                  <span class="rel-badge ${relCls}">${escapeHtml(st.reliabilityLabel || st.reliability)}</span>
+                </div>
+                <div class="source-meta">${escapeHtml(st.cadId || "")} • ${escapeHtml(st.time || "")}</div>
+                <div class="source-text">${contentHtml}</div>
+              </article>`;
+            })
+            .join("")
+        : `<div class="source-meta">No statements on record.</div>`;
+    }
+
+    function renderSourceCards(sources, targetId, highlightQuote) {
+      sourceCountTab.textContent = String((sources || []).length);
+      const list = byNewest(sources || [], (x) => x.id);
+      const open = list.find((x) => x.id === targetId);
+      const clean = (t) => String(t || "").replace(/^(Incident Report|Call Record|Location Note) — /, "").replace(/ \([0-9A-Z]{4}\)$/, "").replace(/ \(Priority \d\)$/, "");
+      const openHtml = open
+        ? `<article class="src-open" id="src-${escapeHtml(open.id)}">
+            <h3>${escapeHtml(sourceLabel(open.id))}: ${escapeHtml(clean(open.title))}</h3>
+            <div class="m">${escapeHtml(open.id)} · ${escapeHtml(open.timestamp || "")}</div>
+            <div class="source-text">${highlightVerbatim(open.text, highlightQuote)}</div>
+          </article>`
+        : "";
+      const rows = list.filter((x) => x !== open)
+        .map((x) => `<button type="button" class="src-row" data-source-id="${escapeHtml(x.id)}" data-quote=""><span>${escapeHtml(clean(x.title))}</span><span>${escapeHtml(sourceLabel(x.id))}</span></button>`)
+        .join("");
+      sourceRecordsContainer.innerHTML = openHtml + (rows ? `<div>${rows}</div>` : "");
+    }
+
+    function jumpToCitation(sourceId, quote) {
+      if (!sourceId) return;
+      const inSources = (activeScenarioData.sources || []).some((s) => s.id === sourceId);
+      const inDetails =
+        (activeScenarioData.statements || []).some((s) => s.id === sourceId) ||
+        (activeScenarioData.evidence || []).some((e) => e.id === sourceId) ||
+        (activeScenarioData.persons || []).some((p) => p.id === sourceId);
+
+      if (inDetails && !inSources) {
+        switchTab("details");
+        renderDetailsTab(activeScenarioData, sourceId, quote);
+        renderSourceCards(activeScenarioData.sources, null, null);
+      } else {
+        switchTab("sources");
+        renderSourceCards(activeScenarioData.sources, sourceId, quote);
+        renderDetailsTab(activeScenarioData, null, null);
+      }
+
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`src-${sourceId}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+    }
+
+    function renderScenario(data) {
+      stopAudio();
+      activeScenarioData = data;
+
+      priorityPill.textContent = data.priorityLabel || `Priority ${data.priority || "-"}`;
+      priorityPill.className = `meta-pill ${data.priority === 1 ? "p1" : "p2"}`;
+      caseStatusPill.textContent = data.caseStatusLabel || data.caseStatus || "Status unknown";
+      unitPill.textContent = `Unit ${data.officerUnit || "-"}`;
+      addressMeta.textContent = data.address || "";
+      latencyBadge.textContent = data.latency || "Local SQLite + Ollama (simulated)";
+
+      renderAlertChips(data);
+      spokenScriptText.textContent = data.spokenBrief || "";
+
+      let lastDay = null;
+      summaryBullets.innerHTML = byNewest(data.bullets || [], (x) => x.citation)
+        .map((b) => {
+          const day = dayLabel(recordTime(b.citation)) || "No date";
+          const dayHtml = day !== lastDay ? `<li class="day-head">${escapeHtml(day)}</li>` : "";
+          lastDay = day;
+          const relCls =
+            b.reliability === "OFFICER"
+              ? "rel-officer"
+              : b.reliability === "UNCONFIRMED"
+              ? "rel-unconfirmed"
+              : "rel-verified";
+          const relHtml = b.reliabilityLabel
+            ? `<span class="rel-badge ${relCls}">${escapeHtml(b.reliabilityLabel)}</span>`
+            : "";
+          const aliasHtml = b.aliasMatchNote
+            ? `<span class="alias-tag" title="${escapeHtml(b.aliasMatchNote)}">Alias match</span>`
+            : "";
+          const citeHtml = b.citation
+            ? `<button type="button" class="citation-pill" data-source-id="${escapeHtml(b.citation)}" data-quote="${escapeHtml(b.quote || "")}" title="${escapeHtml(b.citation)}">${escapeHtml(sourceKind(b.citation))}</button>`
+            : "";
+          return `${dayHtml}<li class="bullet-item">
+            <div class="bullet-meta-row">${relHtml}${aliasHtml}${citeHtml}</div>
+            <div style="line-height:1.45;">${escapeHtml(b.text)}</div>
+          </li>`;
+        })
+        .join("");
+
+      quickChips.innerHTML = (data.quickChips || [])
+        .map((q) => `<button type="button" class="quick-chip" data-query="${escapeHtml(q)}">${escapeHtml(q)}</button>`)
+        .join("");
+
+      queryAnswer.classList.remove("visible");
+      queryAnswer.innerHTML = "";
+      queryInput.value = "";
+
+      // Unit isolation notice + excluded toggle
+      if (data.unitIsolationNotice && (data.excludedRecords || []).length) {
+        unitNoticeText.textContent = data.unitIsolationNotice;
+        unitNotice.style.display = "flex";
+      } else {
+        unitNotice.style.display = "none";
+      }
+
+      const excluded = data.excludedRecords || [];
+      excludedBox.classList.remove("open");
+      if (excluded.length) {
+        btnToggleExcluded.style.display = "inline-flex";
+        btnToggleExcluded.textContent = `View`;
+        excludedBox.innerHTML = excluded
+          .map(
+            (ex) => `<div style="border-bottom:1px solid var(--border-subtle); padding-bottom:6px;">
+              <div style="font-family:var(--font-mono); color:#cbd5e1;">
+                <strong>${escapeHtml(ex.id)}</strong> (${escapeHtml(ex.reportId || "")}) • ${escapeHtml(ex.location)}
+              </div>
+              <div style="font-family:var(--font-mono); font-size:0.71rem; color:#fcd34d; margin:2px 0;">
+                Left out because: ${escapeHtml(ex.reason)} • ${escapeHtml(ex.callType)} • ${escapeHtml(ex.disposition)}
+              </div>
+              <div>${escapeHtml(ex.text)}</div>
+              ${ex.statement ? `<div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">Statement left out (${escapeHtml(ex.statementId || "")}): ${escapeHtml(ex.statement)}</div>` : ""}
+            </div>`
+          )
+          .join("");
+      } else {
+        btnToggleExcluded.style.display = "none";
+        excludedBox.innerHTML = "";
+      }
+
+      const first = byNewest(data.bullets || [], (x) => x.citation).find((x) => (data.sources || []).some((y) => y.id === x.citation));
+      switchTab("sources");
+      renderSourceCards(data.sources, first ? first.citation : ((data.sources || [])[0] || {}).id, first ? first.quote : "");
+      renderDetailsTab(data, null, null);
+      dUpdated = false;
+      renderDrive();
+    }
+
+    btnToggleExcluded.addEventListener("click", () => {
+      const open = excludedBox.classList.toggle("open");
+      const cnt = (activeScenarioData.excludedRecords || []).length;
+      btnToggleExcluded.textContent = open ? "Hide" : `View`;
+    });
+
+    /* ==========================================================================
+       DELEGATED CLICK HANDLERS (CITATIONS, ALERT CHIPS, VERIFY BUTTONS, CHIPS)
+       ========================================================================== */
+    document.addEventListener("click", (event) => {
+      const verifyBtn = event.target.closest(".btn-verify");
+      if (verifyBtn) {
+        event.stopPropagation();
+        const key = verifyBtn.getAttribute("data-verify-key");
+        const val = verifyBtn.getAttribute("data-verify-val");
+        hazardVerificationState[key] = hazardVerificationState[key] === val ? null : val;
+        renderAlertChips(activeScenarioData);
+        return;
+      }
+
+      const pill = event.target.closest(".citation-pill, .src-row");
+      if (pill) {
+        jumpToCitation(pill.getAttribute("data-source-id"), pill.getAttribute("data-quote"));
+        return;
+      }
+
+      const alertChip = event.target.closest(".alert-chip");
+      if (alertChip && !event.target.closest("[data-stop-jump]")) {
+        jumpToCitation(alertChip.getAttribute("data-source-id"), alertChip.getAttribute("data-quote"));
+        return;
+      }
+
+      const qChip = event.target.closest(".quick-chip");
+      if (qChip) {
+        const q = qChip.getAttribute("data-query");
+        queryInput.value = q;
+        handleFollowUpQuery(q);
+      }
+    });
+
+    alertChips.addEventListener("keydown", (event) => {
+      if ((event.key === "Enter" || event.key === " ") && event.target.classList.contains("alert-chip")) {
+        event.preventDefault();
+        jumpToCitation(event.target.getAttribute("data-source-id"), event.target.getAttribute("data-quote"));
+      }
+    });
+
+    /* ==========================================================================
+       FOLLOW-UP QUERY HANDLER (WITH HONEST FALLBACK LABEL)
+       ========================================================================== */
+    async function handleFollowUpQuery(question) {
+      const cleanQ = question.trim();
+      if (!cleanQ) return;
+
+      let fellBack = false;
+      if (isLiveMode) {
+        queryAnswer.innerHTML = `<span style="color:#94a3b8;">Asking the local AI (127.0.0.1:8000)...</span>`;
+        queryAnswer.classList.add("visible");
+        try {
+          const res = await fetch("http://127.0.0.1:8000/api/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              street_number: activeScenarioData.street_number,
+              street_name: activeScenarioData.street_name,
+              unit_number: activeScenarioData.unit_number,
+              question: cleanQ
+            })
+          });
+          if (!res.ok) throw new Error("Localhost error");
+          const data = await res.json();
+          queryAnswer.innerHTML = `
+            <strong>Local AI answer:</strong> ${escapeHtml(data.answer)}
+            ${data.source_case_number ? `<button type="button" class="citation-pill" data-source-id="${escapeHtml(data.source_case_number)}" data-quote="${escapeHtml(data.verbatim_quote || "")}">[${escapeHtml(data.source_case_number)}]</button>` : ""}
+          `;
+          return;
+        } catch (err) {
+          fellBack = true;
+          setFallbackStatus(true);
+        }
+      }
+
+      const lower = cleanQ.toLowerCase();
+      const match = (activeScenarioData.qaMap || []).find((entry) =>
+        (entry.keywords || []).some((kw) => lower.includes(kw.toLowerCase()))
+      );
+      const fallbackBanner = fellBack
+        ? `<span class="fallback-note">⚠ Can't reach the local server (127.0.0.1:8000). Answering from the demo records.</span>`
+        : "";
+
+      if (match) {
+        queryAnswer.innerHTML = `
+          ${fallbackBanner}
+          <strong>From the records:</strong> ${escapeHtml(match.answer)}
+          <button type="button" class="citation-pill" data-source-id="${escapeHtml(match.citation)}" data-quote="${escapeHtml(match.quote)}" title="${escapeHtml(match.citation)}">${escapeHtml(sourceLabel(match.citation))}</button>
+        `;
+      } else {
+        queryAnswer.innerHTML = `
+          ${fallbackBanner}
+          <strong>Not in the records:</strong> There is nothing about this in these records. Try one of the suggested questions above.
+        `;
+      }
+      queryAnswer.classList.add("visible");
+    }
+
+    queryForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleFollowUpQuery(queryInput.value);
+    });
+
+    /* ==========================================================================
+       LIVE MODE vs DEMO MODE (HONEST FALLBACK INDICATOR)
+       ========================================================================== */
+    function setFallbackStatus(fallback) {
+      isFallbackActive = fallback;
+      if (!isLiveMode) {
+        offlineBadge.classList.remove("fallback");
+        offlineBadge.textContent = "● 100% offline";
+        liveNotice.classList.remove("visible", "fallback");
+        return;
+      }
+      if (fallback) {
+        offlineBadge.classList.add("fallback");
+        offlineBadge.textContent = "● Server off • Demo data";
+        liveNotice.classList.add("visible", "fallback");
+        liveNotice.innerHTML = "Live mode: can't reach <code>http://127.0.0.1:8000</code>, so demo data is shown instead.";
+      } else {
+        offlineBadge.classList.remove("fallback");
+        offlineBadge.textContent = "● Local server:8000";
+        liveNotice.classList.add("visible");
+        liveNotice.classList.remove("fallback");
+        liveNotice.innerHTML = "Live mode: connected to <code>http://127.0.0.1:8000/api/brief</code> with local SQLite + Ollama.";
+      }
+    }
+
+    async function loadScenario(key) {
+      currentScenarioKey = key;
+      const baseData = SCENARIOS[key];
+      if (!baseData) return;
+
+      if (!isLiveMode) {
+        setFallbackStatus(false);
+        renderScenario(baseData);
+        return;
+      }
+
+      latencyBadge.textContent = "Requesting 127.0.0.1:8000...";
+      try {
+        const res = await fetch("http://127.0.0.1:8000/api/brief", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            street_number: baseData.street_number,
+            street_name: baseData.street_name,
+            unit_number: baseData.unit_number
+          })
+        });
+        if (!res.ok) throw new Error("Backend error");
+        const live = await res.json();
+        setFallbackStatus(false);
+        renderScenario({
+          ...baseData,
+          latency: `${(live.latency_ms / 1000).toFixed(2)}s • Live local AI`,
+          alerts: live.alerts && live.alerts.length ? live.alerts : baseData.alerts,
+          spokenBrief: live.spoken_brief || baseData.spokenBrief,
+          bullets: live.bullets && live.bullets.length ? live.bullets : baseData.bullets,
+          sources: live.sources && live.sources.length ? live.sources : baseData.sources
+        });
+      } catch (err) {
+        setFallbackStatus(true);
+        renderScenario({
+          ...baseData,
+          latency: "Server off • Demo data"
+        });
+      }
+    }
+
+    scenarioSelect.addEventListener("change", (e) => loadScenario(e.target.value));
+    btnDemoMode.addEventListener("click", () => {
+      isLiveMode = false;
+      btnDemoMode.classList.add("active");
+      btnLiveMode.classList.remove("active");
+      loadScenario(currentScenarioKey);
+    });
+    btnLiveMode.addEventListener("click", () => {
+      isLiveMode = true;
+      btnLiveMode.classList.add("active");
+      btnDemoMode.classList.remove("active");
+      loadScenario(currentScenarioKey);
+    });
+
+    /* ==========================================================================
+       JSON IMPORT / EXPORT MODAL (CUSTOM SCENARIOS WITHOUT EDITING CODE)
+       ========================================================================== */
+    function openJsonModal() {
+      jsonModalError.classList.remove("visible");
+      jsonModal.classList.add("open");
+    }
+    function closeJsonModal() {
+      jsonModal.classList.remove("open");
+    }
+    function showJsonError(msg) {
+      jsonModalError.textContent = msg;
+      jsonModalError.classList.add("visible");
+    }
+
+    btnOpenJsonModal.addEventListener("click", openJsonModal);
+    btnCloseJsonModal.addEventListener("click", closeJsonModal);
+    btnCancelJsonModal.addEventListener("click", closeJsonModal);
+    jsonModal.addEventListener("click", (e) => {
+      if (e.target === jsonModal) closeJsonModal();
+    });
+
+    btnLoadTemplateJson.addEventListener("click", () => {
+      jsonModalError.classList.remove("visible");
+      jsonTextarea.value = JSON.stringify(activeScenarioData, null, 2);
+    });
+
+    btnDownloadCurrentJson.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(activeScenarioData, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${activeScenarioData.id || "scenario"}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    jsonFileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        jsonTextarea.value = String(reader.result || "");
+        jsonModalError.classList.remove("visible");
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    btnImportJson.addEventListener("click", () => {
+      const raw = jsonTextarea.value.trim();
+      if (!raw) {
+        showJsonError("Paste JSON or choose a file.");
+        return;
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        showJsonError("JSON syntax error: " + err.message);
+        return;
+      }
+
+      let entries = [];
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        if ("address" in parsed || "bullets" in parsed || "sources" in parsed) {
+          const key = parsed.id || `custom_${Date.now()}`;
+          entries.push([key, { ...parsed, id: key }]);
+        } else {
+          entries = Object.entries(parsed).filter(([, v]) => v && typeof v === "object");
+        }
+      } else {
+        showJsonError("A call JSON object is needed.");
+        return;
+      }
+
+      if (!entries.length) {
+        showJsonError("There is no call data to import.");
+        return;
+      }
+
+      let lastKey = currentScenarioKey;
+      for (const [k, obj] of entries) {
+        if (!obj.sources || !Array.isArray(obj.sources)) {
+          showJsonError(`'${k}' has no sources array.`);
+          return;
+        }
+        const safeKey = String(k);
+        SCENARIOS[safeKey] = {
+          id: safeKey,
+          dropdownLabel: obj.dropdownLabel || `[Added] ${obj.address || safeKey}`,
+          priority: obj.priority || 2,
+          priorityLabel: obj.priorityLabel || `Priority ${obj.priority || 2}`,
+          caseStatusLabel: obj.caseStatusLabel || "Added by user",
+          officerUnit: obj.officerUnit || "TEST",
+          address: obj.address || "No address",
+          street_number: obj.street_number || "",
+          street_name: obj.street_name || "",
+          unit_number: obj.unit_number || "",
+          latency: obj.latency || "Loaded from JSON",
+          unitIsolationNotice: obj.unitIsolationNotice || null,
+          excludedRecords: obj.excludedRecords || [],
+          alerts: obj.alerts || [],
+          spokenBrief: obj.spokenBrief || "",
+          bullets: obj.bullets || [],
+          quickChips: obj.quickChips || [],
+          qaMap: obj.qaMap || [],
+          sources: obj.sources || [],
+          persons: obj.persons || [],
+          statements: obj.statements || [],
+          evidence: obj.evidence || [],
+          drive: obj.drive || null
+        };
+        lastKey = safeKey;
+      }
+
+      populateScenarioDropdown();
+      currentScenarioKey = lastKey;
+      scenarioSelect.value = lastKey;
+      closeJsonModal();
+      loadScenario(lastKey);
+    });
+
+    /* ==========================================================================
+       DRIVING VIEW
+       ========================================================================== */
+    const $ = (id) => document.getElementById(id);
+    let dUpdated = false;
+    function setView(v) {
+      document.body.className = `view-${v}`;
+      $("btnViewDrive").classList.toggle("active", v === "drive");
+      $("btnViewDetail").classList.toggle("active", v === "detail");
+      $("btnViewDrive").setAttribute("aria-pressed", String(v === "drive"));
+      $("btnViewDetail").setAttribute("aria-pressed", String(v === "detail"));
+      window.scrollTo(0, 0);
+    }
+    function driveOf(data) {
+      if (data.drive) return data.drive;
+      const a = (data.alerts || [])[0];
+      return { type: data.callCode || "-", title: (data.dropdownLabel || "Call").replace(/^\[.*?\]\s*/, ""), place: data.address || "", time: "", notes: [], update: null,
+        level: a && a.type !== "neutral" ? "warn" : "info", alert: a ? a.label : "No past records", sub: a ? "Past record. Current status unknown" : "No records does not mean it is safe",
+        src: a ? a.sourceId : "", weapon: "Current status unknown", history: "See detail view" };
+    }
+    function renderDrive() {
+      const data = activeScenarioData, d = driveOf(data);
+      const notes = (d.notes || []).map((n) => [n[0], n[1], false]);
+      if (dUpdated && d.update) notes.push([d.update[0], d.update[1], true]);
+      $("dMeta").innerHTML = [["Type", d.type], ["Priority", data.priority || "-"], ["Address", d.place], ["Caller", "911 caller"]]
+        .map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join("");
+      $("dNotes").innerHTML = notes.map((n) => `<li class="${n[2] ? "new" : ""}"><time>${escapeHtml(n[0])}</time><span>${n[2] ? "<b>New</b> " : ""}${escapeHtml(n[1])}</span></li>`).join("");
+      $("dTitle").textContent = d.title;
+      $("dPlace").textContent = d.place;
+      $("dTime").textContent = d.time ? `Updated ${dUpdated && d.update ? d.update[0] : d.time}` : "";
+      $("dAlert").classList.toggle("info", d.level === "info");
+      $("dAlertText").textContent = d.alert;
+      $("dAlertSub").textContent = d.sub;
+      $("dSrc").style.display = d.src ? "" : "none";
+      $("dVoice").textContent = data.spokenBrief || "";
+      $("dWeapon").textContent = d.weapon;
+      $("dHistory").textContent = d.history;
+      $("dUpdate").style.display = d.update ? "" : "none";
+      $("dUpdate").textContent = dUpdated ? "Reset" : "View 1 new dispatch update";
+    }
+    $("btnViewDrive").addEventListener("click", () => setView("drive"));
+    $("btnViewDetail").addEventListener("click", () => setView("detail"));
+    $("dMore").addEventListener("click", () => setView("detail"));
+    $("dUpdate").addEventListener("click", () => { dUpdated = !dUpdated; renderDrive(); });
+    $("dSrc").addEventListener("click", () => {
+      const d = driveOf(activeScenarioData);
+      const all = [...(activeScenarioData.sources || []), ...(activeScenarioData.statements || [])];
+      const hit = all.find((x) => x.id === d.src);
+      setView("detail");
+      jumpToCitation(d.src, hit ? hit.text || hit.content : "");
+    });
+    $("dPlay").addEventListener("click", (e) => { e.currentTarget.blur(); playVoiceBrief(activeScenarioData.spokenBrief); });
+    $("dStop").addEventListener("click", stopAudio);
+    btnPlayVoice.addEventListener("click", () => btnPlayVoice.blur());
+    new MutationObserver(() => {
+      $("dState").textContent = speakingStatus.classList.contains("active") ? speakingStatusText.textContent : "";
+    }).observe(speakingStatus, { attributes: true, attributeFilter: ["class"] });
+
+    // Initial boot
+    populateScenarioDropdown();
+    loadScenario("scenario1");
+  </script>
+</body>
+</html>
