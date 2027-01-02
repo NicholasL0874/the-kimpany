@@ -62,8 +62,10 @@ Run from the repository root:
   * When building the prompt for Ollama, match any incident codes present in the retrieved CAD/RMS records against the CSV and include a compact **Code Glossary** block in the prompt so `qwen3.5:4b` translates every code accurately without bloating `num_ctx`.
 * **Database (`mock_police.db`):** Auto-initialized on FastAPI `startup` if missing, with `PRAGMA foreign_keys = ON;` and 3 tables:
   * `master_locations (location_id, street_number, street_name, unit_number)`
-  * `premise_hazards (hazard_id, location_id, severity, label)` — `severity` is `'critical'` or `'hazard'`
+  * `premise_hazards (hazard_id, location_id, severity, label, source_id)` — `severity` is `'critical'` or `'hazard'`; `source_id` is the record the alert comes from, so the screen can show its date
   * `source_records (record_id, location_id, record_type, title, timestamp, body_text)` — `record_type` is `'RMS'` or `'CAD'`
+  * Every earlier call and report at the same unit counts as history for a new call. Store times in UTC, and show Henderson time on screen and to the model.
+  * `demo_building.py` seeds an apartment building with 50 past records, 8 of them at Unit 214.
   * **Synthetic CAD Notes Style:** `CAD` entries should look like authentic rapid-fire dispatcher logs using codes from `henderson_pd_dispatch_codes.csv` and standard shorthand (`RP`, `ADV`, `SUBJ`, `POSS`, `LKA`, `GOA`).
 * **Ollama Configuration (`http://127.0.0.1:11434/api/generate`):**
   * Default model: `qwen3.5:4b`
@@ -85,8 +87,12 @@ Run from the repository root:
     }
     ```
 * **API Endpoints:**
-  * `POST /api/brief`: Accepts `{ street_number, street_name, unit_number }`. Looks up `location_id`, fetches deterministic `alerts` and unit-isolated `sources`, injects matched code definitions from `henderson_pd_dispatch_codes.csv`, prompts Ollama for `spoken_brief` (max 45 words, plain-English radio cadence) and `bullets` (`[{ text, citation, quote }]`), and returns `{ latency_ms, alerts, spoken_brief, bullets, sources }`.
-  * `POST /api/ask`: Accepts `{ street_number, street_name, unit_number, question }`. Prompts Ollama (with the matched code glossary) to answer strictly from that unit's `source_records` and returns `{ answer, source_case_number, verbatim_quote }`.
+  * `POST /api/brief`: Accepts `{ street_number, street_name, unit_number }`. Looks up `location_id`, fetches deterministic `alerts` and unit-isolated `sources`, injects matched code definitions from `henderson_pd_dispatch_codes.csv`, and asks Ollama for short statements about the current call and the past records, each with a record ID and an exact quote. The app checks every statement against its record, adds the month, the number of past records and the weapons status by code, and joins them into `spoken_brief` (max 45 words) and `bullets` (`[{ text, citation, quote }]`). It returns `{ latency_ms, alerts, spoken_brief, bullets, sources }`.
+  * `weapons_now` is read from the current call's notes by code, never by the model. The app removes what the model says about missing or unknown weapons and adds this status instead.
+  * If a brief fails its checks, retry once and tell the model what was wrong. If it fails again, or Ollama is off, build the brief from the notes without AI (`status: "from_notes"`).
+  * Code adds any weapon or injury in the notes that the model left out. In `/api/ask`, code answers questions about weapons, injuries, counts and the newest note. For other questions the model only picks the sentence, and the answer is that sentence in plain words.
+  * `POST /api/reports`: Adds a past report to an address.
+  * `POST /api/ask`: Accepts `{ street_number, street_name, unit_number, question }`. Asks Ollama (with the matched code glossary) for the sentence in that unit's `source_records` that best answers the question and returns `{ answer, source_case_number, verbatim_quote }`.
 
 ---
 
@@ -100,11 +106,13 @@ Run from the repository root:
     2. `885 Horizon Ridge Pkwy, Apt 112` — Welfare check / crisis contact (Priority 2, CIT de-escalation notes)
     3. `2100 W Warm Springs Rd, Ste C` — Commercial burglary (Priority 1, repeat target, linked vehicle, escape route)
   * Status badges (`● 100% OFFLINE` + latency readout)
-  * Mode toggle: **Demo Mode** (uses embedded JS scenarios) vs. **Live Localhost (127.0.0.1:8000)** (calls `/api/brief` and `/api/ask`, with automatic fallback to Demo Mode if localhost is unreachable).
-* **Zone 1 — Deterministic Alert Banner:** Renders `critical` (red) and `hazard` (amber) chips directly from database rules, labeled `DETERMINISTIC DATABASE ALERTS (NO AI)`.
-* **Zone 2 — 50/50 Split View:**
+  * View switch: **Driving view** (default) vs. **Detail view** (for when the officer is parked). Both show the same brief.
+  * Mode toggle: **Live** (default, calls `/api/brief` and `/api/ask` on 127.0.0.1:8000) vs. **Backup (scripted)** (embedded JS scenarios, used automatically if localhost is unreachable).
+* **Driving View:** From `Prototypes/mk2.html`. The current call and dispatch notes on the left. On the right, one large alert with its date, the brief in large text, Play and Stop, the current weapons status, and the number of past records at this unit.
+* **Detail View, Zone 1 — Deterministic Alert Banner:** Renders `critical` (red) and `hazard` (amber) chips directly from database rules, labeled `DETERMINISTIC DATABASE ALERTS (NO AI)`.
+* **Detail View, Zone 2 — 50/50 Split View:**
   * **Left Column (AI Brief & Voice):**
-    * **Play Voice Brief** button using browser `window.speechSynthesis` (rate `1.3`, pitch `1.2`) with animated waveform indicator.
+    * **Play Voice Brief** button using browser `window.speechSynthesis` (rate `1.25`, pitch `1.05`) with animated waveform indicator.
     * **STOP / MUTE AUDIO \[SPACE\]** button bound globally to the `Space` key (disabled while typing in the query input) that immediately calls `window.speechSynthesis.cancel()`.
     * Radio-cadence script box (plain English translated from CAD codes) + 3–4 grounded summary bullets with clickable blue citation pills (`[HPD-26-051488]`).
     * Quick Follow-Up Query box with clickable shortcut chips (`Gate code?`, `Prior weapons?`, etc.) and grounded cited answers. Local Ollama model should be queried with this if too
