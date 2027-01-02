@@ -7,18 +7,20 @@ import re
 import sqlite3
 from contextlib import asynccontextmanager, closing
 from datetime import datetime, timedelta, timezone
+from difflib import SequenceMatcher
 from pathlib import Path
 from time import perf_counter
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 import httpx
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 import demo_building as building
+import voice_routes
 
 ROOT = Path(__file__).resolve().parent
 DB_PATH = Path(os.environ.get("MDT_DB", ROOT / "mock_police.db"))
@@ -36,6 +38,8 @@ CREATE TABLE IF NOT EXISTS master_locations (
     street_number TEXT NOT NULL,
     street_name TEXT COLLATE NOCASE NOT NULL,
     unit_number TEXT COLLATE NOCASE NOT NULL,
+    longitude REAL CHECK (longitude BETWEEN -180 AND 180),
+    latitude REAL CHECK (latitude BETWEEN -85 AND 85),
     UNIQUE (street_number, street_name, unit_number)
 );
 CREATE TABLE IF NOT EXISTS premise_hazards (
@@ -137,7 +141,7 @@ WEAPON_NOT_SEEN = re.compile(rf"\b(?:no|neg|not|without|cannot|never|den(?:y|ies
 WEAPON_WORD = re.compile(WEAPON, re.IGNORECASE)
 WEAPONS_NOW = {
     "mentioned": ("Mentioned in this call", "This call mentions a weapon."),
-    "caller_not_seen": ("Caller has not seen one", "Caller has not seen a weapon."),
+    "caller_not_seen": ("Caller has not seen a weapon", "Caller has not seen a weapon."),
     "not_seen": ("None reported in this call", "Dispatch notes report no weapon."),
     "changed": ("Notes differ, check them", "The notes about weapons differ."),
     "unknown": ("Unknown", "It is unknown if there are weapons now."),
@@ -179,6 +183,8 @@ class BriefRequest(Address):
 
 class AskRequest(BriefRequest):
     question: str = Field(min_length=1, max_length=250)
+    previous_question: str | None = Field(default=None, max_length=250)
+    previous_answer: str | None = Field(default=None, max_length=800)
 
 
 class DispatchNote(Input):
@@ -228,12 +234,26 @@ def glossary_for(sources, codes):
 def seed_database():
     with closing(connect()) as db, db:
         columns = [row["name"] for row in db.execute("PRAGMA table_info(premise_hazards)")]
-        if columns and "source_id" not in columns:
-            db.execute("DROP TABLE premise_hazards")  # Older demo databases. It only ever held the seed rows below.
         db.executescript(SCHEMA)
         db.execute("BEGIN IMMEDIATE")
-        db.executemany("INSERT OR IGNORE INTO master_locations VALUES (?, ?, ?, ?)", LOCATIONS)
+        if columns and "source_id" not in columns:
+            db.execute("ALTER TABLE premise_hazards ADD COLUMN source_id TEXT")
+        columns = {row["name"] for row in db.execute("PRAGMA table_info(master_locations)")}
+        if "longitude" not in columns:
+            db.execute("ALTER TABLE master_locations ADD COLUMN longitude REAL CHECK (longitude BETWEEN -180 AND 180)")
+        if "latitude" not in columns:
+            db.execute("ALTER TABLE master_locations ADD COLUMN latitude REAL CHECK (latitude BETWEEN -85 AND 85)")
+        db.executemany(
+            "INSERT OR IGNORE INTO master_locations (location_id, street_number, street_name, unit_number) VALUES (?, ?, ?, ?)",
+            LOCATIONS,
+        )
         db.executemany("INSERT OR IGNORE INTO premise_hazards VALUES (?, ?, ?, ?, ?)", SEED_ALERTS)
+        db.executemany(
+            """UPDATE premise_hazards SET source_id = ?
+               WHERE hazard_id = ? AND location_id = ? AND label = ? AND source_id IS NULL""",
+            [(source_id, hazard_id, location_id, label)
+             for hazard_id, location_id, _, label, source_id in SEED_ALERTS if source_id],
+        )
         db.executemany(
             """INSERT OR IGNORE INTO dispatch_calls
                (call_id, location_id, incident, priority, created_at) VALUES (?, ?, ?, ?, ?)""",
@@ -241,6 +261,26 @@ def seed_database():
         )
         db.executemany("INSERT OR IGNORE INTO source_records VALUES (?, ?, ?, ?, ?, ?, ?, ?)", SEED_SOURCES)
         seed_building(db)
+        seed_public_demo(db)
+
+
+def seed_public_demo(db):
+    """Use the UI kit's public civic-center stand-in only for this fictional call."""
+    location_id = find_location(db, ("240", "S Water St", ""), create=True)
+    db.execute("UPDATE master_locations SET longitude = ?, latitude = ? WHERE location_id = ?",
+               (-114.9825, 36.03, location_id))
+    timestamp = "2026-09-18T18:20:00Z"
+    db.execute(
+        "INSERT OR IGNORE INTO dispatch_calls VALUES ('DEMO-CIVIC', ?, 'Welfare check at civic plaza', 2, ?, 1)",
+        (location_id, timestamp),
+    )
+    db.execute(
+        """INSERT OR IGNORE INTO source_records VALUES
+           ('DEMO-CIVIC-CAD', ?, 'CAD', 'Initial dispatch', ?,
+            '404. RP requests a welfare check for an adult seated by the public plaza. RP has not seen an injury.',
+            'DEMO-CIVIC', 1)""",
+        (location_id, timestamp),
+    )
 
 
 def seed_building(db):
@@ -265,18 +305,23 @@ def seed_building(db):
 @asynccontextmanager
 async def lifespan(app):
     app.state.codes = load_codes()
+    app.state.integrations = voice_routes.local_settings(ROOT / ".env")
     seed_database()
-    async with httpx.AsyncClient(timeout=45, trust_env=False) as client:
+    async with (httpx.AsyncClient(timeout=45, trust_env=False) as client,
+                httpx.AsyncClient(timeout=8, trust_env=False) as cloud):
         app.state.ollama = client
+        app.state.cloud = cloud
         yield
 
 
 app = FastAPI(title="Pre-Arrival Brief // MDT", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["null"], allow_methods=["GET", "POST"],
+                   allow_headers=["Content-Type"])
+app.include_router(voice_routes.router)
 
 CALL_FIELDS = """
     SELECT c.call_id, c.incident, c.priority, c.created_at, c.revision,
-           l.street_number, l.street_name, l.unit_number,
+           l.street_number, l.street_name, l.unit_number, l.longitude, l.latitude,
            (SELECT COUNT(*) FROM source_records r
             WHERE r.location_id = c.location_id AND r.call_id IS NULL) AS reports
     FROM dispatch_calls c JOIN master_locations l USING (location_id)
@@ -310,6 +355,31 @@ def find_location(db, address, create=False):
         address,
     ).fetchone()
     return row["location_id"] if row else None
+
+
+def address_warning(db, address, location_id):
+    """Flag plausible mistakes without borrowing evidence from another location."""
+    number, street, unit = address
+    if not unit and db.execute(
+        """SELECT 1 FROM master_locations WHERE street_number = ? AND street_name = ?
+           AND unit_number <> '' LIMIT 1""",
+        (number, street),
+    ).fetchone():
+        return "No unit provided. Unit-specific alerts and records are excluded."
+    exact_has_evidence = location_id is not None and db.execute(
+        "SELECT 1 FROM premise_hazards WHERE location_id = ? LIMIT 1", (location_id,),
+    ).fetchone()
+    if exact_has_evidence:
+        return None
+    alternatives = db.execute(
+        """SELECT DISTINCT l.street_name FROM master_locations l JOIN premise_hazards h USING (location_id)
+           WHERE l.street_number = ? AND l.street_name <> ? AND l.unit_number = ?""",
+        (number, street, unit),
+    )
+    for other in alternatives:
+        if SequenceMatcher(None, street.casefold(), other["street_name"].casefold()).ratio() >= 0.84:
+            return "Check the street spelling. A similar address exists and was excluded."
+    return None
 
 
 def local_time(timestamp):
@@ -412,6 +482,7 @@ def new_source_id():
     return "DEMO-CAD-" + uuid4().hex[:12].upper()
 
 
+@app.get("/drive", include_in_schema=False)
 @app.get("/", include_in_schema=False)
 def frontend():
     return FileResponse(ROOT / "mdt_pre_arrival_brief.html")
@@ -423,7 +494,7 @@ def calls():
         return [dict(row) for row in db.execute(CALL_FIELDS + " ORDER BY c.created_at DESC, c.rowid DESC")]
 
 
-@app.post("/api/calls", status_code=201)
+@app.post("/api/calls", status_code=201, dependencies=[Depends(voice_routes.local_browser)])
 def create_call(request: NewCall):
     address = address_key(request)
     call_id = "DEMO-" + uuid4().hex[:12].upper()
@@ -441,7 +512,7 @@ def create_call(request: NewCall):
         return call_row(db, call_id)
 
 
-@app.post("/api/calls/{call_id}/updates", status_code=201)
+@app.post("/api/calls/{call_id}/updates", status_code=201, dependencies=[Depends(voice_routes.local_browser)])
 def add_update(call_id: str, request: DispatchNote):
     with closing(connect()) as db, db:
         call = db.execute(
@@ -459,7 +530,7 @@ def add_update(call_id: str, request: DispatchNote):
         return call_row(db, call_id)
 
 
-@app.post("/api/reports", status_code=201)
+@app.post("/api/reports", status_code=201, dependencies=[Depends(voice_routes.local_browser)])
 def add_report(request: PastReport):
     happened_at = request.happened_at
     if happened_at.tzinfo is None:
@@ -482,10 +553,11 @@ def snapshot(request):
     with closing(connect()) as db, db:
         db.execute("BEGIN")
         location_id = find_location(db, address)
+        warning = address_warning(db, address, location_id)
         if location_id is None:
             if request.call_id:
                 raise HTTPException(404, "Call does not match this exact address.")
-            return {"call_id": None, "revision": 0, "alerts": [], "sources": [],
+            return {"call_id": None, "revision": 0, "alerts": [], "sources": [], "address_warning": warning,
                     "weapons_now": weapons_now([]), "history": {"unit": 0, "building": building_count(db, address)}}
         if request.call_id:
             call = db.execute(
@@ -524,6 +596,7 @@ def snapshot(request):
         return {
             "call_id": call_id,
             "revision": call["revision"] if call else 0,
+            "address_warning": warning,
             "alerts": [dict(row) for row in alerts],
             "sources": sources,
             "weapons_now": weapons_now(sources),
@@ -576,13 +649,16 @@ def real_id(sources, short_id):
     return sources[int(match[1]) - 1]["record_id"] if match and int(match[1]) <= len(sources) else None
 
 
-async def generate(client_request, instruction, sources, question=None, problem=None):
+async def generate(client_request, instruction, sources, question=None, problem=None, previous_turn=None):
     records = for_model(sources, full_text=question is not None)
     context = {"code_glossary": glossary_for(records, app.state.codes), "records": records}
     if problem:
         instruction += f"\nYour last answer was rejected: {problem}. Fix that.\n"
     if question is not None:
         context["question"] = question
+    if previous_turn:
+        context["previous_turn"] = previous_turn
+        instruction += "\nUse the previous turn only to understand references in the new question. It is not evidence.\n"
     model_response = asyncio.create_task(app.state.ollama.post(
         OLLAMA,
         json={
@@ -948,9 +1024,15 @@ HISTORY = re.compile(r"\b(?:prior|past|previous\w*|ever|history|before|last (?:t
 NOT_HURT = re.compile(r"\b(?:no|neg|not|without|nobody|none)\b(?:\W+\w+){0,2}?\W+(?:inj|hurt|bleed|wound)", re.IGNORECASE)
 WAS = re.compile(r"\b(?:was|were|been|had|did|january|february|march|april|may|june|july|august|september|october|november|december)\b",
                  re.IGNORECASE)
-LATEST_NOTE = re.compile(r"\b(?:latest|newest|current|last)\b.*\b(?:dispatch|note|update)\b", re.IGNORECASE)
-THIS_CALL = re.compile(r"\bwhat\b.*\b(?:this call|call about|happening|going on)\b", re.IGNORECASE)
-LAST_CALL = re.compile(r"\b(?:what|why)\b.*\b(?:last|previous|most recent) (?:time|calls?|visit|record|report)\b", re.IGNORECASE)
+LATEST_NOTE = re.compile(
+    r"(?:(?:what (?:does|did) (?:the )?)?(?:latest|newest|current|last) "
+    r"(?:dispatch(?: note| update)?|note|update)(?: (?:say|report))?)", re.IGNORECASE,
+)
+THIS_CALL = re.compile(r"what(?: is|'s) (?:this call about|happening(?: now)?|going on)", re.IGNORECASE)
+LAST_CALL = re.compile(
+    r"what happened (?:last time|(?:on|during) (?:the )?(?:last|previous|most recent) (?:call|visit))",
+    re.IGNORECASE,
+)
 HOW_MANY = re.compile(r"\bhow (?:many|often)\b.*\b(?:times?|calls?|records?|reports?|visits?|been|here)\b", re.IGNORECASE)
 
 
@@ -990,12 +1072,13 @@ def simple_answer(question, sources):
     """Questions that only need the newest note, the last past record or a count."""
     if not sources:
         return None
+    question = question.rstrip("?.!").strip()
     past = next((row for row in sources if not row["current"]), None)
-    if LAST_CALL.search(question) and past:
+    if LAST_CALL.fullmatch(question) and past:
         text = quoted_lines(past["body_text"], past["body_text"])
         return {"answer": spoken_past({"text": text}, past, call_time(sources)), "source_case_number": past["record_id"],
                 "verbatim_quote": past["body_text"], "status": "from_notes"}
-    if (LATEST_NOTE.search(question) or THIS_CALL.search(question)) and sources[0]["current"]:
+    if (LATEST_NOTE.fullmatch(question) or THIS_CALL.fullmatch(question)) and sources[0]["current"]:
         row = sources[0]
         return {"answer": f"The newest note says: {quoted_lines(row['body_text'], row['body_text'])}",
                 "source_case_number": row["record_id"], "verbatim_quote": row["body_text"], "status": "from_notes"}
@@ -1043,7 +1126,9 @@ async def ask(request: AskRequest, client_request: Request):
     if not sources:
         return blank
     try:
-        result = await generate(client_request, ASK_INSTRUCTION, sources, request.question)
+        previous_turn = {"question": request.previous_question, "answer": request.previous_answer}
+        result = await generate(client_request, ASK_INSTRUCTION, sources, request.question,
+                                previous_turn=previous_turn if any(previous_turn.values()) else None)
         citation, quote = real_id(sources, result.get("source_case_number")), result.get("verbatim_quote")
         if has_quote(sources, citation, quote):
             # The AI only picks the sentence. The answer is always what the record itself says.

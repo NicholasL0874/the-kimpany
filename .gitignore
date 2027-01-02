@@ -2,3 +2,7 @@
 /__pycache__/
 /mock_police.db*
 /rehearsal-*.sqlite3*
+.env
+.env.*
+!.env.example
+/ui-kit/
