@@ -42,6 +42,8 @@ router = APIRouter(prefix="/api/voice", dependencies=[Depends(local_browser)])
 class Speech(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     text: str = Field(min_length=1, max_length=900)
+    # ElevenLabs speaks at 0.7 to 1.2 times normal speed. The browser adds the rest.
+    speed: float = Field(default=1.0, ge=0.7, le=1.2)
 
 
 def online(settings):
@@ -80,11 +82,12 @@ async def elevenlabs(request, path, **kwargs):
 @router.post("/speak")
 async def speak(speech: Speech, request: Request):
     settings = request.app.state.integrations
-    voice_id = settings["ELEVENLABS_VOICE_ID"] or "vChnJZ1Cu89g2XXumPfT"
+    voice_id = settings["ELEVENLABS_VOICE_ID"] or "WQP7cQUF5aAS6Axh5yaa"
     response = await elevenlabs(
         request, "/text-to-speech/" + quote(voice_id, safe=""),
-        params={"output_format": "mp3_44100_64"},
-        json={"text": speech.text, "model_id": settings["ELEVENLABS_TTS_MODEL"] or "eleven_flash_v2_5"},
+        params={"output_format": "mp3_44100_128"},
+        json={"text": speech.text, "model_id": settings["ELEVENLABS_TTS_MODEL"] or "eleven_flash_v2_5",
+              "voice_settings": {"speed": speech.speed}},
     )
     if not response.headers.get("content-type", "").startswith("audio/") or not response.content:
         raise HTTPException(502, "ElevenLabs returned no playable audio.")

@@ -228,8 +228,8 @@
           <option value="0.8">0.8×</option>
           <option value="0.9">0.9×</option>
           <option value="1.0">1.0×</option>
-          <option value="1.1">1.1×</option>
-          <option value="1.2" selected>1.2×</option>
+          <option value="1.1" selected>1.1×</option>
+          <option value="1.2">1.2×</option>
           <option value="1.3">1.3×</option>
           <option value="1.4">1.4×</option>
           <option value="1.5">1.5×</option>
@@ -268,9 +268,9 @@
           <p id="drive-warning" class="muted small" hidden></p>
           <ul id="drive-notes" class="drive-notes" aria-live="polite"></ul>
           <p class="brief" data-spoken></p>
-          <dl class="drive-facts">
+          <dl id="drive-facts" class="drive-facts">
             <div><dt>Weapons now</dt><dd id="drive-weapons">…</dd></div>
-            <div><dt>Past records at this unit</dt><dd id="drive-history">…</dd></div>
+            <div><dt id="drive-history-label">Past records at this unit</dt><dd id="drive-history">…</dd></div>
           </dl>
           <div id="drive-answer" class="drive-answer" hidden>
             <p id="drive-question" class="small"></p>
@@ -2207,8 +2207,10 @@ async function playText(text, onEnd) {
       playLocal(run, text);
     };
     try {
+      // Speaking faster keeps the words clearer than speeding up a finished recording.
+      const speed = Math.min(1.2, Math.max(0.7, run.rate));
       const response = await fetch(API + "/api/voice/speak", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }),
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, speed }),
         signal: AbortSignal.any([run.controller.signal, AbortSignal.timeout(12000)])
       });
       if (!response.ok || !response.headers.get("content-type")?.startsWith("audio/mpeg")) throw new Error("Voice unavailable");
@@ -2216,7 +2218,7 @@ async function playText(text, onEnd) {
       if (playback !== run) return;
       run.url = URL.createObjectURL(sound);
       run.audio = new Audio(run.url);
-      run.audio.playbackRate = run.rate;
+      run.audio.playbackRate = run.rate / speed;
       run.audio.preservesPitch = true;
       run.audio.onplaying = () => playbackStarted(run, "Speaking · online voice");
       run.audio.onended = () => playbackFinished(run);
@@ -2246,7 +2248,7 @@ function renderSources(highlightId, quote) {
   el("source-count").textContent = sources.length + " records";
   let group;
   for (const source of sources) {
-    const heading = source.current ? "Current call" : "Past records at this unit";
+    const heading = source.current ? "Current call" : "Past records at this " + (currentCall()?.unit_number ? "unit" : "address");
     if (heading !== group) list.append(element("h3", "label", heading));
     group = heading;
     const card = element("article", "source");
@@ -2318,6 +2320,18 @@ function renderMap() {
     "pin-l+00613a(" + point + ")/" + point + ",16.5,0,0/520x390@2x?access_token=" + encodeURIComponent(mapToken);
 }
 
+function recentPast(sources, limit = 3) {
+  const past = new Map();
+  for (const source of sources) {
+    const key = source.call_id || source.record_id;
+    if (!source.current && !past.has(key)) past.set(key, source);
+  }
+  return [...past.values()].slice(0, limit).map((source) => {
+    const title = (source.incident || source.title).replace(/^(past|prior) /i, "");
+    return { when: monthYear(source.timestamp), title: title[0].toUpperCase() + title.slice(1) };
+  });
+}
+
 function renderDrive(result) {
   const call = currentCall();
   el("drive-place").textContent = call ? call.street_number + " " + call.street_name : "No live call selected";
@@ -2349,8 +2363,15 @@ function renderDrive(result) {
   el("drive-source").onclick = top?.source_id ? () => { setView("detail"); showQuote(top.source_id); } : null;
   el("drive-weapons").textContent = result?.weapons_now?.label || (alertsFailed ? "Unavailable" : "…");
   const { unit = 0, building = 0 } = result?.history || {};
+  el("drive-history-label").textContent = "Past records at this " + (call?.unit_number ? "unit" : "address");
   el("drive-history").textContent = !result ? (alertsFailed ? "Unavailable" : "…") :
     building > unit ? unit + " of " + building + " in this building" : String(unit);
+  for (const old of el("drive-facts").querySelectorAll(".past-call")) old.remove();
+  el("drive-facts").append(...recentPast(result?.sources || []).map((past) => {
+    const item = element("div", "past-call");
+    item.append(element("dt", "", "Past record · " + past.when), element("dd", "", past.title));
+    return item;
+  }));
   for (const id of ["drive-warning", "address-warning"]) {
     el(id).hidden = !result?.address_warning;
     el(id).textContent = result?.address_warning || "";
@@ -2551,9 +2572,12 @@ function applyQueue(queue, refresh = false) {
   const previous = new Map(calls.map((call) => [call.call_id, call]));
   const old = previous.get(selected);
   calls = queue;
-  const added = hadQueue && !dispatcherOnly && queue[0] && !previous.has(queue[0].call_id) ? queue[0] : null;
-  if (added) {
-    selectCall(added.call_id, "New priority " + added.priority + " dispatch · " + address(added));
+  // Priority 1 is the most urgent. A less urgent call only shows a notice, so the open call stays on screen.
+  const added = hadQueue && !dispatcherOnly ? queue.filter((call) => !previous.has(call.call_id))
+    .sort((a, b) => a.priority - b.priority)[0] : null;
+  const addedMessage = added && "New priority " + added.priority + " dispatch · " + address(added);
+  if (added && !(currentCall()?.priority < added.priority)) {
+    selectCall(added.call_id, addedMessage);
     return;
   }
   if (!currentCall() && (queue.length || selected)) {
@@ -2575,6 +2599,7 @@ function applyQueue(queue, refresh = false) {
     const changed = queue.find((call) => call.revision > (previous.get(call.call_id)?.revision ?? Infinity));
     if (changed) showNotice("Dispatcher update · " + address(changed), changed.call_id);
   }
+  if (added) showNotice(addedMessage, added.call_id);
 }
 
 function acceptQueue(queue, version, refresh = false) {
@@ -2692,7 +2717,8 @@ function showDriveAnswer(question = "", message = "", source, expires = false) {
     });
     answer.append(" ", button);
   }
-  if (expires) answerTimer = setTimeout(showDriveAnswer, 15000);
+  // A longer answer stays up long enough to be read out.
+  if (expires) answerTimer = setTimeout(showDriveAnswer, Math.max(15000, message.split(" ").length * 500));
 }
 
 function stopRecording(session) {
