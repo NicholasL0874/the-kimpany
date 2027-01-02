@@ -80,7 +80,7 @@ async def elevenlabs(request, path, **kwargs):
 @router.post("/speak")
 async def speak(speech: Speech, request: Request):
     settings = request.app.state.integrations
-    voice_id = settings["ELEVENLABS_VOICE_ID"] or "EXAVITQu4vr4xnSDxMaL"
+    voice_id = settings["ELEVENLABS_VOICE_ID"] or "vChnJZ1Cu89g2XXumPfT"
     response = await elevenlabs(
         request, "/text-to-speech/" + quote(voice_id, safe=""),
         params={"output_format": "mp3_44100_64"},

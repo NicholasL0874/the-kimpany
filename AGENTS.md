@@ -50,7 +50,7 @@ Run from the repository root:
 2. **Zero Real CJI:** Use only fictionalized synthetic Henderson, NV records generated using `henderson_pd_dispatch_codes.csv`. Never include real personal data.
 3. **Deterministic Safety First:** Never let the LLM invent or decide `premise_hazards` or officer-safety alerts. Query them directly from SQLite and return them untouched in `alerts`.
 4. **Strict Citation Grounding:** Every AI summary bullet MUST include a `citation` (exact record ID, e.g., `HPD-26-51488`) and a `quote` (exact verbatim substring copied from that raw CAD/RMS record).
-5. **Unit-Level Isolation:** `master_locations` must store `street_number`, `street_name`, and `unit_number` separately so calls to one apartment unit (e.g., Unit 204) never bleed unrelated neighbor calls (e.g., Unit 108) into the brief.
+5. **Unit-Level Isolation:** `master_locations` must store `street_number`, `street_name`, and `unit_number` separately so calls to units such as B204 and A204 stay isolated.
 
 ---
 
@@ -65,7 +65,8 @@ Run from the repository root:
   * `premise_hazards (hazard_id, location_id, severity, label, source_id)` — `severity` is `'critical'` or `'hazard'`; `source_id` is the record the alert comes from, so the screen can show its date
   * `source_records (record_id, location_id, record_type, title, timestamp, body_text)` — `record_type` is `'RMS'` or `'CAD'`
   * Every earlier call and report at the same unit counts as history for a new call. Store times in UTC, and show Henderson time on screen and to the model.
-  * `demo_building.py` seeds an apartment building with 50 past records, 8 of them at Unit 214.
+  * `demo_scenarios.py` defines 25 fictional calls, including two buildings with 40 archived calls each. Only 3 belong to Unit 307 at Juniper Lantern and only 2 belong to B204 at Slate Finch. Archived calls supply evidence without appearing in the active picker.
+  * Run `python demo_scenarios.py` after editing showcase fixtures to refresh the generated data embedded in the standalone HTML. `python demo_scenarios.py --check` verifies that it is current.
   * **Synthetic CAD Notes Style:** `CAD` entries should look like authentic rapid-fire dispatcher logs using codes from `henderson_pd_dispatch_codes.csv` and standard shorthand (`RP`, `ADV`, `SUBJ`, `POSS`, `LKA`, `GOA`).
 * **Ollama Configuration (`http://127.0.0.1:11434/api/generate`):**
   * Default model: `qwen3.5:4b`
@@ -101,10 +102,7 @@ Run from the repository root:
 * **Design System:** High-contrast ruggedized patrol-car Dark Mode (`#090d13` obsidian background, `#121821` panels, crisp monospace metadata, red `#ef4444` critical chips, amber `#f59e0b` hazard chips, cyan/green Play button, bold red Stop/Mute button). The text should be easy to read.
 * **Top Bar:**
   * Brand header (`PRE-ARRIVAL BRIEF // MDT`)
-  * Scenario selector dropdown with 3 fictional Henderson, NV dispatches using authentic codes from `henderson_pd_dispatch_codes.csv`:
-    1. `412 Sunset Vista Dr, Unit 204` — Domestic escalation (Priority 1, includes unit-isolation notice excluding Unit 108)
-    2. `885 Horizon Ridge Pkwy, Apt 112` — Welfare check / crisis contact (Priority 2, CIT de-escalation notes)
-    3. `2100 W Warm Springs Rd, Ste C` — Commercial burglary (Priority 1, repeat target, linked vehicle, escape route)
+  * Scenario selector with fictional Henderson-area dispatches using codes from `henderson_pd_dispatch_codes.csv`. Show current caller observations, archived facts, and open questions separately. A diagnosis in a historical record does not establish what happened on the current call.
   * Status badge identifies offline operation or optional online services. The latency readout measures local generation.
   * View switch: **Driving view** at `/drive` and **Detail view** at `/`. Both use the same evidence and briefing state.
   * Mode toggle: **Live** (default, calls `/api/brief` and `/api/ask` on 127.0.0.1:8000) vs. **Backup (scripted)** (embedded JS scenarios, used automatically if localhost is unreachable).
@@ -112,7 +110,7 @@ Run from the repository root:
 * **Detail View, Zone 1 — Deterministic Alert Banner:** Renders `critical` (red) and `hazard` (amber) chips directly from database rules, labeled `DETERMINISTIC DATABASE ALERTS (NO AI)`.
 * **Detail View, Zone 2 — 50/50 Split View:**
   * **Left Column (AI Brief & Voice):**
-    * **Play Voice Brief** button using browser `window.speechSynthesis` (rate `1.25`, pitch `1.05`) with animated waveform indicator.
+    * **Play Voice Brief** button using browser `window.speechSynthesis` or optional online speech. Voice speed defaults to `1.2×`, is saved locally, and is applied at the next playback.
     * **Stop** cancels active playback. The driving-view shortcut yields to native behavior in editable fields and focused controls.
     * Radio-cadence script box (plain English translated from CAD codes) + 3–4 grounded summary bullets with clickable blue citation pills (`[HPD-26-051488]`).
     * Quick Follow-Up Query box with clickable shortcut chips (`Gate code?`, `Prior weapons?`, etc.) and grounded cited answers. Local Ollama model should be queried with this if too

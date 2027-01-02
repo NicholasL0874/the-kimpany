@@ -51,6 +51,8 @@
   .brand h1 span { color: var(--cyan); }
   .mode-row, .badges, .voice-controls, .chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
   .mode-row { gap: 11px; }
+  .voice-rate { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .voice-rate select { width: auto; min-height: 34px; padding: 4px 8px; }
   .badge { padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font: 700 .72rem var(--mono); }
   .offline { color: #a5ebc4; border-color: #335745; }
   .mode-button[aria-pressed="true"] { color: var(--cyan); border-color: #3b8793; background: #142c36; }
@@ -220,6 +222,19 @@
         <button id="view-drive" class="mode-button" aria-pressed="false" type="button">Driving view</button>
         <button id="view-detail" class="mode-button" aria-pressed="true" type="button">Parked view</button>
       </span>
+      <label id="voice-speed-control" class="voice-rate small" title="Applies to the next playback">
+        Voice speed
+        <select id="voice-speed">
+          <option value="0.8">0.8×</option>
+          <option value="0.9">0.9×</option>
+          <option value="1.0">1.0×</option>
+          <option value="1.1">1.1×</option>
+          <option value="1.2" selected>1.2×</option>
+          <option value="1.3">1.3×</option>
+          <option value="1.4">1.4×</option>
+          <option value="1.5">1.5×</option>
+        </select>
+      </label>
     </div>
   </div>
 </header>
@@ -388,65 +403,1600 @@ const el = (id) => document.getElementById(id);
 const pageParams = new URLSearchParams(location.search);
 const dispatcherOnly = pageParams.has("dispatch");
 
+// BEGIN GENERATED SCENARIOS
 const demo = [
   {
-    call_id: "DEMO-DOMESTIC", street_number: "412", street_name: "Sunset Vista Dr", unit_number: "204",
-    incident: "Domestic escalation", priority: 1, revision: 1,
-    spoken_brief: "Caller reports two adults arguing and breaking glass at Unit 204. Caller has not seen a weapon. A prior report documents a kitchen knife recovered from the counter at this unit.",
-    weapons_now: { label: "Caller has not seen one" }, history: { unit: 1, building: 2 },
-    alerts: [
-      { severity: "critical", label: "Prior report of a knife at this unit", source_id: "HPD-26-101904", source_time: "2026-06-02T03:20:00Z" },
-      { severity: "hazard", label: "Shared exterior stairway", source_id: "HPD-26-101904", source_time: "2026-06-02T03:20:00Z" }
+    "call_id": "SHOW-DOOR",
+    "street_number": "1864",
+    "street_name": "Juniper Lantern Dr",
+    "unit_number": "307",
+    "priority": 1,
+    "incident": "Reported attempt to enter an apartment",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports the front door handle moving and three knocks in quick succession. RP has not seen anyone. Prior record: An officer observed a split door jamb after a prior attempted entry.",
+    "sources": [
+      {
+        "record_id": "SHOW-DOOR-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T02:00:00Z",
+        "body_text": "406Z. RP reports the front door handle moving and three knocks in quick succession. RP has not seen anyone.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DOOR-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior door damage report",
+        "timestamp": "2026-12-02T21:00:00Z",
+        "body_text": "An officer observed a split door jamb after a prior attempted entry. No suspect was identified.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DOOR-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior gate noise complaint",
+        "timestamp": "2026-11-25T16:00:00Z",
+        "body_text": "Staff found a loose metal latch on the shared exterior gate. Staff logged a repair request.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DOOR-P03-REC",
+        "record_type": "RMS",
+        "title": "Prior welfare call",
+        "timestamp": "2026-11-18T11:00:00Z",
+        "body_text": "The resident requested a welfare check and arranged to call a support person. The resident told the officer they had been diagnosed with schizophrenia.",
+        "current": false,
+        "revision": 1
+      }
     ],
-    sources: [
-      { record_id: "HPD-26-051488", record_type: "CAD", title: "Initial dispatch", timestamp: "2026-09-18T18:40:00Z", revision: 1, current: true,
-        body_text: "415-D. RP reports two adults arguing inside the unit. RP reports breaking glass. RP has not seen a weapon." },
-      { record_id: "HPD-26-101904", record_type: "RMS", title: "Prior domestic incident", timestamp: "2026-06-02T03:20:00Z", revision: null,
-        body_text: "During a prior call, officers recovered a kitchen knife from the counter. The unit shares an exterior stairway with the upper floor." }
+    "bullets": [
+      {
+        "text": "Caller reports the front door handle moving and three knocks in quick succession. RP has not seen anyone.",
+        "citation": "SHOW-DOOR-CAD",
+        "quote": "RP reports the front door handle moving and three knocks in quick succession. RP has not seen anyone."
+      },
+      {
+        "text": "Prior record: An officer observed a split door jamb after a prior attempted entry.",
+        "citation": "SHOW-DOOR-P01-REC",
+        "quote": "An officer observed a split door jamb after a prior attempted entry. No suspect was identified."
+      }
     ],
-    bullets: [
-      { text: "Caller reports two adults arguing inside.", citation: "HPD-26-051488", quote: "RP reports two adults arguing inside the unit." },
-      { text: "Caller reports breaking glass and has not seen a weapon.", citation: "HPD-26-051488", quote: "RP reports breaking glass. RP has not seen a weapon." },
-      { text: "Officers recovered a kitchen knife during a prior call here.", citation: "HPD-26-101904", quote: "During a prior call, officers recovered a kitchen knife from the counter." }
-    ]
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior attempted entry report documented a split door jamb",
+        "source_id": "SHOW-DOOR-P01-REC",
+        "source_time": "2026-12-02T21:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 3,
+      "building": 40
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
   },
   {
-    call_id: "DEMO-WELFARE", street_number: "885", street_name: "Horizon Ridge Pkwy", unit_number: "112",
-    incident: "Welfare check", priority: 2, revision: 1,
-    spoken_brief: "Caller requests a welfare check after missed calls. Last contact was this morning. No injury was reported. A prior crisis report says the resident responded to calm, one-person communication.",
-    weapons_now: { label: "None named in this call" }, history: { unit: 1, building: 1 },
-    alerts: [{ severity: "hazard", label: "Prior crisis intervention contact documented", source_id: "HPD-26-031102", source_time: "2026-05-10T18:45:00Z" }],
-    sources: [
-      { record_id: "HPD-26-084419", record_type: "CAD", title: "Initial dispatch", timestamp: "2026-09-18T18:35:00Z", revision: 1, current: true,
-        body_text: "404. RP requests a welfare check after missed calls. RP last spoke with the resident this morning. No injury reported." },
-      { record_id: "HPD-26-031102", record_type: "RMS", title: "Prior CIT contact", timestamp: "2026-05-10T18:45:00Z", revision: null,
-        body_text: "A crisis intervention officer documented that the resident responded to calm, one-person communication. No gate code was recorded." }
+    "call_id": "SHOW-ARGUMENT",
+    "street_number": "5518",
+    "street_name": "Slate Finch Ave",
+    "unit_number": "B204",
+    "priority": 2,
+    "incident": "Reported family disturbance",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports two adults yelling and a child crying inside the apartment. RP has not seen an injury. Prior record: Both adults told officers their prior argument had been verbal.",
+    "sources": [
+      {
+        "record_id": "SHOW-ARGUMENT-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T01:49:00Z",
+        "body_text": "417. RP reports two adults yelling and a child crying inside the apartment. RP has not seen an injury.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-ARGUMENT-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior verbal dispute",
+        "timestamp": "2026-12-01T20:00:00Z",
+        "body_text": "Both adults told officers their prior argument had been verbal. An adult left for the evening.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-ARGUMENT-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior stairwell obstruction",
+        "timestamp": "2026-11-24T15:00:00Z",
+        "body_text": "An officer documented storage boxes narrowing the shared stair landing.",
+        "current": false,
+        "revision": 1
+      }
     ],
-    bullets: [
-      { text: "Caller requests a welfare check after missed calls.", citation: "HPD-26-084419", quote: "RP requests a welfare check after missed calls." },
-      { text: "Last contact was this morning. No injury was reported.", citation: "HPD-26-084419", quote: "RP last spoke with the resident this morning. No injury reported." },
-      { text: "A prior report documented the resident's response to calm, one-person communication.", citation: "HPD-26-031102", quote: "the resident responded to calm, one-person communication." }
-    ]
+    "bullets": [
+      {
+        "text": "Caller reports two adults yelling and a child crying inside the apartment. RP has not seen an injury.",
+        "citation": "SHOW-ARGUMENT-CAD",
+        "quote": "RP reports two adults yelling and a child crying inside the apartment. RP has not seen an injury."
+      },
+      {
+        "text": "Prior record: Both adults told officers their prior argument had been verbal.",
+        "citation": "SHOW-ARGUMENT-P01-REC",
+        "quote": "Both adults told officers their prior argument had been verbal. An adult left for the evening."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior report of an obstructed stair landing",
+        "source_id": "SHOW-ARGUMENT-P02-REC",
+        "source_time": "2026-11-24T15:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 40
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
   },
   {
-    call_id: "DEMO-BURGLARY", street_number: "2100", street_name: "W Warm Springs Rd", unit_number: "C",
-    incident: "Commercial burglary", priority: 1, revision: 1,
-    spoken_brief: "Security reports broken glass at the rear door. Caller reports a gray van leaving the lot. Occupancy is unknown. A prior burglary at this suite also involved rear glass damage.",
-    weapons_now: { label: "None named in this call" }, history: { unit: 1, building: 1 },
-    alerts: [{ severity: "hazard", label: "Rear glass damage at previous burglary", source_id: "HPD-26-020911", source_time: "2026-04-05T07:24:00Z" }],
-    sources: [
-      { record_id: "HPD-26-071530", record_type: "CAD", title: "Initial dispatch", timestamp: "2026-09-18T18:30:00Z", revision: 1, current: true,
-        body_text: "406A. SEC reports broken glass at the rear door. RP reports a gray VAN leaving the lot. Occupancy is unknown." },
-      { record_id: "HPD-26-020911", record_type: "RMS", title: "Prior commercial burglary", timestamp: "2026-04-05T07:24:00Z", revision: null,
-        body_text: "A prior burglary report documented rear glass damage. A gray van was seen leaving by the service drive. Its involvement was unconfirmed." }
+    "call_id": "SHOW-PLAZA",
+    "street_number": "240",
+    "street_name": "S Water St",
+    "unit_number": "",
+    "priority": 2,
+    "incident": "Child separated from guardian at civic plaza",
+    "longitude": -114.9825,
+    "latitude": 36.03,
+    "revision": 1,
+    "spoken_brief": "Security reports a child is at the staffed information table after becoming separated from their guardian. Prior record: Event staff reunited a separated child with a guardian at the staffed information table.",
+    "sources": [
+      {
+        "record_id": "SHOW-PLAZA-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T01:38:00Z",
+        "body_text": "418. SEC reports a child is at the staffed information table after becoming separated from their guardian.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PLAZA-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior event reunification",
+        "timestamp": "2026-11-30T19:00:00Z",
+        "body_text": "Event staff reunited a separated child with a guardian at the staffed information table.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PLAZA-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior event reporting point",
+        "timestamp": "2026-11-23T14:00:00Z",
+        "body_text": "The event supervisor documented a staffed information table near the plaza entrance.",
+        "current": false,
+        "revision": 1
+      }
     ],
-    bullets: [
-      { text: "Security reports broken glass at the rear door.", citation: "HPD-26-071530", quote: "SEC reports broken glass at the rear door." },
-      { text: "Caller reports a gray van leaving. Occupancy is unknown.", citation: "HPD-26-071530", quote: "RP reports a gray VAN leaving the lot. Occupancy is unknown." },
-      { text: "The prior report documented glass damage and a gray van leaving via the service drive. The van's involvement was unconfirmed.", citation: "HPD-26-020911", quote: "A prior burglary report documented rear glass damage. A gray van was seen leaving by the service drive. Its involvement was unconfirmed." }
-    ]
+    "bullets": [
+      {
+        "text": "Security reports a child is at the staffed information table after becoming separated from their guardian.",
+        "citation": "SHOW-PLAZA-CAD",
+        "quote": "SEC reports a child is at the staffed information table after becoming separated from their guardian."
+      },
+      {
+        "text": "Prior record: Event staff reunited a separated child with a guardian at the staffed information table.",
+        "citation": "SHOW-PLAZA-P01-REC",
+        "quote": "Event staff reunited a separated child with a guardian at the staffed information table."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-FALL",
+    "street_number": "2907",
+    "street_name": "Evening Cholla Ct",
+    "unit_number": "112",
+    "priority": 2,
+    "incident": "Welfare check after missed routine contact",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller requests a welfare check after missed calls and an unanswered knock. RP has not heard anyone inside. Prior record: A resident answered a prior welfare check from inside and asked for their neighbor to be called.",
+    "sources": [
+      {
+        "record_id": "SHOW-FALL-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T01:27:00Z",
+        "body_text": "404. RP requests a welfare check after missed calls and an unanswered knock. RP has not heard anyone inside.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-FALL-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior welfare contact",
+        "timestamp": "2026-11-29T18:00:00Z",
+        "body_text": "A resident answered a prior welfare check from inside and asked for their neighbor to be called.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-FALL-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior access report",
+        "timestamp": "2026-11-22T13:00:00Z",
+        "body_text": "Property staff logged a broken call button at the accessible entrance.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller requests a welfare check after missed calls and an unanswered knock. RP has not heard anyone inside.",
+        "citation": "SHOW-FALL-CAD",
+        "quote": "RP requests a welfare check after missed calls and an unanswered knock. RP has not heard anyone inside."
+      },
+      {
+        "text": "Prior record: A resident answered a prior welfare check from inside and asked for their neighbor to be called.",
+        "citation": "SHOW-FALL-P01-REC",
+        "quote": "A resident answered a prior welfare check from inside and asked for their neighbor to be called."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior report of a broken entrance call button",
+        "source_id": "SHOW-FALL-P02-REC",
+        "source_time": "2026-11-22T13:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-ALARM",
+    "street_number": "3472",
+    "street_name": "Pumice Thread Blvd",
+    "unit_number": "D",
+    "priority": 2,
+    "incident": "Rear-door burglary alarm at a shop",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Security reports a rear-door alarm at a closed shop. SEC has no camera view of the door. Prior record: Alarm staff documented an intermittent rear-door contact after a prior alarm.",
+    "sources": [
+      {
+        "record_id": "SHOW-ALARM-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T01:16:00Z",
+        "body_text": "406A. SEC reports a rear-door alarm at a closed shop. SEC has no camera view of the door.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-ALARM-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior door alarm inspection",
+        "timestamp": "2026-11-28T17:00:00Z",
+        "body_text": "Alarm staff documented an intermittent rear-door contact after a prior alarm.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-ALARM-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior after-hours entry report",
+        "timestamp": "2026-11-21T12:00:00Z",
+        "body_text": "An officer found a damaged rear strike plate during a separate prior call.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Security reports a rear-door alarm at a closed shop. SEC has no camera view of the door.",
+        "citation": "SHOW-ALARM-CAD",
+        "quote": "SEC reports a rear-door alarm at a closed shop. SEC has no camera view of the door."
+      },
+      {
+        "text": "Prior record: Alarm staff documented an intermittent rear-door contact after a prior alarm.",
+        "citation": "SHOW-ALARM-P01-REC",
+        "quote": "Alarm staff documented an intermittent rear-door contact after a prior alarm."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior report documented rear-door damage",
+        "source_id": "SHOW-ALARM-P02-REC",
+        "source_time": "2026-11-21T12:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-TRAIL",
+    "street_number": "2701",
+    "street_name": "Owl Quartz Trl",
+    "unit_number": "",
+    "priority": 2,
+    "incident": "Overdue walker reported at a trailhead",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a walker has not returned to the agreed meeting point. RP last saw the walker near the kiosk. Prior record: A visitor who missed their group was contacted at the trailhead kiosk.",
+    "sources": [
+      {
+        "record_id": "SHOW-TRAIL-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T01:05:00Z",
+        "body_text": "418. RP reports a walker has not returned to the agreed meeting point. RP last saw the walker near the kiosk.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-TRAIL-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior lost visitor assist",
+        "timestamp": "2026-11-27T16:00:00Z",
+        "body_text": "A visitor who missed their group was contacted at the trailhead kiosk.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-TRAIL-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior marker condition report",
+        "timestamp": "2026-11-20T11:00:00Z",
+        "body_text": "Park staff documented a missing sign at one junction in the park.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a walker has not returned to the agreed meeting point. RP last saw the walker near the kiosk.",
+        "citation": "SHOW-TRAIL-CAD",
+        "quote": "RP reports a walker has not returned to the agreed meeting point. RP last saw the walker near the kiosk."
+      },
+      {
+        "text": "Prior record: A visitor who missed their group was contacted at the trailhead kiosk.",
+        "citation": "SHOW-TRAIL-P01-REC",
+        "quote": "A visitor who missed their group was contacted at the trailhead kiosk."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-CROSSING",
+    "street_number": "6015",
+    "street_name": "Sage Spindle Pkwy",
+    "unit_number": "",
+    "priority": 2,
+    "incident": "Collision at a marked crossing",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a bicyclist fell after contact with a car at the marked crossing. RP reports a possible injury. Prior record: An officer documented a bus shelter blocking a driver's view of part of the crossing.",
+    "sources": [
+      {
+        "record_id": "SHOW-CROSSING-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T00:54:00Z",
+        "body_text": "401B. RP reports a bicyclist fell after contact with a car at the marked crossing. RP reports a possible injury.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-CROSSING-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior visibility complaint",
+        "timestamp": "2026-11-26T15:00:00Z",
+        "body_text": "An officer documented a bus shelter blocking a driver's view of part of the crossing.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-CROSSING-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior crossing incident",
+        "timestamp": "2026-11-19T10:00:00Z",
+        "body_text": "A prior report documented a low-speed collision at the crossing during the evening commute.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a bicyclist fell after contact with a car at the marked crossing. RP reports a possible injury.",
+        "citation": "SHOW-CROSSING-CAD",
+        "quote": "RP reports a bicyclist fell after contact with a car at the marked crossing. RP reports a possible injury."
+      },
+      {
+        "text": "Prior record: An officer documented a bus shelter blocking a driver's view of part of the crossing.",
+        "citation": "SHOW-CROSSING-P01-REC",
+        "quote": "An officer documented a bus shelter blocking a driver's view of part of the crossing."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior report of reduced visibility at the crossing",
+        "source_id": "SHOW-CROSSING-P01-REC",
+        "source_time": "2026-11-26T15:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-PARKED",
+    "street_number": "923",
+    "street_name": "Moon Cinder Rd",
+    "unit_number": "",
+    "priority": 3,
+    "incident": "Unattended vehicle struck in parking lot",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports fresh damage to a parked car. RP says a witness saw another vehicle leave the lot. Prior record: A witness previously left contact information with a parking attendant after a collision.",
+    "sources": [
+      {
+        "record_id": "SHOW-PARKED-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T00:43:00Z",
+        "body_text": "401A. RP reports fresh damage to a parked car. RP says a witness saw another vehicle leave the lot.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PARKED-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior parking collision report",
+        "timestamp": "2026-11-25T14:00:00Z",
+        "body_text": "A witness previously left contact information with a parking attendant after a collision.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PARKED-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior evidence availability",
+        "timestamp": "2026-11-18T09:00:00Z",
+        "body_text": "Lot staff reported that their camera covered the pay station and missed the far row.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports fresh damage to a parked car. RP says a witness saw another vehicle leave the lot.",
+        "citation": "SHOW-PARKED-CAD",
+        "quote": "RP reports fresh damage to a parked car. RP says a witness saw another vehicle leave the lot."
+      },
+      {
+        "text": "Prior record: A witness previously left contact information with a parking attendant after a collision.",
+        "citation": "SHOW-PARKED-P01-REC",
+        "quote": "A witness previously left contact information with a parking attendant after a collision."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-PACKAGE",
+    "street_number": "4621",
+    "street_name": "Aster Kiln Ln",
+    "unit_number": "406",
+    "priority": 3,
+    "incident": "Reported package taken from hallway",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a package disappeared from outside the unit after a delivery notification. Prior record: A courier confirmed a package had previously been left on the wrong floor.",
+    "sources": [
+      {
+        "record_id": "SHOW-PACKAGE-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T00:32:00Z",
+        "body_text": "414A. RP reports a package disappeared from outside the unit after a delivery notification.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PACKAGE-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior delivery discrepancy",
+        "timestamp": "2026-11-24T13:00:00Z",
+        "body_text": "A courier confirmed a package had previously been left on the wrong floor.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PACKAGE-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior package theft report",
+        "timestamp": "2026-11-17T08:00:00Z",
+        "body_text": "A resident provided footage of a package being removed from the hallway.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a package disappeared from outside the unit after a delivery notification.",
+        "citation": "SHOW-PACKAGE-CAD",
+        "quote": "RP reports a package disappeared from outside the unit after a delivery notification."
+      },
+      {
+        "text": "Prior record: A courier confirmed a package had previously been left on the wrong floor.",
+        "citation": "SHOW-PACKAGE-P01-REC",
+        "quote": "A courier confirmed a package had previously been left on the wrong floor."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-BICYCLE",
+    "street_number": "736",
+    "street_name": "Cobalt Quail Way",
+    "unit_number": "",
+    "priority": 3,
+    "incident": "Reported bicycle theft from rack",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a bicycle is missing from the rack. RP found the bicycle lock on the ground. Prior record: An officer photographed an anchor bolt missing from a rack near the library annex.",
+    "sources": [
+      {
+        "record_id": "SHOW-BICYCLE-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T00:21:00Z",
+        "body_text": "414A. RP reports a bicycle is missing from the rack. RP found the bicycle lock on the ground.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-BICYCLE-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior rack damage report",
+        "timestamp": "2026-11-23T12:00:00Z",
+        "body_text": "An officer photographed an anchor bolt missing from a rack near the library annex.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-BICYCLE-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior found bicycle report",
+        "timestamp": "2026-11-16T07:00:00Z",
+        "body_text": "Site staff turned in an unattended bicycle left near the rear courtyard.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a bicycle is missing from the rack. RP found the bicycle lock on the ground.",
+        "citation": "SHOW-BICYCLE-CAD",
+        "quote": "RP reports a bicycle is missing from the rack. RP found the bicycle lock on the ground."
+      },
+      {
+        "text": "Prior record: An officer photographed an anchor bolt missing from a rack near the library annex.",
+        "citation": "SHOW-BICYCLE-P01-REC",
+        "quote": "An officer photographed an anchor bolt missing from a rack near the library annex."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-DISCONNECT",
+    "street_number": "6380",
+    "street_name": "Mica Weave St",
+    "unit_number": "315",
+    "priority": 2,
+    "incident": "911 disconnect with unanswered callback",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Dispatch received a brief open line and a disconnect. The callback went to voicemail. The caller gave no details. Prior record: The resident returned the callback and stated an emergency shortcut had activated.",
+    "sources": [
+      {
+        "record_id": "SHOW-DISCONNECT-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T00:10:00Z",
+        "body_text": "404A. DISP received a brief open line and a disconnect. The callback went to voicemail. The caller gave no details.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DISCONNECT-P01-REC",
+        "record_type": "CAD",
+        "title": "Prior accidental 911 call",
+        "timestamp": "2026-11-22T11:00:00Z",
+        "body_text": "404AV. The resident returned the callback and stated an emergency shortcut had activated.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DISCONNECT-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior welfare contact",
+        "timestamp": "2026-11-15T06:00:00Z",
+        "body_text": "Officers spoke with the resident during a separate caller-requested welfare check.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Dispatch received a brief open line and a disconnect. The callback went to voicemail. The caller gave no details.",
+        "citation": "SHOW-DISCONNECT-CAD",
+        "quote": "DISP received a brief open line and a disconnect. The callback went to voicemail. The caller gave no details."
+      },
+      {
+        "text": "Prior record: The resident returned the callback and stated an emergency shortcut had activated.",
+        "citation": "SHOW-DISCONNECT-P01-REC",
+        "quote": "The resident returned the callback and stated an emergency shortcut had activated."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-DOG",
+    "street_number": "1182",
+    "street_name": "Bramble Lark Ct",
+    "unit_number": "",
+    "priority": 2,
+    "incident": "Dog bite reported at a shared yard",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a dog bit a visitor. RP says the dog is inside the fenced enclosure now. Prior record: Animal control documented an open side gate during a prior call.",
+    "sources": [
+      {
+        "record_id": "SHOW-DOG-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T23:59:00Z",
+        "body_text": "430. RP reports a dog bit a visitor. RP says the dog is inside the fenced enclosure now.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DOG-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior dog at large report",
+        "timestamp": "2026-11-21T10:00:00Z",
+        "body_text": "Animal control documented an open side gate during a prior call.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DOG-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior fencing record",
+        "timestamp": "2026-11-14T05:00:00Z",
+        "body_text": "A maintenance report listed a damaged latch on the yard enclosure.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a dog bit a visitor. RP says the dog is inside the fenced enclosure now.",
+        "citation": "SHOW-DOG-CAD",
+        "quote": "RP reports a dog bit a visitor. RP says the dog is inside the fenced enclosure now."
+      },
+      {
+        "text": "Prior record: Animal control documented an open side gate during a prior call.",
+        "citation": "SHOW-DOG-P01-REC",
+        "quote": "Animal control documented an open side gate during a prior call."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior report of a dog loose through the side gate",
+        "source_id": "SHOW-DOG-P01-REC",
+        "source_time": "2026-11-21T10:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-WIRE",
+    "street_number": "3605",
+    "street_name": "Crest Saffron Dr",
+    "unit_number": "",
+    "priority": 1,
+    "incident": "Reported downed line near sidewalk",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a line hanging over the sidewalk after a delivery truck passed. RP cannot identify the line. Prior record: Public works documented a low hanging service line across the driveway.",
+    "sources": [
+      {
+        "record_id": "SHOW-WIRE-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T23:48:00Z",
+        "body_text": "438. RP reports a line hanging over the sidewalk after a delivery truck passed. RP cannot identify the line.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-WIRE-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior clearance complaint",
+        "timestamp": "2026-11-20T09:00:00Z",
+        "body_text": "Public works documented a low hanging service line across the driveway.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-WIRE-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior sidewalk obstruction",
+        "timestamp": "2026-11-13T04:00:00Z",
+        "body_text": "A prior call documented a delivery vehicle obstructing the sidewalk near the driveway.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a line hanging over the sidewalk after a delivery truck passed. RP cannot identify the line.",
+        "citation": "SHOW-WIRE-CAD",
+        "quote": "RP reports a line hanging over the sidewalk after a delivery truck passed. RP cannot identify the line."
+      },
+      {
+        "text": "Prior record: Public works documented a low hanging service line across the driveway.",
+        "citation": "SHOW-WIRE-P01-REC",
+        "quote": "Public works documented a low hanging service line across the driveway."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-SMOKE",
+    "street_number": "812",
+    "street_name": "Salt Ember Blvd",
+    "unit_number": "A",
+    "priority": 1,
+    "incident": "Smoke reported at commercial laundry",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports smoke from the laundry's rear workroom. RP is outside and does not know if anyone remains inside. Prior record: Fire personnel documented that the rear service gate was locked during a previous alarm.",
+    "sources": [
+      {
+        "record_id": "SHOW-SMOKE-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T23:37:00Z",
+        "body_text": "437FE. RP reports smoke from the laundry's rear workroom. RP is outside and does not know if anyone remains inside.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-SMOKE-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior access record",
+        "timestamp": "2026-11-19T08:00:00Z",
+        "body_text": "Fire personnel documented that the rear service gate was locked during a previous alarm.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-SMOKE-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior smoke investigation",
+        "timestamp": "2026-11-12T03:00:00Z",
+        "body_text": "Fire personnel recorded smoke from a laundry machine during a prior call.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports smoke from the laundry's rear workroom. RP is outside and does not know if anyone remains inside.",
+        "citation": "SHOW-SMOKE-CAD",
+        "quote": "RP reports smoke from the laundry's rear workroom. RP is outside and does not know if anyone remains inside."
+      },
+      {
+        "text": "Prior record: Fire personnel documented that the rear service gate was locked during a previous alarm.",
+        "citation": "SHOW-SMOKE-P01-REC",
+        "quote": "Fire personnel documented that the rear service gate was locked during a previous alarm."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior fire response documented a locked rear service gate",
+        "source_id": "SHOW-SMOKE-P01-REC",
+        "source_time": "2026-11-19T08:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-WATER",
+    "street_number": "4920",
+    "street_name": "Dune Fable Ave",
+    "unit_number": "509",
+    "priority": 2,
+    "incident": "Water entering unit from ceiling",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports water coming through the entry ceiling. RP reports the hallway lights have gone out. Prior record: Maintenance documented water migrating from a laundry supply line above the unit.",
+    "sources": [
+      {
+        "record_id": "SHOW-WATER-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T23:26:00Z",
+        "body_text": "437C. RP reports water coming through the entry ceiling. RP reports the hallway lights have gone out.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-WATER-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior maintenance assist",
+        "timestamp": "2026-11-18T07:00:00Z",
+        "body_text": "Maintenance documented water migrating from a laundry supply line above the unit.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-WATER-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior emergency lighting report",
+        "timestamp": "2026-11-12T02:00:00Z",
+        "body_text": "Property staff documented intermittent emergency lighting on the fifth floor.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports water coming through the entry ceiling. RP reports the hallway lights have gone out.",
+        "citation": "SHOW-WATER-CAD",
+        "quote": "RP reports water coming through the entry ceiling. RP reports the hallway lights have gone out."
+      },
+      {
+        "text": "Prior record: Maintenance documented water migrating from a laundry supply line above the unit.",
+        "citation": "SHOW-WATER-P01-REC",
+        "quote": "Maintenance documented water migrating from a laundry supply line above the unit."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior report of intermittent emergency lighting",
+        "source_id": "SHOW-WATER-P02-REC",
+        "source_time": "2026-11-12T02:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-TRESPASS",
+    "street_number": "6811",
+    "street_name": "Rill Garnet Rd",
+    "unit_number": "B",
+    "priority": 3,
+    "incident": "Reported trespass at closed storefront",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Security reports a person is sitting in the closed storefront entry and has declined to leave. Prior record: The property manager previously confirmed the entry recess was part of the leased storefront.",
+    "sources": [
+      {
+        "record_id": "SHOW-TRESPASS-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T23:15:00Z",
+        "body_text": "447S. SEC reports a person is sitting in the closed storefront entry and has declined to leave.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-TRESPASS-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior occupancy clarification",
+        "timestamp": "2026-11-17T06:00:00Z",
+        "body_text": "The property manager previously confirmed the entry recess was part of the leased storefront.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-TRESPASS-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior person contact",
+        "timestamp": "2026-11-11T01:00:00Z",
+        "body_text": "A person contacted during a prior complaint left voluntarily after speaking with a manager.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Security reports a person is sitting in the closed storefront entry and has declined to leave.",
+        "citation": "SHOW-TRESPASS-CAD",
+        "quote": "SEC reports a person is sitting in the closed storefront entry and has declined to leave."
+      },
+      {
+        "text": "Prior record: The property manager previously confirmed the entry recess was part of the leased storefront.",
+        "citation": "SHOW-TRESPASS-P01-REC",
+        "quote": "The property manager previously confirmed the entry recess was part of the leased storefront."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-FRAUD",
+    "street_number": "2076",
+    "street_name": "Dove Flask Ln",
+    "unit_number": "120",
+    "priority": 3,
+    "incident": "Reported payment impersonation fraud",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports sending a payment after receiving a text claiming to be property management. Prior record: A tenant reported a text claiming that rent payment instructions had changed.",
+    "sources": [
+      {
+        "record_id": "SHOW-FRAUD-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T23:04:00Z",
+        "body_text": "432. RP reports sending a payment after receiving a text claiming to be property management.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-FRAUD-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior payment report",
+        "timestamp": "2026-11-16T05:00:00Z",
+        "body_text": "A tenant reported a text claiming that rent payment instructions had changed.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-FRAUD-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior account verification",
+        "timestamp": "2026-11-10T00:00:00Z",
+        "body_text": "Property management confirmed its tenant portal was the approved payment channel in a prior report.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports sending a payment after receiving a text claiming to be property management.",
+        "citation": "SHOW-FRAUD-CAD",
+        "quote": "RP reports sending a payment after receiving a text claiming to be property management."
+      },
+      {
+        "text": "Prior record: A tenant reported a text claiming that rent payment instructions had changed.",
+        "citation": "SHOW-FRAUD-P01-REC",
+        "quote": "A tenant reported a text claiming that rent payment instructions had changed."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-PARKING",
+    "street_number": "368",
+    "street_name": "Flint Mallow Way",
+    "unit_number": "",
+    "priority": 3,
+    "incident": "Vehicle reported blocking accessible loading area",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a parked van is blocking an accessible loading area. The driver is not visible. Prior record: Community staff documented that a loading zone was obstructed during a prior afternoon event.",
+    "sources": [
+      {
+        "record_id": "SHOW-PARKING-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T22:53:00Z",
+        "body_text": "438P. RP reports a parked van is blocking an accessible loading area. The driver is not visible.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PARKING-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior loading complaint",
+        "timestamp": "2026-11-15T04:00:00Z",
+        "body_text": "Community staff documented that a loading zone was obstructed during a prior afternoon event.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PARKING-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior site signage",
+        "timestamp": "2026-11-08T23:00:00Z",
+        "body_text": "A prior officer report documented a faded boundary marking at the loading area.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a parked van is blocking an accessible loading area. The driver is not visible.",
+        "citation": "SHOW-PARKING-CAD",
+        "quote": "RP reports a parked van is blocking an accessible loading area. The driver is not visible."
+      },
+      {
+        "text": "Prior record: Community staff documented that a loading zone was obstructed during a prior afternoon event.",
+        "citation": "SHOW-PARKING-P01-REC",
+        "quote": "Community staff documented that a loading zone was obstructed during a prior afternoon event."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-LOCK",
+    "street_number": "9054",
+    "street_name": "Sumac Bell Dr",
+    "unit_number": "702",
+    "priority": 3,
+    "incident": "Disputed lock change at apartment",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports their key no longer works. RP says another resident disputes whether RP can enter. Prior record: A property manager documented a replaced lock after a reported key loss.",
+    "sources": [
+      {
+        "record_id": "SHOW-LOCK-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T22:42:00Z",
+        "body_text": "447. RP reports their key no longer works. RP says another resident disputes whether RP can enter.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-LOCK-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior key complaint",
+        "timestamp": "2026-11-14T03:00:00Z",
+        "body_text": "A property manager documented a replaced lock after a reported key loss.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-LOCK-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior property standby",
+        "timestamp": "2026-11-07T22:00:00Z",
+        "body_text": "Officers documented an earlier property pickup by agreement between the parties.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports their key no longer works. RP says another resident disputes whether RP can enter.",
+        "citation": "SHOW-LOCK-CAD",
+        "quote": "RP reports their key no longer works. RP says another resident disputes whether RP can enter."
+      },
+      {
+        "text": "Prior record: A property manager documented a replaced lock after a reported key loss.",
+        "citation": "SHOW-LOCK-P01-REC",
+        "quote": "A property manager documented a replaced lock after a reported key loss."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-GLASS",
+    "street_number": "4329",
+    "street_name": "Lapis Fennel St",
+    "unit_number": "",
+    "priority": 3,
+    "incident": "Reported vandalism to bus shelter",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a broken shelter panel and glass scattered into the waiting area. No person was seen damaging it. Prior record: Transit maintenance recorded replacement of a broken side panel.",
+    "sources": [
+      {
+        "record_id": "SHOW-GLASS-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T22:31:00Z",
+        "body_text": "441. RP reports a broken shelter panel and glass scattered into the waiting area. No person was seen damaging it.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-GLASS-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior shelter repair",
+        "timestamp": "2026-11-14T02:00:00Z",
+        "body_text": "Transit maintenance recorded replacement of a broken side panel.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-GLASS-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior site condition report",
+        "timestamp": "2026-11-06T21:00:00Z",
+        "body_text": "A prior incident report documented debris in the shelter's wheelchair boarding area.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a broken shelter panel and glass scattered into the waiting area. No person was seen damaging it.",
+        "citation": "SHOW-GLASS-CAD",
+        "quote": "RP reports a broken shelter panel and glass scattered into the waiting area. No person was seen damaging it."
+      },
+      {
+        "text": "Prior record: Transit maintenance recorded replacement of a broken side panel.",
+        "citation": "SHOW-GLASS-P01-REC",
+        "quote": "Transit maintenance recorded replacement of a broken side panel."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-ENGINE",
+    "street_number": "7130",
+    "street_name": "Bittern Bloom Pkwy",
+    "unit_number": "",
+    "priority": 2,
+    "incident": "Disabled vehicle partially blocking lane",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports an SUV has stopped partly in the travel lane. RP says the vehicle's hazard lights are on. Prior record: A tow operator removed a stalled car from the same stretch after a prior call.",
+    "sources": [
+      {
+        "record_id": "SHOW-ENGINE-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T22:20:00Z",
+        "body_text": "412C. RP reports an SUV has stopped partly in the travel lane. RP says the vehicle's hazard lights are on.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-ENGINE-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior vehicle breakdown",
+        "timestamp": "2026-11-13T01:00:00Z",
+        "body_text": "A tow operator removed a stalled car from the same stretch after a prior call.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-ENGINE-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior shoulder obstruction",
+        "timestamp": "2026-11-05T20:00:00Z",
+        "body_text": "Public works documented that roadwork barriers had temporarily reduced shoulder space.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports an SUV has stopped partly in the travel lane. RP says the vehicle's hazard lights are on.",
+        "citation": "SHOW-ENGINE-CAD",
+        "quote": "RP reports an SUV has stopped partly in the travel lane. RP says the vehicle's hazard lights are on."
+      },
+      {
+        "text": "Prior record: A tow operator removed a stalled car from the same stretch after a prior call.",
+        "citation": "SHOW-ENGINE-P01-REC",
+        "quote": "A tow operator removed a stalled car from the same stretch after a prior call."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-RECOVERY",
+    "street_number": "1581",
+    "street_name": "Opal Wren Ct",
+    "unit_number": "",
+    "priority": 3,
+    "incident": "Reported found property at recreation desk",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports staff found a wallet in the lobby and secured it at the recreation desk. Prior record: A visitor reclaimed a bag after staff recorded it at the front desk.",
+    "sources": [
+      {
+        "record_id": "SHOW-RECOVERY-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T22:09:00Z",
+        "body_text": "431. RP reports staff found a wallet in the lobby and secured it at the recreation desk.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-RECOVERY-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior found property report",
+        "timestamp": "2026-11-12T00:00:00Z",
+        "body_text": "A visitor reclaimed a bag after staff recorded it at the front desk.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-RECOVERY-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior property intake discrepancy",
+        "timestamp": "2026-11-04T19:00:00Z",
+        "body_text": "A prior shift recorded an item under its room number rather than its intake number.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports staff found a wallet in the lobby and secured it at the recreation desk.",
+        "citation": "SHOW-RECOVERY-CAD",
+        "quote": "RP reports staff found a wallet in the lobby and secured it at the recreation desk."
+      },
+      {
+        "text": "Prior record: A visitor reclaimed a bag after staff recorded it at the front desk.",
+        "citation": "SHOW-RECOVERY-P01-REC",
+        "quote": "A visitor reclaimed a bag after staff recorded it at the front desk."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-SHOP",
+    "street_number": "4018",
+    "street_name": "Tansy Forge Ave",
+    "unit_number": "E",
+    "priority": 3,
+    "incident": "Reported shop theft with delayed witness account",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Security reports store staff noticed missing merchandise after reviewing an earlier transaction. Prior record: Staff documented items counted as missing that had been transferred to another department.",
+    "sources": [
+      {
+        "record_id": "SHOW-SHOP-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T21:58:00Z",
+        "body_text": "414S. SEC reports store staff noticed missing merchandise after reviewing an earlier transaction.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-SHOP-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior inventory discrepancy",
+        "timestamp": "2026-11-10T23:00:00Z",
+        "body_text": "Staff documented items counted as missing that had been transferred to another department.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-SHOP-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior shop theft report",
+        "timestamp": "2026-11-03T18:00:00Z",
+        "body_text": "A manager provided a timestamp and transaction receipt in a separate theft report.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Security reports store staff noticed missing merchandise after reviewing an earlier transaction.",
+        "citation": "SHOW-SHOP-CAD",
+        "quote": "SEC reports store staff noticed missing merchandise after reviewing an earlier transaction."
+      },
+      {
+        "text": "Prior record: Staff documented items counted as missing that had been transferred to another department.",
+        "citation": "SHOW-SHOP-P01-REC",
+        "quote": "Staff documented items counted as missing that had been transferred to another department."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-VEHICLE",
+    "street_number": "7631",
+    "street_name": "Cedar Tern Rd",
+    "unit_number": "",
+    "priority": 2,
+    "incident": "Suspicious vehicle reported at community lot",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports an occupied vehicle has been parked across two spaces since closing. RP reports no approach or threats. Prior record: Officers previously confirmed an overnight cleaning contractor was authorized to park in the lot.",
+    "sources": [
+      {
+        "record_id": "SHOW-VEHICLE-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T21:47:00Z",
+        "body_text": "425B. RP reports an occupied vehicle has been parked across two spaces since closing. RP reports no approach or threats.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-VEHICLE-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior after-hours parking contact",
+        "timestamp": "2026-11-09T22:00:00Z",
+        "body_text": "Officers previously confirmed an overnight cleaning contractor was authorized to park in the lot.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-VEHICLE-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior site hours report",
+        "timestamp": "2026-11-02T17:00:00Z",
+        "body_text": "The center supervisor recorded that gym and parking lot closing times differ on event nights.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports an occupied vehicle has been parked across two spaces since closing. RP reports no approach or threats.",
+        "citation": "SHOW-VEHICLE-CAD",
+        "quote": "RP reports an occupied vehicle has been parked across two spaces since closing. RP reports no approach or threats."
+      },
+      {
+        "text": "Prior record: Officers previously confirmed an overnight cleaning contractor was authorized to park in the lot.",
+        "citation": "SHOW-VEHICLE-P01-REC",
+        "quote": "Officers previously confirmed an overnight cleaning contractor was authorized to park in the lot."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-PLATFORM",
+    "street_number": "4226",
+    "street_name": "Indigo Mesquite Ave",
+    "unit_number": "",
+    "priority": 1,
+    "incident": "Reported knife at transit platform",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports seeing an adult holding a knife near the shelter bench. RP has not seen an injury. Prior record: A witness described a prior argument at the shelter.",
+    "sources": [
+      {
+        "record_id": "SHOW-PLATFORM-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T21:36:00Z",
+        "body_text": "413A. RP reports seeing an adult holding a knife near the shelter bench. RP has not seen an injury.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PLATFORM-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior shelter disturbance",
+        "timestamp": "2026-11-08T21:00:00Z",
+        "body_text": "A witness described a prior argument at the shelter. An officer documented that the people had separated.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PLATFORM-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior accessibility complaint",
+        "timestamp": "2026-11-01T16:00:00Z",
+        "body_text": "Transit staff documented that a broken bench temporarily narrowed the waiting area.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports seeing an adult holding a knife near the shelter bench. RP has not seen an injury.",
+        "citation": "SHOW-PLATFORM-CAD",
+        "quote": "RP reports seeing an adult holding a knife near the shelter bench. RP has not seen an injury."
+      },
+      {
+        "text": "Prior record: A witness described a prior argument at the shelter.",
+        "citation": "SHOW-PLATFORM-P01-REC",
+        "quote": "A witness described a prior argument at the shelter. An officer documented that the people had separated."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "Mentioned in this call"
+    }
   }
 ];
+// END GENERATED SCENARIOS
 
 const ZONE = "America/Los_Angeles";
 const format = (options) => {
@@ -612,7 +2162,7 @@ function playLocal(run, text) {
   }
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.voice = voice;
-  utterance.rate = 1.25;
+  utterance.rate = run.rate;
   utterance.pitch = 1.05;
   utterance.onstart = () => playbackStarted(run, "Speaking · local English voice");
   utterance.onend = () => playbackFinished(run);
@@ -645,7 +2195,7 @@ function playVoice() {
 }
 
 async function playText(text, onEnd) {
-  const run = { controller: new AbortController(), onEnd };
+  const run = { controller: new AbortController(), onEnd, rate: Number(el("voice-speed").value) };
   playback = run;
   syncVoiceControls();
   voiceStatus("Starting…");
@@ -666,6 +2216,8 @@ async function playText(text, onEnd) {
       if (playback !== run) return;
       run.url = URL.createObjectURL(sound);
       run.audio = new Audio(run.url);
+      run.audio.playbackRate = run.rate;
+      run.audio.preservesPitch = true;
       run.audio.onplaying = () => playbackStarted(run, "Speaking · online voice");
       run.audio.onended = () => playbackFinished(run);
       run.audio.onerror = fallback;
@@ -1119,22 +2671,11 @@ async function sendDispatch(form, path, data, openNew) {
 
 function demoAnswer(question) {
   const record = evidence?.sources[0];
-  const lookup = {
-    "Any prior weapons documented?": ["DEMO-DOMESTIC", 2],
-    "Is a gate code documented?": ["DEMO-WELFARE", 1]
-  };
   if (question === "What does the latest dispatch note report?" && record) {
-    return { answer: demo.find((call) => call.call_id === selected).spoken_brief.split(". ")[0] + ".",
-      source_case_number: record.record_id, verbatim_quote: record.body_text };
-  }
-  const hit = lookup[question];
-  if (hit && hit[0] === selected) {
-    if (selected === "DEMO-WELFARE") return { answer: "The prior report does not list a gate code.",
-      source_case_number: "HPD-26-031102", verbatim_quote: "No gate code was recorded." };
-    const bullet = evidence.bullets[hit[1]];
+    const bullet = evidence.bullets[0];
     return { answer: bullet.text, source_case_number: bullet.citation, verbatim_quote: bullet.quote };
   }
-  return { answer: "This scripted demo has no answer for that question. Use Live for real answers." };
+  return { answer: "This scripted demo only answers the latest dispatch shortcut. Use Live to ask other questions." };
 }
 
 function showDriveAnswer(question = "", message = "", source, expires = false) {
@@ -1372,8 +2913,18 @@ el("past-report").addEventListener("submit", (event) => {
   void sendReport(event.currentTarget);
 });
 el("dispatch-link").href = API + "/?dispatch=1";
+const speedPicker = el("voice-speed");
+const voicePreference = "mdt.voice-speed";
+try {
+  const saved = localStorage.getItem(voicePreference);
+  if (Array.from(speedPicker.options).some((option) => option.value === saved)) speedPicker.value = saved;
+} catch { /* File previews and restricted browser sessions still work. */ }
+speedPicker.addEventListener("change", () => {
+  try { localStorage.setItem(voicePreference, speedPicker.value); } catch { /* Current tab still uses the selected rate. */ }
+});
 setView(!dispatcherOnly && (location.pathname === "/drive" || (!hosted && pageParams.get("view") === "drive")) ? "drive" : "detail", false);
 if (dispatcherOnly) {
+  el("voice-speed-control").hidden = true;
   el("view-switch").hidden = true;
   el("dispatch").open = true;
   el("officer").hidden = true;
@@ -1381,7 +2932,8 @@ if (dispatcherOnly) {
 }
 rebuildOptions();
 window.addEventListener("pagehide", () => { cancelMicrophone(); stopVoice(); });
-void connectLive();
+if (hosted) void connectLive();
+else setDemo();
 setInterval(poll, 1000);
 </script>
 </body>
