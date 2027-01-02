@@ -268,7 +268,7 @@
           <p id="drive-warning" class="muted small" hidden></p>
           <ul id="drive-notes" class="drive-notes" aria-live="polite"></ul>
           <p class="brief" data-spoken></p>
-          <dl id="drive-facts" class="drive-facts">
+          <dl class="drive-facts">
             <div><dt>Weapons now</dt><dd id="drive-weapons">…</dd></div>
             <div><dt id="drive-history-label">Past records at this unit</dt><dd id="drive-history">…</dd></div>
           </dl>
@@ -2320,18 +2320,6 @@ function renderMap() {
     "pin-l+00613a(" + point + ")/" + point + ",16.5,0,0/520x390@2x?access_token=" + encodeURIComponent(mapToken);
 }
 
-function recentPast(sources, limit = 3) {
-  const past = new Map();
-  for (const source of sources) {
-    const key = source.call_id || source.record_id;
-    if (!source.current && !past.has(key)) past.set(key, source);
-  }
-  return [...past.values()].slice(0, limit).map((source) => {
-    const title = (source.incident || source.title).replace(/^(past|prior) /i, "");
-    return { when: monthYear(source.timestamp), title: title[0].toUpperCase() + title.slice(1) };
-  });
-}
-
 function renderDrive(result) {
   const call = currentCall();
   el("drive-place").textContent = call ? call.street_number + " " + call.street_name : "No live call selected";
@@ -2366,12 +2354,6 @@ function renderDrive(result) {
   el("drive-history-label").textContent = "Past records at this " + (call?.unit_number ? "unit" : "address");
   el("drive-history").textContent = !result ? (alertsFailed ? "Unavailable" : "…") :
     building > unit ? unit + " of " + building + " in this building" : String(unit);
-  for (const old of el("drive-facts").querySelectorAll(".past-call")) old.remove();
-  el("drive-facts").append(...recentPast(result?.sources || []).map((past) => {
-    const item = element("div", "past-call");
-    item.append(element("dt", "", "Past record · " + past.when), element("dd", "", past.title));
-    return item;
-  }));
   for (const id of ["drive-warning", "address-warning"]) {
     el(id).hidden = !result?.address_warning;
     el(id).textContent = result?.address_warning || "";
