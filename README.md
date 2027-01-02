@@ -1,0 +1,1 @@
+Hey guys, if you want to contribute to the GitHub repository just create an account and send me your username/email. These are all the files I am going to be using for Codex to generate the application, besides the Local AI model (Ollama) which I might need to configure outside of Codex.
