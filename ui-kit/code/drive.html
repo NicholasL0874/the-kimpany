@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Driving view</title>
+<style>
+:root{--sign:#00613a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;font-family:Overpass,"Helvetica Neue",Arial,sans-serif;display:grid;place-items:center;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0}:focus-visible{outline:4px solid #2f8cff;outline-offset:3px}
+/* The in-car screen: 1280 x 800, every size in screen px times --u */
+.dev{container-type:inline-size;min-width:620px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.scr{--u:calc(100cqw/1280);--b:#000;--t:#fff;--p:#1d211f;--m:#c9d0cc;--play:#fff;--pt:#000;--road:#59625d;--blk:#1d211f;
+ height:calc(800*var(--u));background:var(--b);color:var(--t);display:grid;line-height:1.12;font-size:calc(38*var(--u));font-weight:700}
+.day .scr{--b:#fff;--t:#000;--p:#e6eae7;--m:#333a36;--play:#000;--pt:#fff;--road:#fff;--blk:#d5dbd7}
+.scr>*,.scr .pad,.scr .sign,.scr .al,.scr .ctl{padding:calc(20*var(--u)) calc(32*var(--u))}
+.sign{background:var(--sign);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:calc(28*var(--u))}
+.ad{font-size:calc(66*var(--u));font-weight:800;line-height:1}.inc{font-size:calc(36*var(--u));margin-top:calc(14*var(--u));font-weight:600}
+.unit{background:#fff;color:var(--sign);border-radius:calc(12*var(--u));padding:calc(12*var(--u)) calc(26*var(--u)) calc(4*var(--u));text-align:center;font-size:calc(108*var(--u));font-weight:900;line-height:.95;flex:none}
+.unit small{display:block;font-size:calc(30*var(--u));font-weight:700;line-height:1}
+.al{background:#b80f24;color:#fff;display:flex;align-items:center;gap:calc(22*var(--u));font-size:calc(42*var(--u));font-weight:800}
+.al svg{width:calc(50*var(--u));flex:none}.al .hz{font-size:calc(30*var(--u));font-weight:600;margin-left:auto}
+.facts{display:grid;gap:calc(18*var(--u));align-content:center}
+.chg{background:#ffd200;color:#000;border-radius:calc(10*var(--u));padding:calc(16*var(--u)) calc(22*var(--u))}
+.chg b{display:block;font-size:calc(28*var(--u));margin-bottom:calc(6*var(--u))}
+.scr .map{padding:0;position:relative;background:var(--b);overflow:hidden}.gl{position:absolute!important;inset:0}.pin{background:#00613a;color:#fff;border:3px solid #fff;border-radius:6px;font:900 20px/1 Overpass,Arial,sans-serif;padding:8px 10px 5px}.map svg{width:100%;height:100%;display:block}
+.ctl{display:grid;gap:calc(18*var(--u))}
+.ctl button,.big button{border-radius:calc(14*var(--u));background:var(--p);color:var(--t);font-size:calc(38*var(--u));font-weight:800;padding:0 calc(20*var(--u))}
+.scr .play{background:var(--play);color:var(--pt);font-size:calc(54*var(--u));display:flex;align-items:center;justify-content:center;gap:calc(24*var(--u))}
+.play svg{width:calc(52*var(--u));flex:none}.on .play{background:#ffd200;color:#000}
+.A{grid-template-rows:198fr 96fr 336fr 170fr}.scr.A .mid{display:grid;grid-template-columns:minmax(0,1fr) calc(530*var(--u));padding:0}.A .ctl{grid-template-columns:minmax(0,5fr) minmax(0,5fr) minmax(0,2.3fr)}
+.scr.B .r{display:grid;grid-template-rows:auto auto 1fr;padding:0}.B .ad{font-size:calc(50*var(--u))}.B .unit{font-size:calc(80*var(--u))}.B .inc{font-size:calc(32*var(--u))}
+.scr .ask{background:#1550c4;color:#fff;font-size:calc(54*var(--u));display:flex;align-items:center;justify-content:center;gap:calc(20*var(--u))}.ask svg{width:calc(56*var(--u));flex:none}
+.qa{display:grid;gap:calc(14*var(--u));align-content:center;font-size:calc(46*var(--u));font-weight:800}.qa small{font-size:calc(28*var(--u));font-weight:600;color:var(--m)}.C .qa{font-size:calc(38*var(--u))}
+.lv{display:flex;gap:calc(10*var(--u));height:calc(56*var(--u));align-items:center}.lv i{width:calc(14*var(--u));height:100%;background:#4f8dff;border-radius:calc(7*var(--u));animation:lv .7s ease-in-out infinite alternate}.lv i:nth-child(2n){animation-delay:-.35s}.lv i:nth-child(3n){animation-delay:-.55s}
+@keyframes lv{from{transform:scaleY(.25)}to{transform:scaleY(1)}}@media(prefers-reduced-motion:reduce){.lv i{animation:none}}
+.dev{width:min(100vw,160vh);min-width:0;border:0;border-radius:0}
+.al.none{background:var(--p);color:var(--t)}.al.more{gap:calc(30*var(--u))}
+.scr.A{grid-template-rows:minmax(0,198fr) minmax(0,96fr) minmax(0,336fr) minmax(0,170fr)}.scr .mid,.scr .map{min-height:0}.scr .facts{min-height:0;overflow:auto;align-content:safe center}
+.new{display:flex;align-items:center;justify-content:space-between;gap:calc(16*var(--u));font-size:calc(28*var(--u));padding:calc(8*var(--u)) calc(22*var(--u))}.new b{margin:0}.tight{font-size:calc(25*var(--u))}.long{font-size:calc(30*var(--u))}
+.chg button{background:#000;color:#fff;border-radius:calc(8*var(--u));padding:calc(10*var(--u)) calc(20*var(--u));flex:none}
+.lost{background:#ffd200;color:#000;padding:0 calc(10*var(--u))}
+.nomap{display:grid;place-items:center;height:100%;background:var(--p);color:var(--m);font-size:calc(28*var(--u));text-align:center;padding:calc(20*var(--u))}
+</style></head><body>
+<div class="dev"><div class="scr A" id="scr">
+  <div class="sign"><div><div class="ad" id="ad">Loading</div><div class="inc" id="inc"></div></div><div class="unit" id="unit" hidden></div></div>
+  <div class="al none" id="al">Checking alerts</div>
+  <div class="mid"><div class="facts pad" id="facts" role="status"></div><div class="map"><div class="gl" id="map"></div></div></div>
+  <div class="ctl"><button class="play" id="play"></button><button class="ask" id="ask"></button><button id="det">Details</button></div>
+</div></div>
+<script>
+"use strict";
+// Demo addresses are made up, so the map uses this stand-in (Henderson City Hall).
+// For real addresses, store longitude and latitude with each location in the database.
+const DEMO_SPOT = [-114.9825, 36.03];
+const MAPBOX_GL = "https://api.mapbox.com/mapbox-gl-js/v3.37.1/mapbox-gl";
+const $ = (id) => document.getElementById(id);
+const icon = {
+  play: '<svg viewBox="0 0 50 50" aria-hidden="true"><path d="M9 4v42l36-21z" fill="currentColor"/></svg>',
+  stop: '<svg viewBox="0 0 50 50" aria-hidden="true"><path d="M7 7h36v36H7z" fill="currentColor"/></svg>',
+  mic: '<svg viewBox="0 0 50 50" aria-hidden="true"><path d="M17 11a8 8 0 0 1 16 0v14a8 8 0 0 1-16 0z" fill="currentColor"/><path d="M10 24a15 15 0 0 0 30 0M25 39v8" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>',
+  warn: '<svg viewBox="0 0 50 46" aria-hidden="true"><path d="M25 2 49 44H1z" fill="#fff"/><path d="M22.500 16h5v14h-5zm0 17h5v5h-5z" fill="#b80f24"/></svg>'
+};
+
+let call = null, evidence = null, brief = null, evidenceFailed = false;
+let seen = new Set(), incoming = null, lastContact = null, lost = false;
+let mode = "facts";          // facts | brief | listening | checking | answer
+let talk = null;             // { question, answer, source }
+let lastQuestion = "";
+let run = 0;                 // increases on every change, so late replies are ignored
+let recorder = null, voiceOn = false;
+const player = new Audio();
+
+// ---------- small helpers ----------
+function node(tag, className, text) {
+  const item = document.createElement(tag);
+  if (className) item.className = className;
+  if (text) item.textContent = text;      // text only: records are never treated as HTML
+  return item;
+}
+function button(id, svg, label) { $(id).innerHTML = svg; $(id).append(label); }
+async function post(path, body, type = "application/json") {
+  const response = await fetch(path, { method: "POST", headers: { "Content-Type": type },
+    body: type === "application/json" ? JSON.stringify(body) : body, signal: AbortSignal.timeout(50000) });
+  if (!response.ok) throw new Error((await response.json().catch(() => ({}))).detail || "HTTP " + response.status);
+  return response;
+}
+function where() {
+  const { call_id, street_number, street_name, unit_number } = call;
+  return { call_id, street_number, street_name, unit_number };
+}
+
+// 412 -> "four twelve", 204 -> "two oh four", 2100 -> "twenty one hundred"
+function sayNumber(text) {
+  const ones = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
+  const tens = "  twenty thirty forty fifty sixty seventy eighty ninety".split(" ");
+  const pair = (n) => n < 20 ? ones[n] : tens[Math.floor(n / 10)] + (n % 10 ? " " + ones[n % 10] : "");
+  if (!/^[1-9]\d{0,3}$/.test(text)) return text.split("").join(" ");
+  const n = Number(text), high = Math.floor(n / 100), low = n % 100;
+  if (!high) return pair(n);
+  if (n % 1000 === 0) return ones[n / 1000] + " thousand";
+  return pair(high) + " " + (low === 0 ? "hundred" : low < 10 ? "oh " + ones[low] : pair(low));
+}
+function sayStreet(text) {
+  const words = { Dr: "Drive", St: "Street", Ave: "Avenue", Rd: "Road", Blvd: "Boulevard", Pkwy: "Parkway", Ln: "Lane", Ct: "Court", W: "West", E: "East", N: "North", S: "South" };
+  return text.split(" ").map((word) => words[word.replace(".", "")] || word).join(" ");
+}
+
+// ---------- drawing ----------
+function draw() {
+  $("scr").classList.toggle("on", mode === "brief");
+  if (call) {
+    $("ad").textContent = call.street_number + " " + call.street_name;
+    $("unit").hidden = !call.unit_number;
+    $("unit").replaceChildren(node("small", "", "Unit"), call.unit_number);
+    $("inc").replaceChildren(lost
+      ? node("span", "lost", "Connection lost. Last update " + lastContact.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))
+      : "Priority " + call.priority + ", " + call.incident.toLowerCase());
+  }
+  // "No alerts on file" and "couldn't check" must never look the same.
+  const alerts = evidence?.alerts || [], bar = $("al");
+  bar.className = "al" + (alerts.length ? " more" : " none");
+  bar.replaceChildren();
+  if (alerts.length) {
+    bar.innerHTML = icon.warn;
+    bar.append(node("span", "", alerts[0].label));
+    if (alerts.length > 1) bar.append(node("span", "hz", alerts.length > 2 ? "+" + (alerts.length - 1) + " more in Details" : alerts[1].label));
+  } else bar.textContent = evidenceFailed ? "Couldn’t check alerts" : evidence ? "No alerts on file for this address" : "Checking alerts";
+
+  const box = $("facts");
+  box.replaceChildren();
+  if (mode === "listening" || mode === "checking" || mode === "answer") {
+    const qa = node("div", "qa");
+    if (mode === "listening") {
+      const bars = node("div", "lv");
+      for (let i = 0; i < 7; i++) bars.append(node("i"));
+      qa.append(bars, talk?.again ? "Anything else?" : "Listening. Ask your question.");
+    } else {
+      qa.append(node("small", "", talk.question ? "“" + talk.question + "”" : ""), node("div", "", mode === "checking" ? "Checking the records" : talk.answer));
+      if (mode === "answer" && talk.source) qa.append(node("small", "", talk.source));
+    }
+    box.append(qa);
+  } else {
+    if (incoming) {
+      const card = node("div", "chg new"), open = node("button", "", "Open"), text = node("div");
+      text.append(node("b", "", "New priority " + incoming.priority + " call"), incoming.street_number + " " + incoming.street_name);
+      card.append(text, open);
+      const target = incoming;
+      open.onclick = () => openCall(target);
+      box.append(card);
+    }
+    const latest = evidence?.sources.find((source) => source.revision !== null);
+    if (call?.revision > 1 && latest) {   // the dispatcher's own words, shown without waiting for AI
+      const card = node("div", "chg long" + (incoming ? " tight" : ""));
+      card.append(node("b", "", "Dispatcher update"), latest.body_text);
+      box.append(card);
+      for (const bullet of (brief?.bullets || []).filter((item) => item.citation !== latest.record_id).slice(0, incoming ? 0 : 1)) box.append(node("div", "long", bullet.text));
+    } else if (brief?.bullets.length) for (const bullet of brief.bullets.slice(0, 3)) box.append(node("div", "long", bullet.text));
+    else if (latest) box.append(node("div", "long", latest.body_text));
+    else box.append(node("div", "", evidenceFailed ? "Couldn’t load the records" : "Loading the records"));
+  }
+  button("play", mode === "brief" ? icon.stop : icon.play, mode === "brief" ? "Stop" : call?.revision > 1 ? "Play update" : "Play brief");
+  const asking = { listening: "Done", checking: "Cancel", answer: "Stop" }[mode];
+  button("ask", asking ? icon.stop : icon.mic, asking || "Ask");
+}
+
+// ---------- voice out ----------
+function quiet() {
+  run++;
+  player.pause();
+  speechSynthesis.cancel();
+  recorder?.cancel();
+  mode = "facts";
+}
+async function speak(text, mine) {
+  if (voiceOn) {
+    try {
+      const sound = await (await post("/api/voice/speak", { text })).blob();
+      if (mine !== run) return;
+      const url = URL.createObjectURL(sound);
+      try {
+        await new Promise((resolve, reject) => {
+          player.onended = player.onpause = resolve;
+          player.onerror = () => reject(new Error("playback failed"));
+          player.src = url;
+          player.play().catch(reject);
+        });
+      } finally { URL.revokeObjectURL(url); }
+      return;
+    } catch (error) { console.warn("ElevenLabs unavailable, using the computer's voice:", error.message); }
+  }
+  if (mine !== run) return;
+  await new Promise((resolve) => {        // offline backup voice
+    const line = new SpeechSynthesisUtterance(text);
+    line.voice = speechSynthesis.getVoices().find((voice) => voice.localService && voice.lang.startsWith("en")) || null;
+    line.onend = line.onerror = resolve;
+    speechSynthesis.speak(line);
+  });
+}
+function script() {
+  const unit = call.unit_number ? ", unit " + (/^\d+$/.test(call.unit_number) ? sayNumber(call.unit_number) : call.unit_number) : "";
+  const place = sayNumber(call.street_number) + " " + sayStreet(call.street_name) + unit + ". ";
+  // Alerts come from the database, so they are always spoken even if the AI leaves them out.
+  const danger = evidenceFailed ? "Alerts could not be checked. " : (evidence?.alerts || []).filter((alert) => alert.severity === "critical").map((alert) => alert.label + ". ").join("");
+  const latest = evidence?.sources.find((source) => source.revision !== null)?.body_text.replace(/\bRP\b/g, "Caller") || "";
+  return (call.revision > 1 ? "Update. " : "Priority " + sayNumber(String(call.priority)) + ". " + call.incident + ". ") + place + danger + (brief?.spoken_brief || latest);
+}
+async function playBrief() {
+  if (mode === "brief") { quiet(); draw(); return; }
+  if (!call) return;
+  quiet();
+  const mine = run;
+  mode = "brief";
+  draw();
+  await speak(script(), mine);
+  if (mine === run) { mode = "facts"; draw(); }
+}
+
+// ---------- voice in ----------
+// Records until the officer stops talking, taps Done, or 12 seconds pass.
+// Resolves with the recording, or null if nobody spoke.
+async function record(wait) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  const audio = new AudioContext(), meter = audio.createAnalyser(), samples = new Float32Array(1024);
+  meter.fftSize = 1024;
+  audio.createMediaStreamSource(stream).connect(meter);
+  const media = new MediaRecorder(stream), parts = [];
+  media.ondataavailable = (event) => parts.push(event.data);
+  return new Promise((resolve) => {
+    const began = performance.now();
+    let floor = 0.01, lastLoud = 0, spoke = false, keep = true;
+    const timer = setInterval(() => {
+      meter.getFloatTimeDomainData(samples);
+      const level = Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / samples.length);
+      const now = performance.now();
+      if (level > Math.max(0.015, floor * 2.5)) { spoke = true; lastLoud = now; }
+      else floor = floor * 0.95 + level * 0.05;      // follow steady road and engine noise
+      if (spoke ? now - lastLoud > 1100 : now - began > wait) finish();
+      if (now - began > 12000) finish();
+    }, 50);
+    const finish = () => { clearInterval(timer); if (media.state !== "inactive") media.stop(); };
+    recorder = { done: () => { spoke = true; finish(); }, cancel: () => { keep = false; finish(); } };
+    media.onstop = () => {
+      recorder = null;
+      stream.getTracks().forEach((track) => track.stop());
+      audio.close();
+      resolve(keep && spoke ? new Blob(parts, { type: media.mimeType }) : null);
+    };
+    media.start();
+  });
+}
+
+// One tap starts a conversation. After each answer the mic reopens for a few seconds.
+async function ask() {
+  if (mode === "listening") { recorder?.done(); return; }
+  if (mode === "checking" || mode === "answer") { quiet(); draw(); return; }
+  if (!call) return;
+  quiet();
+  const mine = run;
+  talk = { question: "" };
+  lastQuestion = "";
+  try {
+    for (let turn = 0; mine === run; turn++) {
+      mode = "listening";
+      talk = { question: "", again: turn > 0 };
+      draw();
+      if (!voiceOn) throw new Error("Voice questions need ElevenLabs and a connection. Open Details to type.");
+      const sound = await record(turn ? 4000 : 7000).catch(() => { throw new Error("The microphone is blocked or missing."); });
+      if (mine !== run) return;
+      if (!sound) break;
+      mode = "checking";
+      draw();
+      const { text } = await (await post("/api/voice/transcribe", sound, sound.type)).json();
+      if (mine !== run) return;
+      if (!/[a-z0-9]/i.test(text)) { talk = { question: "", answer: "I didn’t catch that." }; }
+      else {
+        talk = { question: text };
+        draw();
+        const context = lastQuestion ? " (Previous question: " + lastQuestion + ")" : "";
+        const question = (text + context).length <= 250 ? text + context : text.slice(0, 250);
+        const reply = await (await post("/api/ask", { ...where(), question })).json();
+        if (mine !== run) return;
+        const source = evidence?.sources.find((item) => item.record_id === reply.source_case_number);
+        talk.answer = reply.answer;
+        talk.source = source ? source.title + ", " + source.timestamp.slice(0, 10) : "";
+        lastQuestion = text;
+      }
+      mode = "answer";
+      draw();
+      await speak(talk.answer, mine);
+    }
+  } catch (error) {
+    if (mine !== run) return;
+    talk = { question: talk?.question || "", answer: error.message };
+    mode = "answer";
+    draw();
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+  }
+  if (mine === run) { mode = "facts"; draw(); }   // always return to the live facts
+}
+
+// ---------- calls and updates ----------
+async function openCall(next) {
+  quiet();
+  call = next;
+  incoming = null;
+  evidence = brief = null;
+  evidenceFailed = false;
+  draw();
+  const same = () => call.call_id === next.call_id && call.revision === next.revision;
+  try {
+    const data = await (await post("/api/evidence", where())).json();
+    if (!same()) return;
+    evidence = data;
+  } catch { if (same()) evidenceFailed = true; }
+  if (same()) draw();
+  if (evidenceFailed) return;
+  try {
+    const data = await (await post("/api/brief", where())).json();
+    if (same() && data.revision === next.revision && data.bullets.length) { brief = data; draw(); }
+  } catch { /* the dispatcher's note stays on screen */ }
+}
+let polling = false;
+async function poll() {
+  if (polling) return;
+  polling = true;
+  try {
+    const response = await fetch("/api/calls", { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const calls = await response.json();
+    lastContact = new Date();
+    const wasLost = lost;
+    lost = false;
+    if (!call) {
+      calls.forEach((item) => seen.add(item.call_id));
+      const wanted = new URLSearchParams(location.search).get("call");
+      const first = calls.find((item) => item.call_id === wanted) || calls[0];
+      if (first) void openCall(first);
+    } else {
+      const fresh = calls.find((item) => !seen.has(item.call_id));
+      calls.forEach((item) => seen.add(item.call_id));
+      const now = calls.find((item) => item.call_id === call.call_id);
+      if (fresh) incoming = fresh;
+      if (now && (now.revision !== call.revision || (wasLost && evidenceFailed))) { const keep = incoming; void openCall(now); incoming = keep; draw(); }
+      else if (fresh || wasLost) draw();
+    }
+  } catch { if (call && !lost) { lost = true; draw(); } }   // keep the real call on screen, never swap in demo data
+  polling = false;
+}
+
+// ---------- map ----------
+function startMap(token) {
+  const fail = () => $("map").replaceChildren(node("div", "nomap", "No map right now. Use the address above."));
+  if (!token) return fail();
+  const css = document.createElement("link"), js = document.createElement("script");
+  css.rel = "stylesheet";
+  css.href = MAPBOX_GL + ".css";
+  js.src = MAPBOX_GL + ".js";
+  js.onerror = fail;
+  js.onload = () => {
+    try {
+      mapboxgl.accessToken = token;
+      const day = matchMedia("(prefers-color-scheme: light)").matches;
+      const map = new mapboxgl.Map({ container: "map", style: "mapbox://styles/mapbox/standard-satellite", center: DEMO_SPOT,
+        zoom: 17.2, pitch: 50, bearing: 20, interactive: false,
+        config: { basemap: { lightPreset: day ? "day" : "night", showPointOfInterestLabels: false, showTransitLabels: false } } });
+      const pin = node("div", "pin", call?.street_number || "");
+      new mapboxgl.Marker({ element: pin, anchor: "bottom" }).setLngLat(DEMO_SPOT).addTo(map);
+      setInterval(() => { pin.textContent = call?.street_number || ""; }, 1000);
+      let loaded = false;
+      map.once("load", () => { loaded = true; });
+      setTimeout(() => { if (!loaded) { map.remove(); fail(); } }, 20000);
+    } catch { fail(); }
+  };
+  document.head.append(css, js);
+}
+
+// ---------- start ----------
+$("play").onclick = playBrief;
+$("ask").onclick = ask;
+$("det").onclick = () => { location.href = "/"; };   // the existing screen has the full records
+addEventListener("keydown", (event) => { if (event.key === "Escape") { quiet(); draw(); } });
+document.body.classList.toggle("day", matchMedia("(prefers-color-scheme: light)").matches);
+speechSynthesis.getVoices();
+draw();
+fetch("/api/voice/config").then((response) => response.json()).then((config) => { voiceOn = config.voice; startMap(config.mapbox_token); }).catch(() => startMap(""));
+void poll();
+setInterval(poll, 1500);
+</script></body></html>

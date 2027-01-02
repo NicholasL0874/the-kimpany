@@ -51,6 +51,8 @@
   .brand h1 span { color: var(--cyan); }
   .mode-row, .badges, .voice-controls, .chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
   .mode-row { gap: 11px; }
+  .voice-rate { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .voice-rate select { width: auto; min-height: 34px; padding: 4px 8px; }
   .badge { padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font: 700 .72rem var(--mono); }
   .offline { color: #a5ebc4; border-color: #335745; }
   .mode-button[aria-pressed="true"] { color: var(--cyan); border-color: #3b8793; background: #142c36; }
@@ -88,32 +90,58 @@
   .alert.hazard { color: var(--amber); background: #322719; border: 1px solid #745830; }
   .alert button { min-height: 0; padding: 0 0 0 8px; border: 0; background: none; color: inherit; font-size: .8rem; text-decoration: underline; }
   .view-drive .detail-only, .view-detail .drive-only { display: none !important; }
-  .drive { display: grid; grid-template-columns: minmax(250px, 27%) 1fr; margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .drive-call { display: flex; flex-direction: column; gap: 14px; padding: 20px; background: #1b2330; }
-  .drive-call dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; padding: 12px 0; border-block: 1px solid #3b4656; }
-  .drive-call dt, .drive-facts dt { color: var(--muted); }
-  .drive-call dd, .drive-facts dd { margin: 0; }
-  .drive-notes { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 1.05rem; }
-  .drive-notes time { display: block; color: var(--muted); font-size: .88rem; }
-  .drive-notes .new { padding: 10px; border-radius: 6px; background: #1d4ed8; }
-  .drive-notes .new time { color: #dbeafe; }
-  .drive-main { display: flex; flex-direction: column; min-width: 0; }
-  .drive-head { padding: 12px 28px; }
-  .drive-head h2 { font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1.2; }
-  .drive-head p { color: #cbd5e1; font-size: 1.15rem; }
-  .drive-alert { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 28px; background: #dbe3ec; color: #14140f; }
-  .drive-alert.critical { background: #ffe500; }
-  .drive-alert strong { display: block; font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.15; }
-  .drive-alert span { display: block; margin-top: 6px; font-size: 1.2rem; font-weight: 600; }
-  .drive-alert button { flex: none; background: #fff; color: #14140f; border-color: #14140f; }
-  .drive-voice { flex: 1; display: grid; align-content: center; gap: 14px; padding: 16px 28px; }
-  .drive-voice .brief { font-size: clamp(1.3rem, 1.8vw, 1.65rem); font-weight: 600; line-height: 1.4; }
-  .drive-facts { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-top: 1px solid var(--line); }
-  .drive-facts div { padding: 14px 28px; }
-  .drive-facts div + div { border-left: 1px solid var(--line); }
-  .drive-facts dd { font-size: 1.25rem; font-weight: 700; }
-  .drive-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 28px; border-top: 1px solid var(--line); }
-  .drive button { min-height: 47px; }
+  .view-drive .top-inner { min-height: 58px; padding-block: 9px; }
+  .view-drive main { padding-top: 12px; }
+  .view-drive .notice { margin-top: 8px; padding-block: 6px; background: #ffd200; color: #171400; border-color: transparent; font-weight: 800; }
+  .view-drive .system.lost { color: #ffd200; }
+  .drive {
+    --sign: #00613a;
+    --drive-bg: #090b0a;
+    --drive-panel: #1d211f;
+    --drive-muted: #c9d0cc;
+    --gutter: clamp(16px, 3vw, 34px);
+    display: grid; margin-top: 9px; border-radius: 8px; overflow: hidden;
+    background: var(--drive-bg); color: #fff; font-family: Overpass, "Helvetica Neue", Arial, sans-serif;
+  }
+  .drive-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(14px, 1.4vw, 22px) var(--gutter); background: var(--sign); }
+  .drive-head h2 { font-size: clamp(1.9rem, 4.6vw, 4.15rem); font-weight: 800; line-height: 1.02; overflow-wrap: anywhere; }
+  .drive-head p { font-size: clamp(1rem, 2.4vw, 2rem); margin-top: 8px; line-height: 1.15; }
+  .drive-unit { flex: none; max-width: 38%; padding: 10px clamp(12px, 2vw, 26px); border-radius: 8px; background: #fff; color: var(--sign); text-align: center; }
+  .drive-unit span { display: block; font-weight: 700; line-height: 1; }
+  .drive-unit strong { display: block; font-size: clamp(1.85rem, 5vw, 5.85rem); line-height: 1; overflow-wrap: anywhere; }
+  .drive-alert { display: flex; align-items: center; gap: 14px; padding: clamp(9px, 1.05vw, 17px) var(--gutter); background: var(--drive-panel); }
+  .drive-alert.critical { background: #b80f24; }
+  .drive-alert.hazard { background: #513705; }
+  .drive-alert.failed { border-left: 6px solid #ffd200; }
+  .drive-alert strong { display: block; font-size: clamp(1.2rem, 2.8vw, 2.5rem); line-height: 1.13; }
+  .drive-alert span { display: block; font-size: clamp(.86rem, 1.35vw, 1.15rem); }
+  .drive-alert .drive-alert-icon { font-size: clamp(1.35rem, 2.7vw, 2.5rem); font-weight: 900; }
+  .drive-alert button { margin-left: auto; flex: none; background: #fff; color: #111; border-color: #fff; }
+  .drive-mid { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .drive-mid:has(.drive-map:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(0, 39%); }
+  .drive-map { display: block; width: 100%; height: 100%; max-height: 300px; aspect-ratio: 4 / 3; object-fit: contain; background: var(--drive-panel); }
+  .drive-content { display: grid; align-content: center; gap: 10px; padding: clamp(13px, 1.25vw, 20px) var(--gutter); min-height: 146px; }
+  .drive-content .brief { font-size: clamp(1.16rem, 2.35vw, 2.05rem); font-weight: 700; line-height: 1.22; }
+  .drive-notes { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+  .drive-notes:empty { display: none; }
+  .drive-notes li { padding: 9px 12px; border-radius: 6px; background: var(--drive-panel); }
+  .drive-notes time { display: block; color: var(--drive-muted); font-size: .86rem; font-weight: 750; }
+  .drive-notes .new { background: #ffd200; color: #171400; font-weight: 750; }
+  .drive-notes .new time { color: #332800; }
+  .drive-facts { display: flex; flex-wrap: wrap; gap: 10px 25px; margin: 0; }
+  .drive-facts dt { color: var(--drive-muted); font-size: .85rem; }
+  .drive-facts dd { margin: 0; font-size: 1.02rem; font-weight: 700; }
+  .drive-foot { display: grid; gap: 6px; padding: 0 var(--gutter) clamp(16px, 2vw, 25px); }
+  .drive .voice-controls { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr); }
+  .drive .voice-controls button { min-height: clamp(54px, 5.2vw, 80px); font-size: clamp(1rem, 2.5vw, 2.25rem); font-weight: 800; line-height: 1.1; }
+  .drive .play { color: #111; background: #fff; border-color: #fff; }
+  .drive .play[aria-pressed="true"] { color: #171400; background: #ffd200; border-color: #ffd200; }
+  .drive .drive-ask { color: #fff; background: #1550c4; border-color: #1550c4; }
+  .drive .drive-status { color: var(--drive-muted); }
+  .drive .drive-status:empty { display: none; }
+  .drive-answer { padding: 10px 12px; border-radius: 6px; background: #172b4a; }
+  .drive-answer p { overflow-wrap: anywhere; }
+  .drive-answer p + p { margin-top: 4px; }
   .layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-top: 15px; align-items: start; }
   .panel { min-width: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); }
   .panel-head { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 13px 15px; border-bottom: 1px solid var(--line); }
@@ -164,8 +192,7 @@
   .address-fields { display: grid; grid-template-columns: 90px 1fr 90px; gap: 8px; }
   .dispatch-status { margin-top: 10px; min-height: 1.45em; overflow-wrap: anywhere; }
   @media (max-width: 820px) {
-    .layout, .dispatch-forms, .drive { grid-template-columns: 1fr; }
-    .drive-main { order: -1; }
+    .layout, .dispatch-forms { grid-template-columns: 1fr; }
     .top-inner { justify-content: flex-start; }
     .sources { max-height: 52vh; }
   }
@@ -173,13 +200,14 @@
     .address-fields { grid-template-columns: 1fr 1fr; }
     .street { grid-column: span 2; grid-row: 2; }
     .voice-controls button { flex: 1; }
-    .drive-alert { flex-direction: column; align-items: flex-start; }
-    .drive-facts { grid-template-columns: 1fr; }
+    .drive-alert { flex-wrap: wrap; }
+    .drive-alert button { margin-left: 0; }
+    .drive-mid:has(.drive-map:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
     .wave { padding-inline: 0; }
   }
 </style>
 </head>
-<body class="view-drive">
+<body class="view-detail">
 <header class="top">
   <div class="top-inner">
     <div class="brand">
@@ -187,13 +215,26 @@
       <h1>PRE-ARRIVAL BRIEF <span>// MDT</span></h1>
     </div>
     <div class="mode-row">
-      <span class="badge offline">● 100% OFFLINE</span>
+      <span id="integration-status" class="badge offline">Local records</span>
       <button id="live-mode" class="mode-button small" aria-pressed="false" type="button">Live</button>
       <button id="demo-mode" class="mode-button small" aria-pressed="false" type="button">Backup (scripted)</button>
       <span id="view-switch" class="mode-row">
-        <button id="view-drive" class="mode-button" aria-pressed="true" type="button">Driving view</button>
-        <button id="view-detail" class="mode-button" aria-pressed="false" type="button">Detail view</button>
+        <button id="view-drive" class="mode-button" aria-pressed="false" type="button">Driving view</button>
+        <button id="view-detail" class="mode-button" aria-pressed="true" type="button">Parked view</button>
       </span>
+      <label id="voice-speed-control" class="voice-rate small" title="Applies to the next playback">
+        Voice speed
+        <select id="voice-speed">
+          <option value="0.8">0.8×</option>
+          <option value="0.9">0.9×</option>
+          <option value="1.0">1.0×</option>
+          <option value="1.1">1.1×</option>
+          <option value="1.2" selected>1.2×</option>
+          <option value="1.3">1.3×</option>
+          <option value="1.4">1.4×</option>
+          <option value="1.5">1.5×</option>
+        </select>
+      </label>
     </div>
   </div>
 </header>
@@ -213,34 +254,38 @@
 
   <div id="officer">
     <section class="drive drive-only" aria-label="Driving view">
-      <div class="drive-call">
-        <h2>Current call</h2>
-        <dl id="drive-meta"></dl>
-        <h2>Dispatch notes</h2>
-        <ul id="drive-notes" class="drive-notes" aria-live="polite"></ul>
+      <header class="drive-head">
+        <div><h2 id="drive-place">Connecting to dispatch…</h2><p id="drive-title"></p></div>
+        <div id="drive-unit" class="drive-unit" hidden><span>UNIT</span><strong id="drive-unit-number"></strong></div>
+      </header>
+      <div id="drive-alert" class="drive-alert">
+        <span id="drive-alert-icon" class="drive-alert-icon" aria-hidden="true" hidden>⚠</span>
+        <div><strong id="drive-alert-text">Checking safety alerts…</strong><span id="drive-alert-sub"></span></div>
+        <button id="drive-source" type="button" hidden>View source</button>
       </div>
-      <div class="drive-main">
-        <header class="drive-head"><h2 id="drive-title"></h2><p id="drive-place"></p></header>
-        <div id="drive-alert" class="drive-alert">
-          <div><strong id="drive-alert-text"></strong><span id="drive-alert-sub"></span></div>
-          <button id="drive-source" type="button" hidden>View source</button>
-        </div>
-        <div class="drive-voice">
+      <div class="drive-mid">
+        <div class="drive-content">
+          <p id="drive-warning" class="muted small" hidden></p>
+          <ul id="drive-notes" class="drive-notes" aria-live="polite"></ul>
           <p class="brief" data-spoken></p>
-          <div class="voice-controls">
-            <button class="play" type="button" data-play disabled>▶ Play brief</button>
-            <button class="stop" type="button" data-stop>■ Stop <kbd>SPACE</kbd></button>
-            <span class="small muted" role="status" data-voice-status></span>
+          <dl class="drive-facts">
+            <div><dt>Weapons now</dt><dd id="drive-weapons">…</dd></div>
+            <div><dt>Past records at this unit</dt><dd id="drive-history">…</dd></div>
+          </dl>
+          <div id="drive-answer" class="drive-answer" hidden>
+            <p id="drive-question" class="small"></p>
+            <p id="drive-answer-text" role="status"></p>
           </div>
         </div>
-        <dl class="drive-facts">
-          <div><dt>Weapons now</dt><dd id="drive-weapons"></dd></div>
-          <div><dt>Past records at this unit</dt><dd id="drive-history"></dd></div>
-        </dl>
-        <div class="drive-foot">
-          <span id="drive-generator" class="small muted"></span>
-          <button id="drive-more" type="button">Full records (when parked)</button>
+        <div id="drive-map-slot" hidden></div>
+      </div>
+      <div class="drive-foot">
+        <div class="voice-controls">
+          <button id="drive-play" class="play" type="button" data-play aria-keyshortcuts="Space" disabled>▶ Play brief</button>
+          <button id="drive-ask" class="drive-ask" type="button">Ask</button>
+          <button id="drive-more" type="button">Details</button>
         </div>
+        <p class="small drive-status" role="status" data-voice-status></p>
       </div>
     </section>
 
@@ -253,6 +298,7 @@
       </div>
       <h2 id="address-heading"></h2>
       <p id="incident" class="muted"></p>
+      <p id="address-warning" class="small" hidden></p>
     </section>
 
     <section class="alert-band" aria-labelledby="alert-heading">
@@ -351,69 +397,1606 @@
 <script>
 "use strict";
 
-const API = location.protocol === "file:" ? "http://127.0.0.1:8000" : location.origin;
+const hosted = location.protocol !== "file:";
+const API = hosted ? location.origin : "http://127.0.0.1:8000";
 const el = (id) => document.getElementById(id);
-const dispatcherOnly = new URLSearchParams(location.search).has("dispatch");
+const pageParams = new URLSearchParams(location.search);
+const dispatcherOnly = pageParams.has("dispatch");
 
+// BEGIN GENERATED SCENARIOS
 const demo = [
   {
-    call_id: "DEMO-DOMESTIC", street_number: "412", street_name: "Sunset Vista Dr", unit_number: "204",
-    incident: "Domestic escalation", priority: 1, revision: 1,
-    spoken_brief: "Caller reports two adults arguing and breaking glass at Unit 204. Caller has not seen a weapon. A prior report documents a kitchen knife recovered from the counter at this unit.",
-    weapons_now: { label: "Caller has not seen one" }, history: { unit: 1, building: 2 },
-    alerts: [
-      { severity: "critical", label: "Prior report of a knife at this unit", source_id: "HPD-26-101904", source_time: "2026-06-02T03:20:00Z" },
-      { severity: "hazard", label: "Shared exterior stairway", source_id: "HPD-26-101904", source_time: "2026-06-02T03:20:00Z" }
+    "call_id": "SHOW-DOOR",
+    "street_number": "1864",
+    "street_name": "Juniper Lantern Dr",
+    "unit_number": "307",
+    "priority": 1,
+    "incident": "Reported attempt to enter an apartment",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports the front door handle moving and three knocks in quick succession. RP has not seen anyone. Prior record: An officer observed a split door jamb after a prior attempted entry.",
+    "sources": [
+      {
+        "record_id": "SHOW-DOOR-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T02:00:00Z",
+        "body_text": "406Z. RP reports the front door handle moving and three knocks in quick succession. RP has not seen anyone.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DOOR-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior door damage report",
+        "timestamp": "2026-12-02T21:00:00Z",
+        "body_text": "An officer observed a split door jamb after a prior attempted entry. No suspect was identified.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DOOR-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior gate noise complaint",
+        "timestamp": "2026-11-25T16:00:00Z",
+        "body_text": "Staff found a loose metal latch on the shared exterior gate. Staff logged a repair request.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DOOR-P03-REC",
+        "record_type": "RMS",
+        "title": "Prior welfare call",
+        "timestamp": "2026-11-18T11:00:00Z",
+        "body_text": "The resident requested a welfare check and arranged to call a support person. The resident told the officer they had been diagnosed with schizophrenia.",
+        "current": false,
+        "revision": 1
+      }
     ],
-    sources: [
-      { record_id: "HPD-26-051488", record_type: "CAD", title: "Initial dispatch", timestamp: "2026-09-18T18:40:00Z", revision: 1, current: true,
-        body_text: "415-D. RP reports two adults arguing inside the unit. RP reports breaking glass. RP has not seen a weapon." },
-      { record_id: "HPD-26-101904", record_type: "RMS", title: "Prior domestic incident", timestamp: "2026-06-02T03:20:00Z", revision: null,
-        body_text: "During a prior call, officers recovered a kitchen knife from the counter. The unit shares an exterior stairway with the upper floor." }
+    "bullets": [
+      {
+        "text": "Caller reports the front door handle moving and three knocks in quick succession. RP has not seen anyone.",
+        "citation": "SHOW-DOOR-CAD",
+        "quote": "RP reports the front door handle moving and three knocks in quick succession. RP has not seen anyone."
+      },
+      {
+        "text": "Prior record: An officer observed a split door jamb after a prior attempted entry.",
+        "citation": "SHOW-DOOR-P01-REC",
+        "quote": "An officer observed a split door jamb after a prior attempted entry. No suspect was identified."
+      }
     ],
-    bullets: [
-      { text: "Caller reports two adults arguing inside.", citation: "HPD-26-051488", quote: "RP reports two adults arguing inside the unit." },
-      { text: "Caller reports breaking glass and has not seen a weapon.", citation: "HPD-26-051488", quote: "RP reports breaking glass. RP has not seen a weapon." },
-      { text: "Officers recovered a kitchen knife during a prior call here.", citation: "HPD-26-101904", quote: "During a prior call, officers recovered a kitchen knife from the counter." }
-    ]
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior attempted entry report documented a split door jamb",
+        "source_id": "SHOW-DOOR-P01-REC",
+        "source_time": "2026-12-02T21:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 3,
+      "building": 40
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
   },
   {
-    call_id: "DEMO-WELFARE", street_number: "885", street_name: "Horizon Ridge Pkwy", unit_number: "112",
-    incident: "Welfare check", priority: 2, revision: 1,
-    spoken_brief: "Caller requests a welfare check after missed calls. Last contact was this morning. No injury was reported. A prior crisis report says the resident responded to calm, one-person communication.",
-    weapons_now: { label: "None named in this call" }, history: { unit: 1, building: 1 },
-    alerts: [{ severity: "hazard", label: "Prior crisis intervention contact documented", source_id: "HPD-26-031102", source_time: "2026-05-10T18:45:00Z" }],
-    sources: [
-      { record_id: "HPD-26-084419", record_type: "CAD", title: "Initial dispatch", timestamp: "2026-09-18T18:35:00Z", revision: 1, current: true,
-        body_text: "404. RP requests a welfare check after missed calls. RP last spoke with the resident this morning. No injury reported." },
-      { record_id: "HPD-26-031102", record_type: "RMS", title: "Prior CIT contact", timestamp: "2026-05-10T18:45:00Z", revision: null,
-        body_text: "A crisis intervention officer documented that the resident responded to calm, one-person communication. No gate code was recorded." }
+    "call_id": "SHOW-ARGUMENT",
+    "street_number": "5518",
+    "street_name": "Slate Finch Ave",
+    "unit_number": "B204",
+    "priority": 2,
+    "incident": "Reported family disturbance",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports two adults yelling and a child crying inside the apartment. RP has not seen an injury. Prior record: Both adults told officers their prior argument had been verbal.",
+    "sources": [
+      {
+        "record_id": "SHOW-ARGUMENT-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T01:49:00Z",
+        "body_text": "417. RP reports two adults yelling and a child crying inside the apartment. RP has not seen an injury.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-ARGUMENT-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior verbal dispute",
+        "timestamp": "2026-12-01T20:00:00Z",
+        "body_text": "Both adults told officers their prior argument had been verbal. An adult left for the evening.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-ARGUMENT-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior stairwell obstruction",
+        "timestamp": "2026-11-24T15:00:00Z",
+        "body_text": "An officer documented storage boxes narrowing the shared stair landing.",
+        "current": false,
+        "revision": 1
+      }
     ],
-    bullets: [
-      { text: "Caller requests a welfare check after missed calls.", citation: "HPD-26-084419", quote: "RP requests a welfare check after missed calls." },
-      { text: "Last contact was this morning. No injury was reported.", citation: "HPD-26-084419", quote: "RP last spoke with the resident this morning. No injury reported." },
-      { text: "A prior report documented the resident's response to calm, one-person communication.", citation: "HPD-26-031102", quote: "the resident responded to calm, one-person communication." }
-    ]
+    "bullets": [
+      {
+        "text": "Caller reports two adults yelling and a child crying inside the apartment. RP has not seen an injury.",
+        "citation": "SHOW-ARGUMENT-CAD",
+        "quote": "RP reports two adults yelling and a child crying inside the apartment. RP has not seen an injury."
+      },
+      {
+        "text": "Prior record: Both adults told officers their prior argument had been verbal.",
+        "citation": "SHOW-ARGUMENT-P01-REC",
+        "quote": "Both adults told officers their prior argument had been verbal. An adult left for the evening."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior report of an obstructed stair landing",
+        "source_id": "SHOW-ARGUMENT-P02-REC",
+        "source_time": "2026-11-24T15:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 40
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
   },
   {
-    call_id: "DEMO-BURGLARY", street_number: "2100", street_name: "W Warm Springs Rd", unit_number: "C",
-    incident: "Commercial burglary", priority: 1, revision: 1,
-    spoken_brief: "Security reports broken glass at the rear door. Caller reports a gray van leaving the lot. Occupancy is unknown. A prior burglary at this suite also involved rear glass damage.",
-    weapons_now: { label: "None named in this call" }, history: { unit: 1, building: 1 },
-    alerts: [{ severity: "hazard", label: "Rear glass damage at previous burglary", source_id: "HPD-26-020911", source_time: "2026-04-05T07:24:00Z" }],
-    sources: [
-      { record_id: "HPD-26-071530", record_type: "CAD", title: "Initial dispatch", timestamp: "2026-09-18T18:30:00Z", revision: 1, current: true,
-        body_text: "406A. SEC reports broken glass at the rear door. RP reports a gray VAN leaving the lot. Occupancy is unknown." },
-      { record_id: "HPD-26-020911", record_type: "RMS", title: "Prior commercial burglary", timestamp: "2026-04-05T07:24:00Z", revision: null,
-        body_text: "A prior burglary report documented rear glass damage. A gray van was seen leaving by the service drive. Its involvement was unconfirmed." }
+    "call_id": "SHOW-PLAZA",
+    "street_number": "240",
+    "street_name": "S Water St",
+    "unit_number": "",
+    "priority": 2,
+    "incident": "Child separated from guardian at civic plaza",
+    "longitude": -114.9825,
+    "latitude": 36.03,
+    "revision": 1,
+    "spoken_brief": "Security reports a child is at the staffed information table after becoming separated from their guardian. Prior record: Event staff reunited a separated child with a guardian at the staffed information table.",
+    "sources": [
+      {
+        "record_id": "SHOW-PLAZA-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T01:38:00Z",
+        "body_text": "418. SEC reports a child is at the staffed information table after becoming separated from their guardian.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PLAZA-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior event reunification",
+        "timestamp": "2026-11-30T19:00:00Z",
+        "body_text": "Event staff reunited a separated child with a guardian at the staffed information table.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PLAZA-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior event reporting point",
+        "timestamp": "2026-11-23T14:00:00Z",
+        "body_text": "The event supervisor documented a staffed information table near the plaza entrance.",
+        "current": false,
+        "revision": 1
+      }
     ],
-    bullets: [
-      { text: "Security reports broken glass at the rear door.", citation: "HPD-26-071530", quote: "SEC reports broken glass at the rear door." },
-      { text: "Caller reports a gray van leaving. Occupancy is unknown.", citation: "HPD-26-071530", quote: "RP reports a gray VAN leaving the lot. Occupancy is unknown." },
-      { text: "The prior report documented glass damage and a gray van leaving via the service drive. The van's involvement was unconfirmed.", citation: "HPD-26-020911", quote: "A prior burglary report documented rear glass damage. A gray van was seen leaving by the service drive. Its involvement was unconfirmed." }
-    ]
+    "bullets": [
+      {
+        "text": "Security reports a child is at the staffed information table after becoming separated from their guardian.",
+        "citation": "SHOW-PLAZA-CAD",
+        "quote": "SEC reports a child is at the staffed information table after becoming separated from their guardian."
+      },
+      {
+        "text": "Prior record: Event staff reunited a separated child with a guardian at the staffed information table.",
+        "citation": "SHOW-PLAZA-P01-REC",
+        "quote": "Event staff reunited a separated child with a guardian at the staffed information table."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-FALL",
+    "street_number": "2907",
+    "street_name": "Evening Cholla Ct",
+    "unit_number": "112",
+    "priority": 2,
+    "incident": "Welfare check after missed routine contact",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller requests a welfare check after missed calls and an unanswered knock. RP has not heard anyone inside. Prior record: A resident answered a prior welfare check from inside and asked for their neighbor to be called.",
+    "sources": [
+      {
+        "record_id": "SHOW-FALL-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T01:27:00Z",
+        "body_text": "404. RP requests a welfare check after missed calls and an unanswered knock. RP has not heard anyone inside.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-FALL-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior welfare contact",
+        "timestamp": "2026-11-29T18:00:00Z",
+        "body_text": "A resident answered a prior welfare check from inside and asked for their neighbor to be called.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-FALL-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior access report",
+        "timestamp": "2026-11-22T13:00:00Z",
+        "body_text": "Property staff logged a broken call button at the accessible entrance.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller requests a welfare check after missed calls and an unanswered knock. RP has not heard anyone inside.",
+        "citation": "SHOW-FALL-CAD",
+        "quote": "RP requests a welfare check after missed calls and an unanswered knock. RP has not heard anyone inside."
+      },
+      {
+        "text": "Prior record: A resident answered a prior welfare check from inside and asked for their neighbor to be called.",
+        "citation": "SHOW-FALL-P01-REC",
+        "quote": "A resident answered a prior welfare check from inside and asked for their neighbor to be called."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior report of a broken entrance call button",
+        "source_id": "SHOW-FALL-P02-REC",
+        "source_time": "2026-11-22T13:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-ALARM",
+    "street_number": "3472",
+    "street_name": "Pumice Thread Blvd",
+    "unit_number": "D",
+    "priority": 2,
+    "incident": "Rear-door burglary alarm at a shop",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Security reports a rear-door alarm at a closed shop. SEC has no camera view of the door. Prior record: Alarm staff documented an intermittent rear-door contact after a prior alarm.",
+    "sources": [
+      {
+        "record_id": "SHOW-ALARM-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T01:16:00Z",
+        "body_text": "406A. SEC reports a rear-door alarm at a closed shop. SEC has no camera view of the door.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-ALARM-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior door alarm inspection",
+        "timestamp": "2026-11-28T17:00:00Z",
+        "body_text": "Alarm staff documented an intermittent rear-door contact after a prior alarm.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-ALARM-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior after-hours entry report",
+        "timestamp": "2026-11-21T12:00:00Z",
+        "body_text": "An officer found a damaged rear strike plate during a separate prior call.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Security reports a rear-door alarm at a closed shop. SEC has no camera view of the door.",
+        "citation": "SHOW-ALARM-CAD",
+        "quote": "SEC reports a rear-door alarm at a closed shop. SEC has no camera view of the door."
+      },
+      {
+        "text": "Prior record: Alarm staff documented an intermittent rear-door contact after a prior alarm.",
+        "citation": "SHOW-ALARM-P01-REC",
+        "quote": "Alarm staff documented an intermittent rear-door contact after a prior alarm."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior report documented rear-door damage",
+        "source_id": "SHOW-ALARM-P02-REC",
+        "source_time": "2026-11-21T12:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-TRAIL",
+    "street_number": "2701",
+    "street_name": "Owl Quartz Trl",
+    "unit_number": "",
+    "priority": 2,
+    "incident": "Overdue walker reported at a trailhead",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a walker has not returned to the agreed meeting point. RP last saw the walker near the kiosk. Prior record: A visitor who missed their group was contacted at the trailhead kiosk.",
+    "sources": [
+      {
+        "record_id": "SHOW-TRAIL-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T01:05:00Z",
+        "body_text": "418. RP reports a walker has not returned to the agreed meeting point. RP last saw the walker near the kiosk.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-TRAIL-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior lost visitor assist",
+        "timestamp": "2026-11-27T16:00:00Z",
+        "body_text": "A visitor who missed their group was contacted at the trailhead kiosk.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-TRAIL-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior marker condition report",
+        "timestamp": "2026-11-20T11:00:00Z",
+        "body_text": "Park staff documented a missing sign at one junction in the park.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a walker has not returned to the agreed meeting point. RP last saw the walker near the kiosk.",
+        "citation": "SHOW-TRAIL-CAD",
+        "quote": "RP reports a walker has not returned to the agreed meeting point. RP last saw the walker near the kiosk."
+      },
+      {
+        "text": "Prior record: A visitor who missed their group was contacted at the trailhead kiosk.",
+        "citation": "SHOW-TRAIL-P01-REC",
+        "quote": "A visitor who missed their group was contacted at the trailhead kiosk."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-CROSSING",
+    "street_number": "6015",
+    "street_name": "Sage Spindle Pkwy",
+    "unit_number": "",
+    "priority": 2,
+    "incident": "Collision at a marked crossing",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a bicyclist fell after contact with a car at the marked crossing. RP reports a possible injury. Prior record: An officer documented a bus shelter blocking a driver's view of part of the crossing.",
+    "sources": [
+      {
+        "record_id": "SHOW-CROSSING-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T00:54:00Z",
+        "body_text": "401B. RP reports a bicyclist fell after contact with a car at the marked crossing. RP reports a possible injury.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-CROSSING-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior visibility complaint",
+        "timestamp": "2026-11-26T15:00:00Z",
+        "body_text": "An officer documented a bus shelter blocking a driver's view of part of the crossing.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-CROSSING-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior crossing incident",
+        "timestamp": "2026-11-19T10:00:00Z",
+        "body_text": "A prior report documented a low-speed collision at the crossing during the evening commute.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a bicyclist fell after contact with a car at the marked crossing. RP reports a possible injury.",
+        "citation": "SHOW-CROSSING-CAD",
+        "quote": "RP reports a bicyclist fell after contact with a car at the marked crossing. RP reports a possible injury."
+      },
+      {
+        "text": "Prior record: An officer documented a bus shelter blocking a driver's view of part of the crossing.",
+        "citation": "SHOW-CROSSING-P01-REC",
+        "quote": "An officer documented a bus shelter blocking a driver's view of part of the crossing."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior report of reduced visibility at the crossing",
+        "source_id": "SHOW-CROSSING-P01-REC",
+        "source_time": "2026-11-26T15:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-PARKED",
+    "street_number": "923",
+    "street_name": "Moon Cinder Rd",
+    "unit_number": "",
+    "priority": 3,
+    "incident": "Unattended vehicle struck in parking lot",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports fresh damage to a parked car. RP says a witness saw another vehicle leave the lot. Prior record: A witness previously left contact information with a parking attendant after a collision.",
+    "sources": [
+      {
+        "record_id": "SHOW-PARKED-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T00:43:00Z",
+        "body_text": "401A. RP reports fresh damage to a parked car. RP says a witness saw another vehicle leave the lot.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PARKED-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior parking collision report",
+        "timestamp": "2026-11-25T14:00:00Z",
+        "body_text": "A witness previously left contact information with a parking attendant after a collision.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PARKED-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior evidence availability",
+        "timestamp": "2026-11-18T09:00:00Z",
+        "body_text": "Lot staff reported that their camera covered the pay station and missed the far row.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports fresh damage to a parked car. RP says a witness saw another vehicle leave the lot.",
+        "citation": "SHOW-PARKED-CAD",
+        "quote": "RP reports fresh damage to a parked car. RP says a witness saw another vehicle leave the lot."
+      },
+      {
+        "text": "Prior record: A witness previously left contact information with a parking attendant after a collision.",
+        "citation": "SHOW-PARKED-P01-REC",
+        "quote": "A witness previously left contact information with a parking attendant after a collision."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-PACKAGE",
+    "street_number": "4621",
+    "street_name": "Aster Kiln Ln",
+    "unit_number": "406",
+    "priority": 3,
+    "incident": "Reported package taken from hallway",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a package disappeared from outside the unit after a delivery notification. Prior record: A courier confirmed a package had previously been left on the wrong floor.",
+    "sources": [
+      {
+        "record_id": "SHOW-PACKAGE-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T00:32:00Z",
+        "body_text": "414A. RP reports a package disappeared from outside the unit after a delivery notification.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PACKAGE-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior delivery discrepancy",
+        "timestamp": "2026-11-24T13:00:00Z",
+        "body_text": "A courier confirmed a package had previously been left on the wrong floor.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PACKAGE-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior package theft report",
+        "timestamp": "2026-11-17T08:00:00Z",
+        "body_text": "A resident provided footage of a package being removed from the hallway.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a package disappeared from outside the unit after a delivery notification.",
+        "citation": "SHOW-PACKAGE-CAD",
+        "quote": "RP reports a package disappeared from outside the unit after a delivery notification."
+      },
+      {
+        "text": "Prior record: A courier confirmed a package had previously been left on the wrong floor.",
+        "citation": "SHOW-PACKAGE-P01-REC",
+        "quote": "A courier confirmed a package had previously been left on the wrong floor."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-BICYCLE",
+    "street_number": "736",
+    "street_name": "Cobalt Quail Way",
+    "unit_number": "",
+    "priority": 3,
+    "incident": "Reported bicycle theft from rack",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a bicycle is missing from the rack. RP found the bicycle lock on the ground. Prior record: An officer photographed an anchor bolt missing from a rack near the library annex.",
+    "sources": [
+      {
+        "record_id": "SHOW-BICYCLE-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T00:21:00Z",
+        "body_text": "414A. RP reports a bicycle is missing from the rack. RP found the bicycle lock on the ground.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-BICYCLE-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior rack damage report",
+        "timestamp": "2026-11-23T12:00:00Z",
+        "body_text": "An officer photographed an anchor bolt missing from a rack near the library annex.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-BICYCLE-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior found bicycle report",
+        "timestamp": "2026-11-16T07:00:00Z",
+        "body_text": "Site staff turned in an unattended bicycle left near the rear courtyard.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a bicycle is missing from the rack. RP found the bicycle lock on the ground.",
+        "citation": "SHOW-BICYCLE-CAD",
+        "quote": "RP reports a bicycle is missing from the rack. RP found the bicycle lock on the ground."
+      },
+      {
+        "text": "Prior record: An officer photographed an anchor bolt missing from a rack near the library annex.",
+        "citation": "SHOW-BICYCLE-P01-REC",
+        "quote": "An officer photographed an anchor bolt missing from a rack near the library annex."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-DISCONNECT",
+    "street_number": "6380",
+    "street_name": "Mica Weave St",
+    "unit_number": "315",
+    "priority": 2,
+    "incident": "911 disconnect with unanswered callback",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Dispatch received a brief open line and a disconnect. The callback went to voicemail. The caller gave no details. Prior record: The resident returned the callback and stated an emergency shortcut had activated.",
+    "sources": [
+      {
+        "record_id": "SHOW-DISCONNECT-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-19T00:10:00Z",
+        "body_text": "404A. DISP received a brief open line and a disconnect. The callback went to voicemail. The caller gave no details.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DISCONNECT-P01-REC",
+        "record_type": "CAD",
+        "title": "Prior accidental 911 call",
+        "timestamp": "2026-11-22T11:00:00Z",
+        "body_text": "404AV. The resident returned the callback and stated an emergency shortcut had activated.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DISCONNECT-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior welfare contact",
+        "timestamp": "2026-11-15T06:00:00Z",
+        "body_text": "Officers spoke with the resident during a separate caller-requested welfare check.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Dispatch received a brief open line and a disconnect. The callback went to voicemail. The caller gave no details.",
+        "citation": "SHOW-DISCONNECT-CAD",
+        "quote": "DISP received a brief open line and a disconnect. The callback went to voicemail. The caller gave no details."
+      },
+      {
+        "text": "Prior record: The resident returned the callback and stated an emergency shortcut had activated.",
+        "citation": "SHOW-DISCONNECT-P01-REC",
+        "quote": "The resident returned the callback and stated an emergency shortcut had activated."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-DOG",
+    "street_number": "1182",
+    "street_name": "Bramble Lark Ct",
+    "unit_number": "",
+    "priority": 2,
+    "incident": "Dog bite reported at a shared yard",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a dog bit a visitor. RP says the dog is inside the fenced enclosure now. Prior record: Animal control documented an open side gate during a prior call.",
+    "sources": [
+      {
+        "record_id": "SHOW-DOG-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T23:59:00Z",
+        "body_text": "430. RP reports a dog bit a visitor. RP says the dog is inside the fenced enclosure now.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DOG-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior dog at large report",
+        "timestamp": "2026-11-21T10:00:00Z",
+        "body_text": "Animal control documented an open side gate during a prior call.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-DOG-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior fencing record",
+        "timestamp": "2026-11-14T05:00:00Z",
+        "body_text": "A maintenance report listed a damaged latch on the yard enclosure.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a dog bit a visitor. RP says the dog is inside the fenced enclosure now.",
+        "citation": "SHOW-DOG-CAD",
+        "quote": "RP reports a dog bit a visitor. RP says the dog is inside the fenced enclosure now."
+      },
+      {
+        "text": "Prior record: Animal control documented an open side gate during a prior call.",
+        "citation": "SHOW-DOG-P01-REC",
+        "quote": "Animal control documented an open side gate during a prior call."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior report of a dog loose through the side gate",
+        "source_id": "SHOW-DOG-P01-REC",
+        "source_time": "2026-11-21T10:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-WIRE",
+    "street_number": "3605",
+    "street_name": "Crest Saffron Dr",
+    "unit_number": "",
+    "priority": 1,
+    "incident": "Reported downed line near sidewalk",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a line hanging over the sidewalk after a delivery truck passed. RP cannot identify the line. Prior record: Public works documented a low hanging service line across the driveway.",
+    "sources": [
+      {
+        "record_id": "SHOW-WIRE-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T23:48:00Z",
+        "body_text": "438. RP reports a line hanging over the sidewalk after a delivery truck passed. RP cannot identify the line.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-WIRE-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior clearance complaint",
+        "timestamp": "2026-11-20T09:00:00Z",
+        "body_text": "Public works documented a low hanging service line across the driveway.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-WIRE-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior sidewalk obstruction",
+        "timestamp": "2026-11-13T04:00:00Z",
+        "body_text": "A prior call documented a delivery vehicle obstructing the sidewalk near the driveway.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a line hanging over the sidewalk after a delivery truck passed. RP cannot identify the line.",
+        "citation": "SHOW-WIRE-CAD",
+        "quote": "RP reports a line hanging over the sidewalk after a delivery truck passed. RP cannot identify the line."
+      },
+      {
+        "text": "Prior record: Public works documented a low hanging service line across the driveway.",
+        "citation": "SHOW-WIRE-P01-REC",
+        "quote": "Public works documented a low hanging service line across the driveway."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-SMOKE",
+    "street_number": "812",
+    "street_name": "Salt Ember Blvd",
+    "unit_number": "A",
+    "priority": 1,
+    "incident": "Smoke reported at commercial laundry",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports smoke from the laundry's rear workroom. RP is outside and does not know if anyone remains inside. Prior record: Fire personnel documented that the rear service gate was locked during a previous alarm.",
+    "sources": [
+      {
+        "record_id": "SHOW-SMOKE-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T23:37:00Z",
+        "body_text": "437FE. RP reports smoke from the laundry's rear workroom. RP is outside and does not know if anyone remains inside.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-SMOKE-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior access record",
+        "timestamp": "2026-11-19T08:00:00Z",
+        "body_text": "Fire personnel documented that the rear service gate was locked during a previous alarm.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-SMOKE-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior smoke investigation",
+        "timestamp": "2026-11-12T03:00:00Z",
+        "body_text": "Fire personnel recorded smoke from a laundry machine during a prior call.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports smoke from the laundry's rear workroom. RP is outside and does not know if anyone remains inside.",
+        "citation": "SHOW-SMOKE-CAD",
+        "quote": "RP reports smoke from the laundry's rear workroom. RP is outside and does not know if anyone remains inside."
+      },
+      {
+        "text": "Prior record: Fire personnel documented that the rear service gate was locked during a previous alarm.",
+        "citation": "SHOW-SMOKE-P01-REC",
+        "quote": "Fire personnel documented that the rear service gate was locked during a previous alarm."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior fire response documented a locked rear service gate",
+        "source_id": "SHOW-SMOKE-P01-REC",
+        "source_time": "2026-11-19T08:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-WATER",
+    "street_number": "4920",
+    "street_name": "Dune Fable Ave",
+    "unit_number": "509",
+    "priority": 2,
+    "incident": "Water entering unit from ceiling",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports water coming through the entry ceiling. RP reports the hallway lights have gone out. Prior record: Maintenance documented water migrating from a laundry supply line above the unit.",
+    "sources": [
+      {
+        "record_id": "SHOW-WATER-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T23:26:00Z",
+        "body_text": "437C. RP reports water coming through the entry ceiling. RP reports the hallway lights have gone out.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-WATER-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior maintenance assist",
+        "timestamp": "2026-11-18T07:00:00Z",
+        "body_text": "Maintenance documented water migrating from a laundry supply line above the unit.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-WATER-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior emergency lighting report",
+        "timestamp": "2026-11-12T02:00:00Z",
+        "body_text": "Property staff documented intermittent emergency lighting on the fifth floor.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports water coming through the entry ceiling. RP reports the hallway lights have gone out.",
+        "citation": "SHOW-WATER-CAD",
+        "quote": "RP reports water coming through the entry ceiling. RP reports the hallway lights have gone out."
+      },
+      {
+        "text": "Prior record: Maintenance documented water migrating from a laundry supply line above the unit.",
+        "citation": "SHOW-WATER-P01-REC",
+        "quote": "Maintenance documented water migrating from a laundry supply line above the unit."
+      }
+    ],
+    "alerts": [
+      {
+        "severity": "hazard",
+        "label": "Prior report of intermittent emergency lighting",
+        "source_id": "SHOW-WATER-P02-REC",
+        "source_time": "2026-11-12T02:00:00Z"
+      }
+    ],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-TRESPASS",
+    "street_number": "6811",
+    "street_name": "Rill Garnet Rd",
+    "unit_number": "B",
+    "priority": 3,
+    "incident": "Reported trespass at closed storefront",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Security reports a person is sitting in the closed storefront entry and has declined to leave. Prior record: The property manager previously confirmed the entry recess was part of the leased storefront.",
+    "sources": [
+      {
+        "record_id": "SHOW-TRESPASS-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T23:15:00Z",
+        "body_text": "447S. SEC reports a person is sitting in the closed storefront entry and has declined to leave.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-TRESPASS-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior occupancy clarification",
+        "timestamp": "2026-11-17T06:00:00Z",
+        "body_text": "The property manager previously confirmed the entry recess was part of the leased storefront.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-TRESPASS-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior person contact",
+        "timestamp": "2026-11-11T01:00:00Z",
+        "body_text": "A person contacted during a prior complaint left voluntarily after speaking with a manager.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Security reports a person is sitting in the closed storefront entry and has declined to leave.",
+        "citation": "SHOW-TRESPASS-CAD",
+        "quote": "SEC reports a person is sitting in the closed storefront entry and has declined to leave."
+      },
+      {
+        "text": "Prior record: The property manager previously confirmed the entry recess was part of the leased storefront.",
+        "citation": "SHOW-TRESPASS-P01-REC",
+        "quote": "The property manager previously confirmed the entry recess was part of the leased storefront."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-FRAUD",
+    "street_number": "2076",
+    "street_name": "Dove Flask Ln",
+    "unit_number": "120",
+    "priority": 3,
+    "incident": "Reported payment impersonation fraud",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports sending a payment after receiving a text claiming to be property management. Prior record: A tenant reported a text claiming that rent payment instructions had changed.",
+    "sources": [
+      {
+        "record_id": "SHOW-FRAUD-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T23:04:00Z",
+        "body_text": "432. RP reports sending a payment after receiving a text claiming to be property management.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-FRAUD-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior payment report",
+        "timestamp": "2026-11-16T05:00:00Z",
+        "body_text": "A tenant reported a text claiming that rent payment instructions had changed.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-FRAUD-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior account verification",
+        "timestamp": "2026-11-10T00:00:00Z",
+        "body_text": "Property management confirmed its tenant portal was the approved payment channel in a prior report.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports sending a payment after receiving a text claiming to be property management.",
+        "citation": "SHOW-FRAUD-CAD",
+        "quote": "RP reports sending a payment after receiving a text claiming to be property management."
+      },
+      {
+        "text": "Prior record: A tenant reported a text claiming that rent payment instructions had changed.",
+        "citation": "SHOW-FRAUD-P01-REC",
+        "quote": "A tenant reported a text claiming that rent payment instructions had changed."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-PARKING",
+    "street_number": "368",
+    "street_name": "Flint Mallow Way",
+    "unit_number": "",
+    "priority": 3,
+    "incident": "Vehicle reported blocking accessible loading area",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a parked van is blocking an accessible loading area. The driver is not visible. Prior record: Community staff documented that a loading zone was obstructed during a prior afternoon event.",
+    "sources": [
+      {
+        "record_id": "SHOW-PARKING-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T22:53:00Z",
+        "body_text": "438P. RP reports a parked van is blocking an accessible loading area. The driver is not visible.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PARKING-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior loading complaint",
+        "timestamp": "2026-11-15T04:00:00Z",
+        "body_text": "Community staff documented that a loading zone was obstructed during a prior afternoon event.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PARKING-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior site signage",
+        "timestamp": "2026-11-08T23:00:00Z",
+        "body_text": "A prior officer report documented a faded boundary marking at the loading area.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a parked van is blocking an accessible loading area. The driver is not visible.",
+        "citation": "SHOW-PARKING-CAD",
+        "quote": "RP reports a parked van is blocking an accessible loading area. The driver is not visible."
+      },
+      {
+        "text": "Prior record: Community staff documented that a loading zone was obstructed during a prior afternoon event.",
+        "citation": "SHOW-PARKING-P01-REC",
+        "quote": "Community staff documented that a loading zone was obstructed during a prior afternoon event."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-LOCK",
+    "street_number": "9054",
+    "street_name": "Sumac Bell Dr",
+    "unit_number": "702",
+    "priority": 3,
+    "incident": "Disputed lock change at apartment",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports their key no longer works. RP says another resident disputes whether RP can enter. Prior record: A property manager documented a replaced lock after a reported key loss.",
+    "sources": [
+      {
+        "record_id": "SHOW-LOCK-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T22:42:00Z",
+        "body_text": "447. RP reports their key no longer works. RP says another resident disputes whether RP can enter.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-LOCK-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior key complaint",
+        "timestamp": "2026-11-14T03:00:00Z",
+        "body_text": "A property manager documented a replaced lock after a reported key loss.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-LOCK-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior property standby",
+        "timestamp": "2026-11-07T22:00:00Z",
+        "body_text": "Officers documented an earlier property pickup by agreement between the parties.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports their key no longer works. RP says another resident disputes whether RP can enter.",
+        "citation": "SHOW-LOCK-CAD",
+        "quote": "RP reports their key no longer works. RP says another resident disputes whether RP can enter."
+      },
+      {
+        "text": "Prior record: A property manager documented a replaced lock after a reported key loss.",
+        "citation": "SHOW-LOCK-P01-REC",
+        "quote": "A property manager documented a replaced lock after a reported key loss."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-GLASS",
+    "street_number": "4329",
+    "street_name": "Lapis Fennel St",
+    "unit_number": "",
+    "priority": 3,
+    "incident": "Reported vandalism to bus shelter",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports a broken shelter panel and glass scattered into the waiting area. No person was seen damaging it. Prior record: Transit maintenance recorded replacement of a broken side panel.",
+    "sources": [
+      {
+        "record_id": "SHOW-GLASS-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T22:31:00Z",
+        "body_text": "441. RP reports a broken shelter panel and glass scattered into the waiting area. No person was seen damaging it.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-GLASS-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior shelter repair",
+        "timestamp": "2026-11-14T02:00:00Z",
+        "body_text": "Transit maintenance recorded replacement of a broken side panel.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-GLASS-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior site condition report",
+        "timestamp": "2026-11-06T21:00:00Z",
+        "body_text": "A prior incident report documented debris in the shelter's wheelchair boarding area.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports a broken shelter panel and glass scattered into the waiting area. No person was seen damaging it.",
+        "citation": "SHOW-GLASS-CAD",
+        "quote": "RP reports a broken shelter panel and glass scattered into the waiting area. No person was seen damaging it."
+      },
+      {
+        "text": "Prior record: Transit maintenance recorded replacement of a broken side panel.",
+        "citation": "SHOW-GLASS-P01-REC",
+        "quote": "Transit maintenance recorded replacement of a broken side panel."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-ENGINE",
+    "street_number": "7130",
+    "street_name": "Bittern Bloom Pkwy",
+    "unit_number": "",
+    "priority": 2,
+    "incident": "Disabled vehicle partially blocking lane",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports an SUV has stopped partly in the travel lane. RP says the vehicle's hazard lights are on. Prior record: A tow operator removed a stalled car from the same stretch after a prior call.",
+    "sources": [
+      {
+        "record_id": "SHOW-ENGINE-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T22:20:00Z",
+        "body_text": "412C. RP reports an SUV has stopped partly in the travel lane. RP says the vehicle's hazard lights are on.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-ENGINE-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior vehicle breakdown",
+        "timestamp": "2026-11-13T01:00:00Z",
+        "body_text": "A tow operator removed a stalled car from the same stretch after a prior call.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-ENGINE-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior shoulder obstruction",
+        "timestamp": "2026-11-05T20:00:00Z",
+        "body_text": "Public works documented that roadwork barriers had temporarily reduced shoulder space.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports an SUV has stopped partly in the travel lane. RP says the vehicle's hazard lights are on.",
+        "citation": "SHOW-ENGINE-CAD",
+        "quote": "RP reports an SUV has stopped partly in the travel lane. RP says the vehicle's hazard lights are on."
+      },
+      {
+        "text": "Prior record: A tow operator removed a stalled car from the same stretch after a prior call.",
+        "citation": "SHOW-ENGINE-P01-REC",
+        "quote": "A tow operator removed a stalled car from the same stretch after a prior call."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-RECOVERY",
+    "street_number": "1581",
+    "street_name": "Opal Wren Ct",
+    "unit_number": "",
+    "priority": 3,
+    "incident": "Reported found property at recreation desk",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports staff found a wallet in the lobby and secured it at the recreation desk. Prior record: A visitor reclaimed a bag after staff recorded it at the front desk.",
+    "sources": [
+      {
+        "record_id": "SHOW-RECOVERY-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T22:09:00Z",
+        "body_text": "431. RP reports staff found a wallet in the lobby and secured it at the recreation desk.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-RECOVERY-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior found property report",
+        "timestamp": "2026-11-12T00:00:00Z",
+        "body_text": "A visitor reclaimed a bag after staff recorded it at the front desk.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-RECOVERY-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior property intake discrepancy",
+        "timestamp": "2026-11-04T19:00:00Z",
+        "body_text": "A prior shift recorded an item under its room number rather than its intake number.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports staff found a wallet in the lobby and secured it at the recreation desk.",
+        "citation": "SHOW-RECOVERY-CAD",
+        "quote": "RP reports staff found a wallet in the lobby and secured it at the recreation desk."
+      },
+      {
+        "text": "Prior record: A visitor reclaimed a bag after staff recorded it at the front desk.",
+        "citation": "SHOW-RECOVERY-P01-REC",
+        "quote": "A visitor reclaimed a bag after staff recorded it at the front desk."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-SHOP",
+    "street_number": "4018",
+    "street_name": "Tansy Forge Ave",
+    "unit_number": "E",
+    "priority": 3,
+    "incident": "Reported shop theft with delayed witness account",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Security reports store staff noticed missing merchandise after reviewing an earlier transaction. Prior record: Staff documented items counted as missing that had been transferred to another department.",
+    "sources": [
+      {
+        "record_id": "SHOW-SHOP-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T21:58:00Z",
+        "body_text": "414S. SEC reports store staff noticed missing merchandise after reviewing an earlier transaction.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-SHOP-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior inventory discrepancy",
+        "timestamp": "2026-11-10T23:00:00Z",
+        "body_text": "Staff documented items counted as missing that had been transferred to another department.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-SHOP-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior shop theft report",
+        "timestamp": "2026-11-03T18:00:00Z",
+        "body_text": "A manager provided a timestamp and transaction receipt in a separate theft report.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Security reports store staff noticed missing merchandise after reviewing an earlier transaction.",
+        "citation": "SHOW-SHOP-CAD",
+        "quote": "SEC reports store staff noticed missing merchandise after reviewing an earlier transaction."
+      },
+      {
+        "text": "Prior record: Staff documented items counted as missing that had been transferred to another department.",
+        "citation": "SHOW-SHOP-P01-REC",
+        "quote": "Staff documented items counted as missing that had been transferred to another department."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-VEHICLE",
+    "street_number": "7631",
+    "street_name": "Cedar Tern Rd",
+    "unit_number": "",
+    "priority": 2,
+    "incident": "Suspicious vehicle reported at community lot",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports an occupied vehicle has been parked across two spaces since closing. RP reports no approach or threats. Prior record: Officers previously confirmed an overnight cleaning contractor was authorized to park in the lot.",
+    "sources": [
+      {
+        "record_id": "SHOW-VEHICLE-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T21:47:00Z",
+        "body_text": "425B. RP reports an occupied vehicle has been parked across two spaces since closing. RP reports no approach or threats.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-VEHICLE-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior after-hours parking contact",
+        "timestamp": "2026-11-09T22:00:00Z",
+        "body_text": "Officers previously confirmed an overnight cleaning contractor was authorized to park in the lot.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-VEHICLE-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior site hours report",
+        "timestamp": "2026-11-02T17:00:00Z",
+        "body_text": "The center supervisor recorded that gym and parking lot closing times differ on event nights.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports an occupied vehicle has been parked across two spaces since closing. RP reports no approach or threats.",
+        "citation": "SHOW-VEHICLE-CAD",
+        "quote": "RP reports an occupied vehicle has been parked across two spaces since closing. RP reports no approach or threats."
+      },
+      {
+        "text": "Prior record: Officers previously confirmed an overnight cleaning contractor was authorized to park in the lot.",
+        "citation": "SHOW-VEHICLE-P01-REC",
+        "quote": "Officers previously confirmed an overnight cleaning contractor was authorized to park in the lot."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "None named in this call"
+    }
+  },
+  {
+    "call_id": "SHOW-PLATFORM",
+    "street_number": "4226",
+    "street_name": "Indigo Mesquite Ave",
+    "unit_number": "",
+    "priority": 1,
+    "incident": "Reported knife at transit platform",
+    "longitude": null,
+    "latitude": null,
+    "revision": 1,
+    "spoken_brief": "Caller reports seeing an adult holding a knife near the shelter bench. RP has not seen an injury. Prior record: A witness described a prior argument at the shelter.",
+    "sources": [
+      {
+        "record_id": "SHOW-PLATFORM-CAD",
+        "record_type": "CAD",
+        "title": "Initial dispatch",
+        "timestamp": "2026-12-18T21:36:00Z",
+        "body_text": "413A. RP reports seeing an adult holding a knife near the shelter bench. RP has not seen an injury.",
+        "current": true,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PLATFORM-P01-REC",
+        "record_type": "RMS",
+        "title": "Prior shelter disturbance",
+        "timestamp": "2026-11-08T21:00:00Z",
+        "body_text": "A witness described a prior argument at the shelter. An officer documented that the people had separated.",
+        "current": false,
+        "revision": 1
+      },
+      {
+        "record_id": "SHOW-PLATFORM-P02-REC",
+        "record_type": "RMS",
+        "title": "Prior accessibility complaint",
+        "timestamp": "2026-11-01T16:00:00Z",
+        "body_text": "Transit staff documented that a broken bench temporarily narrowed the waiting area.",
+        "current": false,
+        "revision": 1
+      }
+    ],
+    "bullets": [
+      {
+        "text": "Caller reports seeing an adult holding a knife near the shelter bench. RP has not seen an injury.",
+        "citation": "SHOW-PLATFORM-CAD",
+        "quote": "RP reports seeing an adult holding a knife near the shelter bench. RP has not seen an injury."
+      },
+      {
+        "text": "Prior record: A witness described a prior argument at the shelter.",
+        "citation": "SHOW-PLATFORM-P01-REC",
+        "quote": "A witness described a prior argument at the shelter. An officer documented that the people had separated."
+      }
+    ],
+    "alerts": [],
+    "history": {
+      "unit": 2,
+      "building": 2
+    },
+    "weapons_now": {
+      "label": "Mentioned in this call"
+    }
   }
 ];
+// END GENERATED SCENARIOS
 
 const ZONE = "America/Los_Angeles";
 const format = (options) => {
@@ -425,17 +2008,27 @@ const shortDate = format({ year: "numeric", month: "short", day: "numeric" });
 const monthYear = format({ year: "numeric", month: "long" });
 const clock = format({ hour: "numeric", minute: "2-digit" });
 
-let calls = demo;
-let selected = calls[0].call_id;
-let live = false;
+let calls = [];
+let selected = pageParams.get("call") || "";
+let live = true;
+let connected = false;
+let connecting = false;
+let queueLoaded = false;
+let lastContact;
 let modeVersion = 0;
 let queueVersion = 0;
 let briefRequest;
 let askRequest;
 let polling = false;
 let evidence = null;
-let speech = null;
-let speechTimer, wakeTone = null;
+let alertsFailed = false;
+let playback;
+let voiceEnabled = false;
+let mapToken = "";
+let mapKey = "";
+let microphone;
+let previousTurn;
+let answerTimer;
 
 function address(call) {
   return call.street_number + " " + call.street_name + (call.unit_number ? " · Unit " + call.unit_number : "");
@@ -456,17 +2049,36 @@ function each(name, change) {
   document.querySelectorAll("[data-" + name + "]").forEach(change);
 }
 
-function setView(view) {
+function setView(view, updateUrl = true) {
+  if (view !== "drive") cancelMicrophone();
   document.body.className = "view-" + view;
   el("view-drive").setAttribute("aria-pressed", String(view === "drive"));
   el("view-detail").setAttribute("aria-pressed", String(view === "detail"));
+  if (updateUrl) saveLocation();
+  if (view === "drive") renderMap();
   window.scrollTo(0, 0);
 }
 
+function saveLocation() {
+  const url = new URL(location.href);
+  const driving = document.body.classList.contains("view-drive");
+  if (hosted && !dispatcherOnly) url.pathname = driving ? "/drive" : "/";
+  if (!hosted && driving) url.searchParams.set("view", "drive");
+  else url.searchParams.delete("view");
+  if (selected) url.searchParams.set("call", selected);
+  else url.searchParams.delete("call");
+  if (url.href !== location.href) history.replaceState(null, "", url);
+}
+
 function rebuildOptions() {
-  el("calls").replaceChildren(...calls.map((call) =>
-    new Option(address(call) + " — " + call.incident + " (P" + call.priority + ")", call.call_id)));
-  el("calls").value = selected;
+  const picker = el("calls");
+  const options = calls.map((call) => new Option(address(call) + " — " + call.incident + " (P" + call.priority + ")", call.call_id));
+  if (picker.length !== options.length || options.some((option, index) =>
+    picker.options[index].value !== option.value || picker.options[index].text !== option.text)) {
+    picker.replaceChildren(...options);
+  }
+  if (picker.value !== selected) picker.value = selected;
+  picker.disabled = !calls.length;
   const call = currentCall();
   el("update-target").textContent = call ? "Selected call · " + address(call) : "Select a call first.";
 }
@@ -478,67 +2090,151 @@ function showNotice(message, callId) {
   el("open-notice").onclick = callId ? () => selectCall(callId) : null;
 }
 
-// Headphones and some speakers sleep when nothing plays and miss the first word while they wake up.
-// A tone too quiet to hear wakes them, and the voice starts a moment later.
-function wakeSpeaker() {
+function wakeSpeaker(run) {
   try {
-    wakeTone = new AudioContext();
-    const tone = wakeTone.createOscillator(), volume = wakeTone.createGain();
+    run.wakeTone = new AudioContext();
+    const tone = run.wakeTone.createOscillator(), volume = run.wakeTone.createGain();
     volume.gain.value = 0.0005;
-    tone.connect(volume).connect(wakeTone.destination);
+    tone.connect(volume).connect(run.wakeTone.destination);
     tone.start();
   } catch { /* The voice still plays without the tone. */ }
 }
 
 function stopVoice(message = "") {
-  speech = null;
-  clearTimeout(speechTimer);
-  window.speechSynthesis?.cancel();
-  wakeTone?.close();
-  wakeTone = null;
+  const run = playback;
+  playback = undefined;
+  if (run) {
+    run.controller.abort();
+    clearTimeout(run.timer);
+    if (run.utterance) window.speechSynthesis.cancel();
+    if (run.wakeTone) void run.wakeTone.close().catch(() => {});
+    releaseAudio(run);
+  }
   el("wave").classList.remove("playing");
   voiceStatus(message);
+  syncVoiceControls();
+}
+
+function releaseAudio(run) {
+  if (!run.audio) return;
+  run.audio.onplaying = run.audio.onended = run.audio.onerror = null;
+  run.audio.pause();
+  run.audio.removeAttribute("src");
+  run.audio.load();
+  URL.revokeObjectURL(run.url);
+  run.audio = undefined;
 }
 
 function voiceStatus(message) {
   each("voice-status", (node) => { node.textContent = message; });
 }
 
-function playVoice() {
-  const synth = window.speechSynthesis;
-  if (!evidence?.spoken_brief || !synth) return;
-  stopVoice();
-  const localVoices = synth.getVoices().filter((voice) => voice.localService);
-  const voice = localVoices.find((entry) => /^(Samantha|Alex|Microsoft (Zira|David|Mark))\b/.test(entry.name))
-    || localVoices.find((entry) => entry.lang.toLowerCase() === "en-us")
-    || localVoices.find((entry) => entry.lang.toLowerCase().startsWith("en"));
-  if (!voice) {
-    voiceStatus("No offline English voice is available in this browser.");
-    return;
-  }
-  const utterance = new SpeechSynthesisUtterance(evidence.spoken_brief);
-  utterance.voice = voice;
-  utterance.rate = 1.25;
-  utterance.pitch = 1.05;
-  utterance.onstart = () => {
-    if (speech !== utterance) return;
-    el("wave").classList.add("playing");
-    voiceStatus("Speaking · local English voice");
-  };
-  utterance.onend = () => { if (speech === utterance) stopVoice(); };
-  utterance.onerror = () => {
-    if (speech === utterance) stopVoice("Offline voice playback failed. The brief is available on screen.");
-  };
-  speech = utterance;
-  voiceStatus("Starting…");
-  wakeSpeaker();
-  speechTimer = setTimeout(() => synth.speak(utterance), 800);
+function syncVoiceControls() {
+  const ready = Boolean(evidence?.spoken_brief && (!live || connected) && (voiceEnabled || window.speechSynthesis));
+  each("play", (node) => { node.disabled = !playback && !ready; });
+  const play = el("drive-play");
+  play.textContent = playback ? "■ Stop audio" : evidence?.revision > 1 ? "▶ Play update" : "▶ Play brief";
+  play.setAttribute("aria-pressed", String(Boolean(playback)));
+  play.title = "Space to play or stop";
 }
 
-function citation(id, quote) {
+function playbackStarted(run, message) {
+  if (playback !== run) return;
+  el("wave").classList.add("playing");
+  voiceStatus(message);
+}
+
+function playbackFinished(run) {
+  if (playback !== run) return;
+  stopVoice();
+  run.onEnd?.();
+}
+
+function playLocal(run, text) {
+  const synth = window.speechSynthesis;
+  const localVoices = synth?.getVoices().filter((voice) => voice.localService && /^en\b/i.test(voice.lang)) || [];
+  const voice = localVoices.find((entry) => /^(Samantha|Alex|Microsoft (Zira|David|Mark))\b/.test(entry.name))
+    || localVoices.find((entry) => entry.lang.toLowerCase() === "en-us")
+    || localVoices[0];
+  if (!voice) {
+    stopVoice("No offline English voice is available in this browser.");
+    return;
+  }
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.voice = voice;
+  utterance.rate = run.rate;
+  utterance.pitch = 1.05;
+  utterance.onstart = () => playbackStarted(run, "Speaking · local English voice");
+  utterance.onend = () => playbackFinished(run);
+  utterance.onerror = () => {
+    if (playback === run) stopVoice("Offline voice playback failed. The brief is available on screen.");
+  };
+  run.utterance = utterance;
+  // Give sleeping speakers a moment to wake. Stopping also clears this timer.
+  wakeSpeaker(run);
+  run.timer = setTimeout(() => { if (playback === run) synth.speak(utterance); }, 800);
+}
+
+function playVoice() {
+  if (playback) {
+    stopVoice("Audio stopped.");
+    return;
+  }
+  const call = currentCall();
+  const brief = evidence?.spoken_brief;
+  if (!call || !brief || (live && !connected)) return;
+  cancelMicrophone();
+  let text = brief;
+  for (const alert of evidence.alerts) {
+    if (alert.severity !== "critical" || text.toLowerCase().includes(alert.label.toLowerCase()) ||
+      evidence.bullets?.some((bullet) => bullet.citation === alert.source_id && text.includes(bullet.text))) continue;
+    const withAlert = alert.label.replace(/[.!?]$/, "") + ". " + text;
+    if (withAlert.trim().split(/\s+/).length <= 45) text = withAlert;
+  }
+  void playText(text);
+}
+
+async function playText(text, onEnd) {
+  const run = { controller: new AbortController(), onEnd, rate: Number(el("voice-speed").value) };
+  playback = run;
+  syncVoiceControls();
+  voiceStatus("Starting…");
+  if (voiceEnabled) {
+    const fallback = () => {
+      if (playback !== run || run.utterance) return;
+      releaseAudio(run);
+      voiceStatus("Online voice unavailable. Starting local voice…");
+      playLocal(run, text);
+    };
+    try {
+      const response = await fetch(API + "/api/voice/speak", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }),
+        signal: AbortSignal.any([run.controller.signal, AbortSignal.timeout(12000)])
+      });
+      if (!response.ok || !response.headers.get("content-type")?.startsWith("audio/mpeg")) throw new Error("Voice unavailable");
+      const sound = await response.blob();
+      if (playback !== run) return;
+      run.url = URL.createObjectURL(sound);
+      run.audio = new Audio(run.url);
+      run.audio.playbackRate = run.rate;
+      run.audio.preservesPitch = true;
+      run.audio.onplaying = () => playbackStarted(run, "Speaking · online voice");
+      run.audio.onended = () => playbackFinished(run);
+      run.audio.onerror = fallback;
+      await run.audio.play();
+      return;
+    } catch {
+      fallback();
+      return;
+    }
+  }
+  if (playback === run) playLocal(run, text);
+}
+
+function citation(id, quote, onSelect = showQuote) {
   const button = element("button", "citation", "[" + id + "]");
   button.type = "button";
-  button.addEventListener("click", () => showQuote(id, quote));
+  button.addEventListener("click", () => onSelect(id, quote));
   return button;
 }
 
@@ -596,41 +2292,79 @@ function renderAlertChips(alerts, emptyText) {
   container.replaceChildren(...(chips.length ? chips : [element("span", "muted small", emptyText)]));
 }
 
-function renderDrive(result, label) {
+function renderMap() {
   const call = currentCall();
-  const meta = [["Type", call.incident], ["Priority", call.priority], ["Received", clock(call.created_at || result?.sources[0]?.timestamp || Date.now())]];
-  el("drive-meta").replaceChildren(...meta.flatMap(([name, value]) => [element("dt", "", name), element("dd", "", String(value))]));
-  el("drive-title").textContent = call.incident;
-  el("drive-place").textContent = address(call);
-  const notes = (result?.sources || []).filter((source) => source.current).reverse();
-  el("drive-notes").replaceChildren(...notes.map((note, index) => {
-    const row = element("li", index && index === notes.length - 1 ? "new" : "");
-    row.append(element("time", "", clock(note.timestamp) + (index ? " · update" : "")), note.body_text);
-    return row;
-  }));
+  const { longitude, latitude } = call || {};
+  const show = live && connected && mapToken.startsWith("pk.") && document.body.classList.contains("view-drive") &&
+    Number.isFinite(longitude) && Math.abs(longitude) <= 180 && Number.isFinite(latitude) && Math.abs(latitude) <= 85;
+  const key = show ? [call.call_id, longitude, latitude, mapToken].join("/") : "";
+  if (key === mapKey) return;
+  mapKey = key;
+  const slot = el("drive-map-slot");
+  slot.hidden = true;
+  slot.replaceChildren();
+  if (!show) return;
+  const point = longitude + "," + latitude;
+  const map = new Image();
+  map.className = "drive-map";
+  map.alt = "Map of " + call.street_number + " " + call.street_name;
+  map.onload = () => {
+    if (mapKey !== key) return;
+    slot.replaceChildren(map);
+    slot.hidden = false;
+  };
+  // The Static Images API supplies its logo and attribution on the image.
+  map.src = "https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/static/" +
+    "pin-l+00613a(" + point + ")/" + point + ",16.5,0,0/520x390@2x?access_token=" + encodeURIComponent(mapToken);
+}
+
+function renderDrive(result) {
+  const call = currentCall();
+  el("drive-place").textContent = call ? call.street_number + " " + call.street_name : "No live call selected";
+  el("drive-title").textContent = call ? "Priority " + call.priority + " · " + call.incident : "";
+  el("drive-unit").hidden = !call?.unit_number;
+  el("drive-unit-number").textContent = call?.unit_number || "";
+  const note = result?.sources.find((source) => source.current);
+  const update = note && (note.revision ?? result.revision) > 1;
+  const key = note && (update || !result.spoken_brief) ? note.record_id + "\n" + note.body_text : "";
+  const notes = el("drive-notes");
+  if (notes.dataset.key !== key) {
+    notes.dataset.key = key;
+    notes.replaceChildren();
+    if (key) {
+      const row = element("li", update ? "new" : "");
+      row.append(element("time", "", (update ? "Dispatcher update" : "Dispatch note") + " · " + clock(note.timestamp)), note.body_text);
+      notes.append(row);
+    }
+  }
   const alerts = result?.alerts || [];
-  const top = alerts[0];
-  el("drive-alert").classList.toggle("critical", top?.severity === "critical");
-  el("drive-alert-text").textContent = top?.label || (result ? "No safety alerts on file" : "Loading safety alerts…");
-  const more = alerts.length > 1 ? " " + (alerts.length - 1) + " more in detail view." : "";
-  el("drive-alert-sub").textContent = top ? (top.source_time ? "From " + monthYear(top.source_time) + "." + (top.severity === "critical" ? " Residents may have changed." : "") : "") + more
-    : result ? "That does not mean it is safe." : "";
+  const top = alerts.find((alert) => alert.severity === "critical") || alerts[0];
+  el("drive-alert").className = "drive-alert" + (top ? " " + (top.severity === "critical" ? "critical" : "hazard") : alertsFailed ? " failed" : "");
+  el("drive-alert-icon").hidden = !top && !alertsFailed;
+  el("drive-alert-text").textContent = top?.label || (result ? "No alerts on file for this address" :
+    alertsFailed ? "Couldn’t check safety alerts" : call ? "Checking safety alerts…" : "Safety alerts unavailable");
+  el("drive-alert-sub").textContent = [top?.source_time ? "Source from " + monthYear(top.source_time) : "",
+    alerts.length > 1 ? (alerts.length - 1) + " more in Details" : ""].filter(Boolean).join(" · ");
   el("drive-source").hidden = !top?.source_id;
-  el("drive-source").onclick = () => { setView("detail"); showQuote(top.source_id); };
-  el("drive-weapons").textContent = result?.weapons_now.label || "…";
+  el("drive-source").onclick = top?.source_id ? () => { setView("detail"); showQuote(top.source_id); } : null;
+  el("drive-weapons").textContent = result?.weapons_now?.label || (alertsFailed ? "Unavailable" : "…");
   const { unit = 0, building = 0 } = result?.history || {};
-  el("drive-history").textContent = !result ? "…" : building > unit ? unit + " of " + building + " in this building" : String(unit);
-  const seconds = result?.latency_ms === undefined ? "" : " in " + (result.latency_ms / 1000).toFixed(1) + " s";
-  el("drive-generator").textContent = label === "Local Ollama" && result?.spoken_brief ? "Written by the local AI" + seconds : label;
+  el("drive-history").textContent = !result ? (alertsFailed ? "Unavailable" : "…") :
+    building > unit ? unit + " of " + building + " in this building" : String(unit);
+  for (const id of ["drive-warning", "address-warning"]) {
+    el(id).hidden = !result?.address_warning;
+    el(id).textContent = result?.address_warning || "";
+  }
+  renderMap();
 }
 
 function renderBrief(result, label, message) {
   evidence = result;
-  renderDrive(result, label);
+  renderDrive(result);
   el("generator").textContent = label;
   each("spoken", (node) => { node.textContent = result?.spoken_brief || message; });
-  each("play", (node) => { node.disabled = !result?.spoken_brief || !window.speechSynthesis; });
-  el("weapons").textContent = result ? "Weapons now: " + result.weapons_now.label + " (from the dispatch notes, no AI)" : "";
+  syncVoiceControls();
+  el("weapons").textContent = result?.weapons_now ? "Weapons now: " + result.weapons_now.label + " (from the dispatch notes, no AI)" : "";
   const { unit = 0, building = 0 } = result?.history || {};
   const unread = (result?.sources.length || 0) - (result?.records_read ?? Infinity);
   el("isolation").textContent = !result ? "" : (currentCall().unit_number ? "Only this unit's records are shown." : "Only records without a unit are shown.") +
@@ -644,7 +2378,8 @@ function renderBrief(result, label, message) {
     return row;
   });
   el("bullets").replaceChildren(...items);
-  renderAlertChips(result?.alerts || [], result ? "No alerts recorded for this exact address." : "Loading database alerts…");
+  renderAlertChips(result?.alerts || [], result ? "No alerts recorded for this exact address." :
+    alertsFailed ? "Database alerts unavailable." : "Loading database alerts…");
   renderSources();
 }
 
@@ -683,6 +2418,9 @@ function requestFor(call) {
 function invalidateBrief() {
   briefRequest?.abort();
   askRequest?.abort();
+  cancelMicrophone();
+  previousTurn = undefined;
+  showDriveAnswer();
   stopVoice();
   el("answer").textContent = "";
   el("ask-button").disabled = false;
@@ -691,12 +2429,17 @@ function invalidateBrief() {
 async function loadBrief() {
   const call = currentCall();
   invalidateBrief();
-  if (!call || dispatcherOnly) return;
-  el("priority").dataset.level = call.priority;
-  el("priority").textContent = "Priority " + call.priority;
-  el("call-id").textContent = call.call_id;
-  el("address-heading").textContent = address(call);
-  el("incident").textContent = call.incident;
+  if (dispatcherOnly) return;
+  alertsFailed = live && !connected;
+  el("priority").dataset.level = call?.priority || "";
+  el("priority").textContent = call ? "Priority " + call.priority : "";
+  el("call-id").textContent = call?.call_id || "";
+  el("address-heading").textContent = call ? address(call) : "No live call selected";
+  el("incident").textContent = call?.incident || "";
+  if (!call || alertsFailed) {
+    renderBrief(null, "Brief unavailable", alertsFailed ? "The local database is unavailable." : "Waiting for a dispatch call…");
+    return;
+  }
   if (!live) {
     renderBrief(call, "Scripted backup");
     return;
@@ -706,113 +2449,187 @@ async function loadBrief() {
   briefRequest = controller;
   const signal = controller.signal;
   const request = requestFor(call);
+  const isCurrent = () => !signal.aborted && briefRequest === controller && currentCall()?.call_id === call.call_id &&
+    currentCall().revision === call.revision && currentCall().reports === call.reports;
+  const matches = (result) => result.call_id === call.call_id && result.revision === call.revision;
   renderBrief(null, "Loading", "Loading exact-address evidence…");
   try {
     const raw = await api("/api/evidence", request, signal);
-    if (signal.aborted) return;
+    if (!isCurrent() || !matches(raw)) return;
     renderBrief(raw, "Local Ollama", "Generating the brief from CAD and RMS records…");
     const result = await api("/api/brief", request, signal);
-    if (signal.aborted) return;
+    if (!isCurrent() || !matches(result)) return;
     const labels = { local_ai: "Local Ollama", no_evidence: "No records", from_notes: "From the notes, no AI", model_unavailable: "Brief unavailable" };
     const message = result.status === "no_evidence" ? "No exact-address evidence is available."
       : "Ollama could not produce a verified brief. Review the raw sources or select the call again to retry.";
     renderBrief(result, labels[result.status], message);
   } catch (error) {
-    if (signal.aborted) return;
+    if (!isCurrent()) return;
     if (error instanceof OfflineError) {
-      setDemo("Live connection lost. Showing the scripted backup. Press Live to reconnect.");
+      disconnected(error);
       return;
     }
+    alertsFailed = !evidence;
     renderBrief(evidence, "Brief unavailable", error.message);
-    if (!evidence) renderAlertChips([], "Database alerts unavailable.");
   }
 }
 
-function selectCall(id) {
+function selectCall(id, message = "", noticeCallId) {
   selected = id;
+  saveLocation();
   rebuildOptions();
-  showNotice("");
+  showNotice(message, noticeCallId);
   void loadBrief();
+}
+
+function canDispatch() {
+  return hosted && live && connected;
 }
 
 function syncMode() {
   el("demo-mode").setAttribute("aria-pressed", String(!live));
   el("live-mode").setAttribute("aria-pressed", String(live));
-  el("dispatch-help").textContent = live
+  el("dispatch-help").textContent = !hosted ? "Open the localhost dispatcher console to submit fictional calls and updates." : live
     ? "Fictional demo data only. New notes appear in the officer view automatically."
     : "Fictional demo data only. Switch to Live to submit calls and updates.";
-  for (const form of [el("new-call"), el("update-call"), el("past-report")]) form.querySelector("button").disabled = !live;
+  for (const id of ["new-call", "update-call", "past-report"]) {
+    const form = el(id);
+    form.querySelector("button").disabled = !canDispatch() || form.dataset.sending === "true" || (id === "update-call" && !currentCall());
+  }
 }
 
 function setDemo(message = "Built-in fictional scenarios · scripted responses") {
   modeVersion++;
   live = false;
+  connected = false;
+  connecting = false;
+  voiceEnabled = false;
+  mapToken = "";
   calls = demo;
-  selected = demo.some((call) => call.call_id === selected) ? selected : demo[0].call_id;
+  el("integration-status").textContent = "Local records";
+  el("system").classList.remove("lost");
   el("system").textContent = message;
+  selectCall(demo.some((call) => call.call_id === selected) ? selected : demo[0].call_id);
   syncMode();
-  selectCall(selected);
+}
+
+function disconnected(error) {
+  const wasConnected = connected;
+  connected = false;
+  voiceEnabled = false;
+  mapToken = "";
+  el("integration-status").textContent = "Local records";
+  el("system").classList.add("lost");
+  el("system").textContent = lastContact
+    ? "Local connection lost · last contact " + clock(lastContact) + " · reconnecting…"
+    : "Local connection unavailable · " + error.message;
+  if (wasConnected) invalidateBrief();
+  if (!dispatcherOnly && !evidence) {
+    alertsFailed = true;
+    renderBrief(null, "Brief unavailable", "The local database is unavailable.");
+  }
+  renderMap();
+  syncMode();
+}
+
+async function loadIntegrations(version) {
+  if (!hosted || dispatcherOnly) return;
+  try {
+    const config = await api("/api/voice/config");
+    if (version !== modeVersion || !connected) return;
+    voiceEnabled = config.voice === true;
+    mapToken = typeof config.mapbox_token === "string" && config.mapbox_token.startsWith("pk.") ? config.mapbox_token : "";
+    el("integration-status").textContent = "Local records" + (voiceEnabled ? " · Online voice" : "") + (mapToken ? " · Online map" : "");
+    renderMap();
+    syncVoiceControls();
+  } catch { /* Optional integrations are disabled without a local configuration. */ }
+}
+
+function applyQueue(queue, refresh = false) {
+  const hadQueue = queueLoaded;
+  queueLoaded = true;
+  const previous = new Map(calls.map((call) => [call.call_id, call]));
+  const old = previous.get(selected);
+  calls = queue;
+  const added = hadQueue && !dispatcherOnly && queue[0] && !previous.has(queue[0].call_id) ? queue[0] : null;
+  if (added) {
+    selectCall(added.call_id, "New priority " + added.priority + " dispatch · " + address(added));
+    return;
+  }
+  if (!currentCall() && (queue.length || selected)) {
+    selectCall(queue[0]?.call_id || "");
+    return;
+  }
+  rebuildOptions();
+  if (dispatcherOnly) return;
+  const active = currentCall();
+  if (active && old && active.revision !== old.revision) {
+    showNotice("Dispatch update " + (active.revision - 1) + " · " + address(active));
+    void loadBrief();
+  } else if (active && old && active.reports !== old.reports) {
+    showNotice("Past report added · " + address(active));
+    void loadBrief();
+  } else if (refresh || (active && !old)) {
+    void loadBrief();
+  } else {
+    const changed = queue.find((call) => call.revision > (previous.get(call.call_id)?.revision ?? Infinity));
+    if (changed) showNotice("Dispatcher update · " + address(changed), changed.call_id);
+  }
+}
+
+function acceptQueue(queue, version, refresh = false) {
+  const recovered = !connected;
+  connected = true;
+  lastContact = Date.now();
+  el("system").classList.remove("lost");
+  const message = "Fictional data · local SQLite and Ollama · " + new URL(API).host;
+  if (el("system").textContent !== message) el("system").textContent = message;
+  applyQueue(queue, refresh || recovered);
+  syncMode();
+  if (recovered) void loadIntegrations(version);
 }
 
 async function connectLive() {
   const version = ++modeVersion;
+  if (!live) {
+    live = true;
+    calls = [];
+    queueLoaded = false;
+    selected = "";
+    void loadBrief();
+  }
+  connecting = true;
+  syncMode();
   el("system").textContent = "Connecting to the local database…";
   try {
     const queue = await api("/api/calls");
-    if (version !== modeVersion) return;
-    live = true;
-    calls = queue;
-    el("system").textContent = "Fictional data · local SQLite and Ollama · " + new URL(API).host;
-    syncMode();
-    selectCall(calls.some((call) => call.call_id === selected) ? selected : calls[0].call_id);
+    if (version === modeVersion) acceptQueue(queue, version, true);
   } catch (error) {
-    if (version === modeVersion) setDemo("Live connection failed. " + error.message + " Showing the scripted backup.");
-  }
-}
-
-function applyQueue(queue) {
-  const previous = new Map(calls.map((call) => [call.call_id, call]));
-  const old = previous.get(selected);
-  calls = queue;
-  rebuildOptions();
-  if (!dispatcherOnly) {
-    const added = queue.find((call) => !previous.has(call.call_id));
-    const changed = queue.find((call) => call.revision > (previous.get(call.call_id)?.revision ?? Infinity));
-    const active = currentCall();
-    if (active && old && active.revision !== old.revision) {
-      showNotice("Dispatch update " + (active.revision - 1) + " · " + address(active));
-      void loadBrief();
-    } else if (active && old && active.reports !== old.reports) {
-      showNotice("Past report added · " + address(active));
-      void loadBrief();
-    } else if (added) {
-      showNotice("New priority " + added.priority + " dispatch · " + address(added), added.call_id);
-    } else if (changed) {
-      showNotice("Dispatcher update · " + address(changed), changed.call_id);
-    }
+    if (version === modeVersion) disconnected(error);
+  } finally {
+    if (version === modeVersion) connecting = false;
   }
 }
 
 async function poll() {
-  if (!live || polling) return;
+  if (!live || polling || connecting) return;
   polling = true;
   const version = modeVersion;
   const queueAtRequest = queueVersion;
   try {
     const queue = await api("/api/calls");
-    if (version === modeVersion && queueAtRequest === queueVersion) applyQueue(queue);
+    if (version === modeVersion && queueAtRequest === queueVersion) acceptQueue(queue, version);
   } catch (error) {
-    if (version === modeVersion && error instanceof OfflineError) {
-      setDemo("Live connection lost. Showing the scripted backup. Press Live to reconnect.");
-    }
+    if (version === modeVersion && queueAtRequest === queueVersion) disconnected(error);
   } finally {
     polling = false;
   }
 }
 
 async function sendReport(form) {
-  const button = form.querySelector("button");
-  button.disabled = true;
+  if (!canDispatch()) return;
+  form.dataset.sending = "true";
+  syncMode();
   try {
     const saved = await api("/api/reports", Object.fromEntries(new FormData(form)));
     el("dispatch-status").textContent = "Past report added · " + saved.record_id + " · " + address(saved);
@@ -820,75 +2637,229 @@ async function sendReport(form) {
   } catch (error) {
     el("dispatch-status").textContent = error.message;
   } finally {
-    button.disabled = !live;
+    delete form.dataset.sending;
+    syncMode();
   }
 }
 
 async function sendDispatch(form, path, data, openNew) {
-  if (!live) return;
-  const button = form.querySelector("button");
+  if (!canDispatch()) return;
   const version = modeVersion;
-  button.disabled = true;
+  form.dataset.sending = "true";
+  syncMode();
   el("dispatch-status").textContent = "Sending to local dispatch…";
   try {
     const saved = await api(path, data);
     if (version !== modeVersion) return;
     queueVersion++;
     // Apply the committed call directly. Polling supplies changes made in other tabs.
-    const queue = openNew ? [saved, ...calls.filter((call) => call.call_id !== saved.call_id)]
+    const known = calls.some((call) => call.call_id === saved.call_id);
+    const queue = openNew && !known ? [saved, ...calls]
       : calls.map((call) => call.call_id === saved.call_id && call.revision < saved.revision ? saved : call);
     applyQueue(queue);
-    if (openNew) selectCall(saved.call_id);
+    if (openNew && dispatcherOnly) selectCall(saved.call_id);
     el("dispatch-status").textContent = (openNew ? "Call created · " : "Update posted · ") +
       saved.call_id + " · " + address(saved);
     form.reset();
   } catch (error) {
     if (version === modeVersion) el("dispatch-status").textContent = error.message;
   } finally {
-    button.disabled = !live;
+    delete form.dataset.sending;
+    syncMode();
   }
 }
 
 function demoAnswer(question) {
   const record = evidence?.sources[0];
-  const lookup = {
-    "Any prior weapons documented?": ["DEMO-DOMESTIC", 2],
-    "Is a gate code documented?": ["DEMO-WELFARE", 1]
-  };
   if (question === "What does the latest dispatch note report?" && record) {
-    return { answer: demo.find((call) => call.call_id === selected).spoken_brief.split(". ")[0] + ".",
-      source_case_number: record.record_id, verbatim_quote: record.body_text };
-  }
-  const hit = lookup[question];
-  if (hit && hit[0] === selected) {
-    if (selected === "DEMO-WELFARE") return { answer: "The prior report does not list a gate code.",
-      source_case_number: "HPD-26-031102", verbatim_quote: "No gate code was recorded." };
-    const bullet = evidence.bullets[hit[1]];
+    const bullet = evidence.bullets[0];
     return { answer: bullet.text, source_case_number: bullet.citation, verbatim_quote: bullet.quote };
   }
-  return { answer: "This scripted demo has no answer for that question. Use Live for real answers." };
+  return { answer: "This scripted demo only answers the latest dispatch shortcut. Use Live to ask other questions." };
 }
 
-async function ask(question) {
+function showDriveAnswer(question = "", message = "", source, expires = false) {
+  clearTimeout(answerTimer);
+  el("drive-answer").hidden = !message;
+  el("drive-question").hidden = !question;
+  el("drive-question").textContent = question;
+  const answer = el("drive-answer-text");
+  answer.textContent = message;
+  if (source?.source_case_number) {
+    const button = citation(source.source_case_number, source.verbatim_quote, (id, quote) => {
+      setView("detail");
+      showQuote(id, quote);
+    });
+    answer.append(" ", button);
+  }
+  if (expires) answerTimer = setTimeout(showDriveAnswer, 15000);
+}
+
+function stopRecording(session) {
+  clearTimeout(session.timer);
+  clearInterval(session.silenceCheck);
+  if (session.meter) {
+    void session.meter.close().catch(() => {});
+    session.meter = undefined;
+  }
+  if (session.recorder && session.recorder.state !== "inactive") session.recorder.stop();
+  session.stream?.getTracks().forEach((track) => track.stop());
+}
+
+function cancelMicrophone() {
+  const session = microphone;
+  if (!session) return;
+  microphone = undefined;
+  session.controller.abort();
+  stopRecording(session);
+  el("drive-ask").textContent = "Ask";
+  showDriveAnswer();
+}
+
+async function transcribeQuestion(session, parts) {
+  if (microphone !== session) return;
+  stopRecording(session);
+  el("drive-ask").textContent = "Cancel";
+  showDriveAnswer("", "Transcribing your question…");
+  const type = session.recorder.mimeType || session.mimeType;
+  const audio = new Blob(parts, { type });
+  let question = "";
+  let message;
+  let result;
+  try {
+    if (!audio.size) throw new Error("No question was recorded. Tap Ask to try again.");
+    const response = await fetch(API + "/api/voice/transcribe", {
+      method: "POST", headers: { "Content-Type": type }, body: audio,
+      signal: AbortSignal.any([session.controller.signal, AbortSignal.timeout(15000)])
+    });
+    if (!response.ok) throw new Error("Couldn’t transcribe the question. You can type it in Details.");
+    const transcript = await response.json();
+    if (microphone !== session) return;
+    question = typeof transcript.text === "string" ? transcript.text.trim().slice(0, 250) : "";
+    if (!question) throw new Error("No question was heard. Tap Ask to try again.");
+    showDriveAnswer(question, "Checking the local records…");
+    result = await ask(question, session);
+    message = result?.answer;
+  } catch (error) {
+    message = error.name === "TimeoutError" ? "Transcription timed out. You can type the question in Details." : error.message;
+  }
+  if (microphone !== session) return;
+  cancelMicrophone();
+  showDriveAnswer(question, message || "No answer is available for this call.", result, true);
+  if (result?.answer) {
+    const turn = previousTurn;
+    const followUp = result.source_case_number ? () => {
+      if (previousTurn === turn && document.body.classList.contains("view-drive")) void startMicrophone(true);
+    } : undefined;
+    void playText(result.answer.slice(0, 900), followUp);
+  }
+}
+
+function watchMicrophoneSilence(session, followUp) {
+  try {
+    session.meter = new AudioContext();
+    const analyser = session.meter.createAnalyser();
+    session.meter.createMediaStreamSource(session.stream).connect(analyser);
+    const samples = new Float32Array(analyser.fftSize);
+    const started = performance.now();
+    let lastSpeech = 0;
+    session.silenceCheck = setInterval(() => {
+      if (microphone !== session) return;
+      analyser.getFloatTimeDomainData(samples);
+      const energy = samples.reduce((total, sample) => total + sample * sample, 0) / samples.length;
+      const now = performance.now();
+      if (energy > 0.00035) lastSpeech = now;
+      if (lastSpeech && now - lastSpeech >= 1000) stopRecording(session);
+      else if (followUp && !lastSpeech && now - started >= 4000) cancelMicrophone();
+    }, 80);
+  } catch {
+    // A recorder still has a hard duration limit if the browser cannot measure silence.
+  }
+}
+
+async function startMicrophone(followUp = false) {
+  const current = microphone;
+  if (current) {
+    if (current.recorder?.state === "recording") stopRecording(current);
+    else cancelMicrophone();
+    return;
+  }
+  const mimeType = navigator.mediaDevices?.getUserMedia && window.MediaRecorder &&
+    ["audio/webm", "audio/ogg", "audio/mp4"].find((type) => MediaRecorder.isTypeSupported(type));
+  if (!voiceEnabled || !currentCall() || !mimeType) {
+    setView("detail");
+    el("question").focus();
+    return;
+  }
+  stopVoice();
+  const session = { mimeType, controller: new AbortController() };
+  microphone = session;
+  el("drive-ask").textContent = "Cancel";
+  showDriveAnswer("", "Waiting for microphone access…");
+  try {
+    session.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    if (microphone !== session) {
+      stopRecording(session);
+      return;
+    }
+    const parts = [];
+    const recorder = new MediaRecorder(session.stream, { mimeType });
+    session.recorder = recorder;
+    recorder.ondataavailable = (event) => { if (event.data.size) parts.push(event.data); };
+    recorder.onstop = () => { void transcribeQuestion(session, parts); };
+    recorder.onerror = () => {
+      if (microphone !== session) return;
+      cancelMicrophone();
+      showDriveAnswer("", "Microphone recording stopped. You can type the question in Details.", null, true);
+    };
+    recorder.start();
+    session.timer = setTimeout(() => followUp && !session.silenceCheck
+      ? cancelMicrophone() : stopRecording(session), 8000);
+    watchMicrophoneSilence(session, followUp);
+    el("drive-ask").textContent = "Done";
+    showDriveAnswer("", previousTurn ? "Listening for a follow-up. Tap Done when finished." : "Listening. Tap Done when finished.");
+  } catch (error) {
+    if (microphone !== session) return;
+    cancelMicrophone();
+    const message = error.name === "NotAllowedError" || error.name === "SecurityError"
+      ? "Microphone access denied. Allow it in the browser or type your question in Details."
+      : "Couldn’t start the microphone. You can type the question in Details.";
+    showDriveAnswer("", message, null, true);
+  }
+}
+
+async function ask(question, session) {
   question = question.trim();
   const call = currentCall();
   if (!question || !call) return;
+  if (live && !connected) {
+    el("answer").textContent = "The local database is unavailable.";
+    return;
+  }
   askRequest?.abort();
   const controller = new AbortController();
   askRequest = controller;
+  const signal = session ? AbortSignal.any([controller.signal, session.controller.signal]) : controller.signal;
   el("ask-button").disabled = true;
-  el("answer").textContent = live ? "Checking the local records…" : "";
+  if (!session) el("answer").textContent = live ? "Checking the local records…" : "";
   try {
-    const result = live ? await api("/api/ask", { ...requestFor(call), question }, controller.signal) : demoAnswer(question);
-    if (controller.signal.aborted) return;
-    if (live && evidence?.revision !== result.revision) {
+    const context = session && previousTurn ? previousTurn : {};
+    const result = live ? await api("/api/ask", { ...requestFor(call), question, ...context }, signal) : demoAnswer(question);
+    if (signal.aborted) return;
+    if (live && (call.revision !== result.revision || currentCall()?.revision !== result.revision)) {
       el("answer").textContent = "Dispatch changed while answering. Ask again once the brief refreshes.";
+      if (session) throw new Error(el("answer").textContent);
       return;
     }
     el("answer").textContent = result.answer;
     if (result.source_case_number) el("answer").append(" ", citation(result.source_case_number, result.verbatim_quote));
+    if (session && result.source_case_number) previousTurn = { previous_question: question, previous_answer: result.answer.slice(0, 800) };
+    return result;
   } catch (error) {
-    if (!controller.signal.aborted) el("answer").textContent = error.message;
+    if (!signal.aborted) {
+      el("answer").textContent = error.message;
+      if (session) throw error;
+    }
   } finally {
     if (askRequest === controller) el("ask-button").disabled = false;
   }
@@ -900,13 +2871,19 @@ el("calls").addEventListener("change", (event) => selectCall(event.target.value)
 el("view-drive").addEventListener("click", () => setView("drive"));
 el("view-detail").addEventListener("click", () => setView("detail"));
 el("drive-more").addEventListener("click", () => setView("detail"));
+el("drive-ask").addEventListener("click", () => { void startMicrophone(); });
 each("play", (node) => node.addEventListener("click", playVoice));
 each("stop", (node) => node.addEventListener("click", () => stopVoice("Audio stopped.")));
 document.addEventListener("keydown", (event) => {
-  if (dispatcherOnly || event.code !== "Space" || event.repeat ||
-    event.target.closest("input, textarea, select, [contenteditable='true']")) return;
+  if (dispatcherOnly || event.defaultPrevented || event.isComposing || event.code !== "Space" ||
+    event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target.isContentEditable ||
+    event.target.closest?.("input, textarea, select, button, a[href], summary, audio[controls], video[controls], [role='button'], [role='textbox']")) return;
+  const driving = document.body.classList.contains("view-drive");
+  if (!driving && !playback) return;
   event.preventDefault();
-  stopVoice("Audio stopped.");
+  if (event.repeat) return;
+  if (playback) stopVoice("Audio stopped.");
+  else if (!el("drive-play").disabled) void playVoice();
 });
 el("ask-form").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -935,15 +2912,29 @@ el("past-report").addEventListener("submit", (event) => {
   event.preventDefault();
   void sendReport(event.currentTarget);
 });
+el("dispatch-link").href = API + "/?dispatch=1";
+const speedPicker = el("voice-speed");
+const voicePreference = "mdt.voice-speed";
+try {
+  const saved = localStorage.getItem(voicePreference);
+  if (Array.from(speedPicker.options).some((option) => option.value === saved)) speedPicker.value = saved;
+} catch { /* File previews and restricted browser sessions still work. */ }
+speedPicker.addEventListener("change", () => {
+  try { localStorage.setItem(voicePreference, speedPicker.value); } catch { /* Current tab still uses the selected rate. */ }
+});
+setView(!dispatcherOnly && (location.pathname === "/drive" || (!hosted && pageParams.get("view") === "drive")) ? "drive" : "detail", false);
 if (dispatcherOnly) {
-  setView("detail");
+  el("voice-speed-control").hidden = true;
   el("view-switch").hidden = true;
   el("dispatch").open = true;
   el("officer").hidden = true;
   el("dispatch-link").hidden = true;
 }
-void connectLive();
-setInterval(poll, 1500);
+rebuildOptions();
+window.addEventListener("pagehide", () => { cancelMicrophone(); stopVoice(); });
+if (hosted) void connectLive();
+else setDemo();
+setInterval(poll, 1000);
 </script>
 </body>
 </html>
