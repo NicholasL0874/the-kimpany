@@ -435,6 +435,7 @@ let askRequest;
 let polling = false;
 let evidence = null;
 let speech = null;
+let speechTimer, wakeTone = null;
 
 function address(call) {
   return call.street_number + " " + call.street_name + (call.unit_number ? " · Unit " + call.unit_number : "");
@@ -477,9 +478,24 @@ function showNotice(message, callId) {
   el("open-notice").onclick = callId ? () => selectCall(callId) : null;
 }
 
+// Headphones and some speakers sleep when nothing plays and miss the first word while they wake up.
+// A tone too quiet to hear wakes them, and the voice starts a moment later.
+function wakeSpeaker() {
+  try {
+    wakeTone = new AudioContext();
+    const tone = wakeTone.createOscillator(), volume = wakeTone.createGain();
+    volume.gain.value = 0.0005;
+    tone.connect(volume).connect(wakeTone.destination);
+    tone.start();
+  } catch { /* The voice still plays without the tone. */ }
+}
+
 function stopVoice(message = "") {
   speech = null;
+  clearTimeout(speechTimer);
   window.speechSynthesis?.cancel();
+  wakeTone?.close();
+  wakeTone = null;
   el("wave").classList.remove("playing");
   voiceStatus(message);
 }
@@ -514,7 +530,9 @@ function playVoice() {
     if (speech === utterance) stopVoice("Offline voice playback failed. The brief is available on screen.");
   };
   speech = utterance;
-  synth.speak(utterance);
+  voiceStatus("Starting…");
+  wakeSpeaker();
+  speechTimer = setTimeout(() => synth.speak(utterance), 800);
 }
 
 function citation(id, quote) {
