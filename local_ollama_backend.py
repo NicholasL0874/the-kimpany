@@ -702,6 +702,9 @@ SAME_WORD = {"broke": "brea", "broken": "brea", "stole": "stea", "stolen": "stea
              "threw": "thro", "took": "take", "left": "leav", "held": "hold", "shot": "shoo", "fell": "fall", "ran": "runn"}
 
 
+REPORTING = {"call", "repo", "requ", "secu", "stat", "also"}
+
+
 def stems(text, shortest=5):
     """Compare words by their first letters, so that "broke" and "breaking" count as the same word."""
     return {SAME_WORD.get(word, word[:4]) for word in re.findall(rf"[a-z]{{{shortest},}}", text.lower())}
@@ -742,6 +745,15 @@ def drop_weapon_status(text):
     return " ".join(kept)
 
 
+def name_reporter(text, body, quote):
+    """Put "Caller reports" back when the AI leaves out that a fact comes from the caller."""
+    line = next((line for line in sentences(body) if quote in line or line in quote), "")
+    if not re.match(r"RP (?:reports|says|states)\b", line) or re.search(r"\bcaller\b", text, re.IGNORECASE):
+        return text
+    first = text.split()[0].lower()
+    return "Caller reports " + (text[0].lower() + text[1:] if re.search(rf"\b{re.escape(first)}\b", body) else text)
+
+
 def checked(item, sources, current):
     """Check one statement against the record it cites. Raise ValueError with a reason the model can act on."""
     if not isinstance(item, dict):
@@ -762,13 +774,20 @@ def checked(item, sources, current):
             raise ValueError("Describe what is happening, not the weapon status")
         if LIMITED_OBSERVATION.search(quote) and not LIMITED_OBSERVATION.search(text):
             raise ValueError("Keep the limits of the observation, such as 'Caller has not seen anyone'")
-        if re.search(r"\bSEC\b", quote) and not re.search(r"\bRP\b", quote) and "security" not in text.lower():
+        text = name_reporter(text, record["body_text"], quote)
+        security = re.search(r"\bSEC\b", quote) and not re.search(r"\bRP\b", quote) and "security" not in text.lower()
+        caller = "caller" in text.lower() and not re.search(r"\b(?:RP|PR|caller)\b", record["body_text"], re.IGNORECASE)
+        if security or caller and re.search(r"\bSEC\b", record["body_text"]):
             raise ValueError('SEC is security, not the caller. Say "Security reports"')
+        if caller:
+            raise ValueError(f"{short_id} does not mention a caller")
     elif weapon_claim(text) not in ("mentioned", "not_mentioned", weapon_claim(quote)):
         raise ValueError(f"The weapon statement does not match {short_id}")
     if MONTH.search(text):
         raise ValueError("Leave dates out. The app adds them")
-    word = unsupported_word(text, record, app.state.codes)
+    # A code such as 412C names a category. It is not something the caller said.
+    codes = {code: words for code, words in app.state.codes.items() if not (current and code[0].isdigit())}
+    word = unsupported_word(text, record, codes)
     if word:
         raise ValueError(f'"{word}" is not in {short_id}. Use the words of the record')
     return {"text": text.rstrip(".") + ".", "citation": citation, "quote": quote}, record
@@ -791,7 +810,9 @@ def spoken_past(item, record, now):
     text = item["text"]
     first = text.split()[0]
     text = text if first.isupper() and len(first) > 1 else text[0].lower() + text[1:]
-    return f"{source} says {text}"
+    # Turn "a report says a prior report documented debris" into "a report documented debris".
+    documented = re.match(r"(?:an?|the) (?:(?:prior|past|previous|earlier) )?(?:\w+ )?report (documented|noted|recorded|listed) (.+)", text)
+    return f"{source} {documented[1]} {documented[2]}" if documented else f"{source} says {text}"
 
 
 def current_statements(items, sources):
@@ -805,7 +826,8 @@ def current_statements(items, sources):
                 raise
             continue
         if record is sources[0]:
-            if lead and stems(bullet["text"]) <= stems(lead):
+            new_limit = LIMITED_OBSERVATION.search(bullet["text"]) and not LIMITED_OBSERVATION.search(lead)
+            if lead and not new_limit and stems(bullet["text"]) - REPORTING <= stems(lead):
                 continue  # It repeats the first statement.
             lead = f"{lead} {bullet['text']}".strip()
         elif index and not weapon_words(bullet["text"]):
@@ -859,12 +881,40 @@ def current_part(result, sources, weapon):
     return lead, earlier, bullets
 
 
+HEALTH = re.compile(r"\b(?:diagnos\w*|schizo\w*|bipolar|psych\w*|mental(?:ly)? (?:health|ill\w*)|depress(?:ed|ion)|dementia|autis\w*|ptsd)\b",
+                    re.IGNORECASE)
+ASKS_HEALTH = re.compile(HEALTH.pattern + r"|\b(?:health|medical\w*|medications?|conditions?|disab\w*)\b", re.IGNORECASE)
+
+
+def sentences(body):
+    """The sentences of a record that are not just a dispatch code. All-capitals shorthand is left to the AI."""
+    return [line for line in lines_of(body) if re.search(r"[a-z]{3}", line)]
+
+
+def past_sentence(item, sources):
+    """The AI picks a sentence from a past record. The brief then uses the record's own words, if they are short enough."""
+    quote, citation = (item.get("quote"), real_id(sources, item.get("id"))) if isinstance(item, dict) else (None, None)
+    if has_quote(sources, citation, quote):
+        record = next(row for row in sources if row["record_id"] == citation)
+        line = next((line for line in sentences(record["body_text"]) if quote in line or line in quote), None)
+        if HEALTH.search(line or quote):
+            raise ValueError("A health condition stays out of the brief")
+        if line and not record["current"] and len(line.split()) <= 20:
+            return {"text": in_words(line), "citation": citation, "quote": line}, record
+    item, record = checked(item, sources, False)
+    if HEALTH.search(item["text"]):
+        raise ValueError("A health condition stays out of the brief")
+    return item, record
+
+
 def past_part(items, sources, alerts):
     """Past records. The one behind a safety alert always comes first, even if the AI missed it."""
     past = []
     for item in items[:3]:
         try:
-            past.append(checked(item, sources, False))
+            item, row = past_sentence(item, sources)
+            if not any(item["quote"] == other["quote"] for other, _ in past):
+                past.append((item, row))
         except ValueError as error:
             print(f"Left out a past statement: {error}", flush=True)
     labels = {alert["source_id"]: alert["label"] for alert in reversed(alerts)}
@@ -876,6 +926,11 @@ def past_part(items, sources, alerts):
         if len(quote.split()) > 20:
             item |= {"text": labels[row["record_id"]] + ".", "alert": True}
         past.append((item, row))
+    if not past:
+        # Never say that there are past records without describing one. The newest comes first.
+        past = [({"text": in_words(line), "citation": row["record_id"], "quote": line}, row)
+                for row in sources if not row["current"] and not HEALTH.search(row["body_text"])
+                for line in sentences(row["body_text"])[:1] if len(line.split()) <= 20][:1]
     return sorted(past, key=lambda pair: pair[1]["record_id"] not in labels)
 
 
@@ -917,10 +972,10 @@ BRIEF_INSTRUCTION = """
 Return JSON {"current":[{"text":"...","id":"R1","quote":"..."}], "past":[{"text":"...","id":"...","quote":"..."}]}.
 "current": 1 or 2 items from records marked current call. The first is one short sentence, 14 words at most, with the
 main facts of the newest note, R1. Every item starts with who reported it: "Caller reports" or "Caller requests" for RP,
-"Security reports" for SEC. Include injuries if R1 mentions them. Add a second item only for a fact in R1 from someone
+"Security reports" for SEC. Never mention a caller if R1 has no RP. Include injuries if R1 mentions them. Add a second item only for a fact in R1 from someone
 else, or for an important fact in an older note of this call that R1 does not change. Never repeat a fact.
 "past": up to 3 items from records marked past, most serious first. Each is one short past-tense sentence, 12 words at
-most, that says who did what, using the record's own verbs. Use an empty list if there are no past records.
+most, that says who did what, using the record's own verbs. Its "quote" is the full sentence. Use an empty list if there are no past records.
 Leave unrelated health history out of the spoken brief. A prior welfare check cannot establish what happened now.
 Use "when" only to choose the list. Never write a month, day, year or time in "text".
 Do not use the word "with" to join two sentences of a record. Each item describes its own record only. If R1 says little, write little, and do not fill it in from other records.
@@ -966,7 +1021,7 @@ async def brief(request: BriefRequest, client_request: Request):
         status = "from_notes"
     return {
         **data, "latency_ms": round((perf_counter() - started) * 1000),
-        "spoken_brief": spoken, "bullets": bullets, "status": status, "records_read": len(sources),
+        "spoken_brief": say_address(spoken, request.unit_number), "bullets": bullets, "status": status, "records_read": len(sources),
     }
 
 
@@ -1032,6 +1087,11 @@ LAST_CALL = re.compile(
 HOW_MANY = re.compile(r"\bhow (?:many|often)\b.*\b(?:times?|calls?|records?|reports?|visits?|been|here)\b", re.IGNORECASE)
 
 
+def say_address(text, unit):
+    """An address without a unit is not "this unit"."""
+    return text if unit else re.sub(r"\b(records? (?:at|for) this) unit\b", r"\1 address", text)
+
+
 def call_time(sources):
     return datetime.fromisoformat(sources[0]["timestamp"].replace("Z", "+00:00")) if sources[0]["current"] \
         else datetime.now(timezone.utc)
@@ -1085,6 +1145,137 @@ def simple_answer(question, sources):
     return None
 
 
+ASKS_CALLER = re.compile(
+    r"(?:(?:do|did) (?:we|you|they) know |can you tell me |tell me )?who(?:'?s| is| was)? (?:the |our )?(?:caller|reporting party|rp|calling|called(?: (?:this in|it in|911|us))?)(?: is| was)?"
+    r"|what(?:'s| is| was) (?:the )?(?:caller|reporting party|rp)(?:'s)? name", re.IGNORECASE)
+ASKS_RESIDENT = re.compile(
+    r"who (?:lives|resides|stays) (?:here|there|(?:at|in) (?:this|the) (?:unit|address|apartment|house))"
+    r"|who(?:'s| is| are) (?:the )?(?:residents?|tenants?|occupants?)(?: here)?", re.IGNORECASE)
+ASKS_PHONE = re.compile(r"\b(?:phone|callback|call back|contact) number\b", re.IGNORECASE)
+NAMES_CALLER = re.compile(
+    r"\b(?:RP|PR|caller|reporting party)(?:,| is| was)? (?:(?:a|an|the|their|his|her) (?!car\b|phone\b)\w|named?\b|identified\b)"
+    r"|(?-i:\b(?:RP|PR|[Cc]aller)(?:,| is)? [A-Z][a-z]+)"
+    r"|^(?!RP\b|PR\b|DISP\b|dispatch\b|caller\b|reporting party\b)(?:an? |the )?\w+(?: \w+)? (?:reports|states|advises|called)\b",
+    re.IGNORECASE)
+NAMES_RESIDENT = re.compile(
+    r"\b(?:lives|resides|residing|living) (?:here|there|at|in|with|alone)\b"
+    r"|\b(?:residents?|tenants?|occupants?)(?:,| is| are| was)? (?:named?|identified)\b", re.IGNORECASE)
+PHONE = re.compile(r"\b\d{3}[ .-]\d{4}\b")
+
+
+def identity_answer(question, sources):
+    """Names and numbers are often missing. Say so instead of reading out the nearest unrelated sentence."""
+    question = question.rstrip("?.! ").strip().replace("\u2019", "'")
+    if ASKS_CALLER.fullmatch(question):
+        rows, pattern, missing = [row for row in sources if row["current"]], NAMES_CALLER, "say who the caller is"
+    elif ASKS_PHONE.search(question):
+        rows, pattern, missing = [row for row in sources if row["current"]], PHONE, "give a phone number"
+    elif ASKS_RESIDENT.fullmatch(question):
+        rows, pattern, missing = sources, NAMES_RESIDENT, "say who lives here"
+    else:
+        return None
+    for row in rows:
+        line = next((line for line in lines_of(row["body_text"]) if pattern.search(line)), None)
+        if line:
+            answer = f"The dispatch note says: {in_words(line)}" if row["current"] \
+                else spoken_past({"text": in_words(line)}, row, call_time(sources))
+            return {"answer": answer, "source_case_number": row["record_id"], "verbatim_quote": line, "status": "from_notes"}
+    return {"answer": f"The {'records for this unit' if rows is sources else 'notes for this call'} don't {missing}. "
+                      "Read them to be sure.",
+            "source_case_number": None, "verbatim_quote": None, "status": "from_notes"}
+
+
+ASKS_ARREST = re.compile(r"\b(?:(?<!cardiac )arrest\w*|in custody|warrants?)\b", re.IGNORECASE)
+ASKS_LOOKS = re.compile(
+    r"what (?:does|do|did) (?:the |this )?(?:\w+ )?(?:suspects?|subjects?|person|man|woman|adult|they|he|she) look like"
+    r"|\b(?:describe|description of) (?:the |this )?(?:\w+ )?(?:suspects?|subjects?|person|man|woman|adult)\b"
+    r"|what (?:is|are|was) (?:the |this )?(?:\w+ )?(?:suspects?|subjects?|person|man|woman|adult|they|he|she) wearing", re.IGNORECASE)
+LOOKS = re.compile(r"\b(?:wearing|dressed|shirt|hoodie|jacket|coat|jeans|pants|shorts|hat|cap|mask|hair\w*|beard|tattoo\w*|tall|height|"
+                   r"\d+ (?:feet|foot|ft)|(?:mid-|late |early )?\d0s|years? old|year-old|man|woman|male|female|boy|girl|[WBHA][MF]A)\b",
+                   re.IGNORECASE)
+
+
+ENTRY = r"(?:gate|door|entry|entrance|access|building|keypad|lock ?box)"
+# A sentence with both words, in either order: "Gate code is 0000" and "Use code 0000 for the front gate".
+ENTRY_CODE = re.compile(rf"^(?=.*\b{ENTRY}\b)(?=.*\b(?:(?:pass)?codes?|pin)\b)", re.IGNORECASE | re.DOTALL)
+
+
+def topic_answer(question, sources):
+    """Arrests, descriptions and gate codes. The AI tends to pick an unrelated sentence when no record covers them."""
+    if not sources:
+        return None
+    if ASKS_ARREST.search(question):
+        rows, topics = sources, {word[:6].lower() for word in ASKS_ARREST.findall(question)}
+        pattern = re.compile("|".join(rf"(?<!cardiac )\b{re.escape(topic)}" for topic in topics), re.IGNORECASE)
+        missing = "The records for this unit don't mention " + (
+            "a warrant" if topics <= {"warran"} else "anyone in custody" if topics <= {"in cus"} else "an arrest")
+    elif ASKS_LOOKS.search(question):
+        rows, pattern = [row for row in sources if row["current"]], LOOKS
+        missing = "The notes for this call don't describe what the person looks like"
+    elif ENTRY_CODE.search(question):
+        rows, pattern = sources, ENTRY_CODE
+        missing = "The records for this unit don't give a gate or door code"
+    else:
+        return None
+    for row in rows:
+        line = next((line for line in lines_of(row["body_text"]) if pattern.search(line)), None)
+        if line:
+            answer = f"The dispatch note says: {in_words(line)}" if row["current"] \
+                else spoken_past({"text": in_words(line)}, row, call_time(sources))
+            return {"answer": answer, "source_case_number": row["record_id"], "verbatim_quote": line, "status": "from_notes"}
+    return {"answer": missing + ". Read them to be sure.", "source_case_number": None, "verbatim_quote": None,
+            "status": "from_notes"}
+
+
+NUMBERS = {"one": 1, "two": 2, "three": 3, "1": 1, "2": 2, "3": 3}
+ASKS_PAST = re.compile(
+    r"(?:(?:hey|ok|okay|please|can you|could you|would you) )*"
+    r"(?:(?:describe|summarize|summarise|list|read|explain|review|go over|tell me(?: more)? about|give me|show me|what (?:are|were|is|was)|what's"
+    r"|what about|what(?: do)?|any|are there any|is there any|do we have any|is there a|do we have a) )?(?:me )?"
+    r"(?:all )?(?:of )?(?:the |these |those |a summary of (?:the )?)?"
+    r"(?:(?P<last>last|latest|newest|most recent) )?(?:(?P<number>one|two|three|[1-3]) )?"
+    r"(?:(?:past|prior|previous|earlier|old|older) (?:police |dispatch )?(?:records?|reports?|calls?|incidents?|visits?|history)"
+    r"|(?:call |police |dispatch )?history|records|(?:reports|(?<=last )(?:record|report|call|visit)|(?<=recent )(?:record|report|call|visit)))"
+    r"(?: (?:here|are there|there|about))?"
+    r"(?: (?:from|at|for|of|on|in|about) (?:this|the) (?:unit|address|apartment|location|place|house))?(?: about| say)?(?: please)?",
+    re.IGNORECASE)
+ASKS_BEFORE = re.compile(r"(?:what(?: has|'s)?|has anything) happened (?:here |at this (?:unit|address|apartment) )?"
+                         r"(?:before|in the past|previously)(?: here| at this (?:unit|address|apartment))?", re.IGNORECASE)
+
+
+def past_records_answer(question, sources, limit=3):
+    """Describe the newest past records in their own words, one or two sentences each."""
+    words = " ".join(question.replace("\u2019", "'").replace(",", " ").rstrip("?.! ").split())
+    asked = ASKS_PAST.fullmatch(words)
+    if not (asked or ASKS_BEFORE.fullmatch(words)) or not sources:
+        return None
+    past = [row for row in sources if not row["current"]]
+    if not past:
+        return {"answer": "There are no past records at this unit.", "source_case_number": None, "verbatim_quote": None,
+                "status": "from_notes"}
+    if asked and asked["number"]:
+        limit = NUMBERS[asked["number"].lower()]
+    elif asked and asked["last"] and not re.search(r"(?:records|reports|calls|incidents|visits|history)\b", words, re.IGNORECASE):
+        limit = 1
+    parts, first = [], None
+    for row in past[:limit]:
+        lines = [line for line in sentences(row["body_text"]) or lines_of(row["body_text"]) if not HEALTH.search(line)]
+        # The first sentence says what happened. A weapon is never left out.
+        weapon = weapon_sentence(row["body_text"])
+        chosen = list(dict.fromkeys(lines[:1] + ([weapon] if weapon in lines else [])))
+        text = " ".join(map(in_words, chosen)) or "Something about a health condition. Read the record for details."
+        part = spoken_past({"text": text}, row, call_time(sources))
+        if parts and sum(map(len, parts)) + len(part) > 750:
+            break
+        parts.append(part)
+        first = first or (row["record_id"], chosen[0] if chosen else None)
+    total = len(past)
+    count = "There is 1 past record at this unit." if total == 1 else f"There are {total} past records at this unit."
+    if len(parts) < total:
+        count += " Here is the newest." if len(parts) == 1 else f" Here are the newest {len(parts)}."
+    return {"answer": " ".join([count, *parts]), "source_case_number": first[0], "verbatim_quote": first[1], "status": "from_notes"}
+
+
 def quoted_lines(body, quote):
     """The full sentences around a quote, in plain words, without the dispatch code."""
     start, end, position, kept = body.index(quote), body.index(quote) + len(quote), 0, []
@@ -1112,9 +1303,9 @@ async def ask(request: AskRequest, client_request: Request):
     if ASKS_ADVICE.search(request.question):
         return {**blank, "answer": NO_ADVICE}
     answer = next(filter(None, (find(request.question, data["sources"])
-                                for find in (weapon_answer, injury_answer, simple_answer))), None)
+                                for find in (weapon_answer, injury_answer, identity_answer, topic_answer, past_records_answer, simple_answer))), None)
     if answer:
-        return {**answer, "revision": data["revision"]}
+        return {**answer, "answer": say_address(answer["answer"], request.unit_number), "revision": data["revision"]}
     if HISTORY.search(request.question):
         sources = [row for row in data["sources"] if not row["current"]][:RECORD_LIMIT]
     elif ABOUT_NOW.search(request.question):
@@ -1130,6 +1321,10 @@ async def ask(request: AskRequest, client_request: Request):
             # The AI only picks the sentence. The answer is always what the record itself says.
             record = next(row for row in sources if row["record_id"] == citation)
             text = quoted_lines(record["body_text"], quote)
+            if HEALTH.search(text) and not ASKS_HEALTH.search(request.question):
+                return {"answer": "The closest record is about a health condition. It isn't read out unless you ask about health. "
+                                  "Read the record for details.", "source_case_number": citation, "verbatim_quote": None,
+                        "revision": data["revision"], "status": "from_notes"}
             if text:
                 answer = f"The dispatch note says: {text}" if record["current"] \
                     else spoken_past({"text": text}, record, call_time(data["sources"]))

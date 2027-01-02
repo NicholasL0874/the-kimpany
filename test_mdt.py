@@ -155,6 +155,44 @@ class DispatchBoundaryTests(unittest.TestCase):
         self.assertNotIn("no one is at the door", spoken)
         self.assertEqual(bullets[0]["quote"], note)
 
+    def test_past_records_are_described_together(self):
+        with TestClient(backend.app, base_url="http://127.0.0.1:8000") as client:
+            def ask(question, **address):
+                return client.post("/api/ask", json=self.address(**address) | {"question": question}).json()
+
+            for question in ("Describe the past records from this unit.", "What happened here before?", "Any past records?"):
+                with self.subTest(question=question):
+                    answer = ask(question)["answer"]
+                    self.assertTrue(answer.startswith("There are 3 past records at this unit."))
+                    self.assertIn("split door jamb", answer)
+                    self.assertIn("loose metal latch", answer)
+                    self.assertIn("requested a welfare check", answer)
+                    self.assertNotIn("schizophrenia", answer)
+            for note in ("Officers logged a noise complaint.", "Long note. " + "More words here. " * 20):
+                report = {"title": "Prior report", "happened_at": "2026-12-30T12:00:00Z", "note": note}
+                self.assertEqual(client.post("/api/reports", json=self.address() | report).status_code, 201)
+            answer = ask("Describe the past records")["answer"]
+            self.assertIn("There are 5 past records", answer)
+            self.assertIn("Here is the newest.", ask("Describe the last record")["answer"])
+            self.assertIn("Here are the newest 3.", answer)
+            self.assertLess(len(answer), 900)  # The longest text that the voice accepts.
+            self.assertIsNone(backend.ASKS_PAST.fullmatch("Describe the past reports of noise"))
+            self.assertIsNone(backend.ASKS_PAST.fullmatch("Describe the past records from unit 308"))
+
+    def test_gate_code_is_given_only_when_a_record_has_one(self):
+        with TestClient(backend.app, base_url="http://127.0.0.1:8000") as client:
+            def ask(address):
+                return client.post("/api/ask", json=address | {"question": "Is a gate code documented?"}).json()
+
+            self.assertIn("don't give a gate or door code", ask(self.address())["answer"])
+            for number, note in (("901", "Gate code is 0000."), ("902", "Use code 0000 for the front gate."),
+                                 ("903", "Front door PIN is 0000."), ("904", "Lockbox at the rear, passcode 0000.")):
+                with self.subTest(note=note):
+                    address = {"street_number": number, "street_name": "Test Ln", "unit_number": "1"}
+                    call = address | {"incident": "Noise", "priority": 3, "note": "Caller reports loud music. " + note}
+                    self.assertEqual(client.post("/api/calls", json=call).status_code, 201)
+                    self.assertEqual(ask(address)["verbatim_quote"], note)
+
     def test_local_config_and_paid_route_origin(self):
         settings = {name: "" for name in voice_routes.SETTINGS}
         settings["ELEVENLABS_API_KEY"] = "test-secret"

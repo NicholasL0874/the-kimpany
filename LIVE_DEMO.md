@@ -41,7 +41,7 @@ To demonstrate a spoken question, click **Ask**, allow the microphone, then ask 
 
 2. Open [the driving view](http://127.0.0.1:8000/drive) in Chrome or Edge. The [parked view](http://127.0.0.1:8000/) includes citations and typed questions. The HTML also opens directly for the scripted backup.
 3. Turn Wi-Fi off and disconnect any Ethernet connection. Select **1864 Juniper Lantern Dr · Unit 307**. Wait for the first brief to generate so Ollama loads the model into memory. Look for **Local Ollama** or **From the notes, no AI**. The time beside it measures brief generation. Playback duration depends on the brief and the selected voice speed.
-4. Set **Voice speed** in the header. It starts at **1.2×**, applies on the next play, and is saved in the browser. With focus on the driving view itself, press **Space** to start or stop the brief. Space keeps its normal behavior in form fields and on focused controls. Playback uses a local English voice when cloud speech is off or unavailable.
+4. Set **Voice speed** in the header. It starts at **1.1×**, applies on the next play, and is saved in the browser. With focus on the driving view itself, press **Space** to start or stop the brief. Space keeps its normal behavior in form fields and on focused controls. Playback uses a local English voice when cloud speech is off or unavailable.
 5. Click **Details** or **Parked view**. Click a citation and confirm the matching words are highlighted in the raw source. Open **Open dispatcher console ↗** and keep the console available for the live injection.
 
 ## Present the live workflow
