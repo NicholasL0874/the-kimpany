@@ -12,7 +12,7 @@ Before writing code, inspect the repository root for these existing resources:
 
 * **`henderson_pd_dispatch_codes.csv`**: Contains Henderson PD incident/dispatch codes and their plain-English meanings.
   * **Dual Purpose:**
-    1. **Synthetic Data Generation:** Use these codes to generate realistic, fictionalized CAD caller notes that mimic dispatchers typing rapid short-form abbreviations (e.g., `RP`, `SUBJ`, `415-D`, `GOA`, `UTL`, `POSS`) into the system.
+    1. **Synthetic Data Generation:** Use these codes to generate realistic, fictionalized CAD caller notes that mimic dispatchers typing rapid short-form abbreviations (e.g., `PR`, `SUBJ`, `415-D`, `GOA`, `UTL`, `POSS`) into the system.
     2. **AI Grounding / Translation:** Load this CSV into the backend (or inject relevant code definitions into the Ollama system prompt / lookup layer) so the local LLM accurately decodes shorthand dispatch logs into clear, natural radio-cadence English without guessing.
 * **`References/`**: A directory in the repository root containing PDFs and miscellaneous reference documents. Consult these files whenever you need additional domain context, formatting details, or background specifications for building the application.
 
@@ -49,7 +49,7 @@ Run from the repository root:
 1. **100% Offline / Zero CDNs:** Do NOT use external CDNs (no Tailwind CDN, no Google Fonts, no external JS/CSS). All styles and scripts must live inside `mdt_pre_arrival_brief.html` so it works identically with Wi-Fi disabled.
 2. **Zero Real CJI:** Use only fictionalized synthetic Henderson, NV records generated using `henderson_pd_dispatch_codes.csv`. Never include real personal data.
 3. **Deterministic Safety First:** Never let the LLM invent or decide `premise_hazards` or officer-safety alerts. Query them directly from SQLite and return them untouched in `alerts`.
-4. **Strict Citation Grounding:** Every AI summary bullet MUST include a `citation` (exact record ID, e.g., `HPD-26-051488`) and a `quote` (exact verbatim substring copied from that raw CAD/RMS record).
+4. **Strict Citation Grounding:** Every AI summary bullet MUST include a `citation` (exact record ID, e.g., `HPD-26-51488`) and a `quote` (exact verbatim substring copied from that raw CAD/RMS record).
 5. **Unit-Level Isolation:** `master_locations` must store `street_number`, `street_name`, and `unit_number` separately so calls to one apartment unit (e.g., Unit 204) never bleed unrelated neighbor calls (e.g., Unit 108) into the brief.
 
 ---
