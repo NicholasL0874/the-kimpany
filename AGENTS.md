@@ -1,131 +1,99 @@
-# AGENTS.md — Pre-Arrival Brief (Offline MDT Prototype)
+# AGENTS.md — Pre-Arrival Brief // MDT
 
-## Project Overview
+This repository is an offline-first prototype for fictional Henderson-area dispatches. It retrieves exact-location CAD and RMS evidence from SQLite, shows deterministic safety alerts, and generates a short, cited pre-arrival brief with local Ollama. Aim for a calm 10–15 second read at the default voice speed. Use [LIVE_DEMO.md](LIVE_DEMO.md) for the presentation script and sample updates.
 
-Build a local web application prototype (**Pre-Arrival Brief // MDT**) for law enforcement situational awareness. The app simulates an in-car Mobile Data Terminal (MDT) that queries a fictionalized SQLite police database, surfaces deterministic officer-safety alerts, translates raw CAD shorthand/dispatch codes using a local reference table, generates strictly cited pre-arrival summaries via a local Ollama model (`qwen3.5:4b`), and delivers a 10–15 second spoken radio-cadence brief.
+## Repository map
 
----
+| Path | Purpose |
+| --- | --- |
+| `local_ollama_backend.py` | FastAPI app, SQLite initialization and queries, and Ollama briefing and question endpoints |
+| `mdt_pre_arrival_brief.html` | Shared driving and parked UI, dispatcher console, and embedded scripted demo |
+| `voice_routes.py`, `.env.example` | Optional ElevenLabs speech and Mapbox configuration |
+| `demo_scenarios.py`, `demo_building.py` | Current fictional fixtures and the IDs used to retire old fixtures |
+| `References/`, `Prototypes/` | Henderson dispatch code glossary and reference PDFs, plus earlier screen prototypes |
+| `test_mdt.py`, `LIVE_DEMO.md` | Regression tests and the live rehearsal runbook |
 
-## Repository Context & Reference Assets
+## Run locally
 
-Before writing code, inspect the repository root for these existing resources:
+Use Python 3.11 or later and Ollama. From the repository root on Windows:
 
-* **`henderson_pd_dispatch_codes.csv`**: Contains Henderson PD incident/dispatch codes and their plain-English meanings.
-  * **Dual Purpose:**
-    1. **Synthetic Data Generation:** Use these codes to generate realistic, fictionalized CAD caller notes that mimic dispatchers typing rapid short-form abbreviations (e.g., `PR`, `SUBJ`, `415-D`, `GOA`, `UTL`, `POSS`) into the system.
-    2. **AI Grounding / Translation:** Load this CSV into the backend (or inject relevant code definitions into the Ollama system prompt / lookup layer) so the local LLM accurately decodes shorthand dispatch logs into clear, natural radio-cadence English without guessing.
-* **`References/`**: A directory in the repository root containing PDFs and miscellaneous reference documents. Consult these files whenever you need additional domain context, formatting details, or background specifications for building the application.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (!(Test-Path henderson_pd_dispatch_codes.csv)) {
+    Copy-Item References/henderson_pd_dispatch_codes.csv .
+}
+ollama pull qwen3.5:4b
+.\.venv\Scripts\python.exe -m uvicorn local_ollama_backend:app --host 127.0.0.1 --port 8000
+```
 
----
+On macOS or Linux, use `python3` and `.venv/bin/python`. The tracked glossary is in `References/`. The current loader expects a copy at the repository root. Start Ollama separately if needed and use `ollama list` or `http://127.0.0.1:11434/api/tags` to confirm the local model. If an Ollama build rejects structured JSON output, inspect its logs and check that the deterministic `from_notes` fallback still works.
 
-## Setup, Run & Verification Commands
+- **Driving:** `http://127.0.0.1:8000/drive`
+- **Parked details:** `http://127.0.0.1:8000/`
+- **Dispatcher console:** `http://127.0.0.1:8000/?dispatch=1`
+- **Standalone backup:** Open `mdt_pre_arrival_brief.html` directly for the embedded scripted scenarios. Use the hosted app for dispatch edits and microphone access.
 
-Run from the repository root:
+Startup initializes `mock_police.db`. For testing or rehearsals, set `MDT_DB` to a separate SQLite path. Preserve user-added calls and reports when changing seeded data.
 
-* **Create virtual environment & install dependencies:**
+## Data, grounding, and safety
 
-  ```bash
-  python3 -m venv .venv
-  source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
-  pip install -r requirements.txt
-  ```
-* **Pull & verify local Ollama model:**
+- Use fictional records and invented residential addresses. Keep real people, agency records, and criminal justice information out of fixtures, prompts, and optional provider requests. Use the Henderson glossary for realistic CAD shorthand and include only matched definitions in model prompts.
+- Keep street number, street name, and unit separate. Normalize common street suffix and unit-label variants. Warn about near matches without merging their records. An unspecified unit cannot inherit unit-specific history or alerts. Archived calls at the exact unit remain available as history.
+- Query premise alerts directly from SQLite. Keep their severity, label, source ID, and date. Derive current weapon status from dispatch notes. Preserve limits such as “Caller has not seen a weapon,” and distinguish caller reports, independent observations, and historical facts. A historical diagnosis cannot establish what happened today or whether the caller is credible.
+- Every brief bullet needs a real record ID and a verbatim excerpt. A factual follow-up answer must point to supporting evidence. Label computed record counts as such. If the records do not establish an answer, say so. Keep prior conversation context out of the evidence set.
+- Use short, attributed sentences. Prioritize verified critical alerts while preserving the 45-word brief budget. Keep alerts visible even if the spoken brief has no room for them. Let the officer do the investigating.
 
-  ```bash
-  ollama pull qwen3.5:4b
-  curl -s http://127.0.0.1:11434/api/tags
-  ```
-* **Start the local FastAPI backend (auto-seeds `mock_police.db` on startup):**
+### Backend behavior
 
-  ```bash
-  uvicorn local_ollama_backend:app --host 127.0.0.1 --port 8000 --reload
-  ```
-* **Launch the frontend:** Open `http://127.0.0.1:8000/drive` in Chrome/Edge for driving or `http://127.0.0.1:8000/` for parked details. A direct HTML file open also supports the scripted demo.
+FastAPI binds to loopback. Keep dispatch writes and paid voice requests same-origin on localhost. The standalone file can use read-side endpoints. SQLite uses foreign keys and separate location, hazard, call, and source tables. Store source timestamps in UTC and display and prompt with Henderson local time. Add fields such as nullable `longitude` and `latitude` through idempotent migrations.
 
----
+- `GET /api/calls` lists active calls. `POST /api/calls`, `POST /api/calls/{call_id}/updates`, and `POST /api/reports` add dispatch data and past reports locally.
+- `POST /api/evidence` returns alerts, current notes, and exact-unit history without waiting for Ollama. `POST /api/brief` adds the spoken script, cited bullets, model status, and latency. Address requests use `street_number`, `street_name`, and `unit_number`; use `call_id` to select the exact dispatch when available.
+- `POST /api/ask` accepts a question and optional `previous_question` and `previous_answer`. The previous turn helps resolve references only. Ollama selects supporting record text for questions that need it, and the backend checks citations and abstains when needed.
 
-## Non-Negotiable Constraints
+Ollama uses the loopback `/api/generate` endpoint with `qwen3.5:4b`, JSON output, no streaming or thinking, and `keep_alive: -1`. Current generation options are `num_ctx: 4096`, `num_predict: 300`, and `temperature: 0.1`. Send only the exact-unit evidence slice. Retry a rejected brief once and fall back to the notes when local inference is unavailable. Keep evidence available independently of brief generation.
 
-1. **Offline core / optional services:** SQLite, Ollama, the HTML UI, typed questions, and browser-local speech must work offline. ElevenLabs speech and Mapbox maps are optional. Keep UI assets local and use no external JS/CSS. Load credentials from the ignored root `.env` or process environment. Keep the ElevenLabs key on the backend. The browser may receive only a Mapbox public token. Never include credentials in tracked files or logs. See [LIVE_DEMO.md](LIVE_DEMO.md) for setup and offline rehearsal.
-2. **Zero Real CJI:** Use only fictionalized synthetic Henderson, NV records generated using `henderson_pd_dispatch_codes.csv`. Never include real personal data.
-3. **Deterministic Safety First:** Never let the LLM invent or decide `premise_hazards` or officer-safety alerts. Query them directly from SQLite and return them untouched in `alerts`.
-4. **Strict Citation Grounding:** Every AI summary bullet MUST include a `citation` (exact record ID, e.g., `HPD-26-51488`) and a `quote` (exact verbatim substring copied from that raw CAD/RMS record).
-5. **Unit-Level Isolation:** `master_locations` must store `street_number`, `street_name`, and `unit_number` separately so calls to units such as B204 and A204 stay isolated.
+### Demo fixtures
 
----
+`demo_scenarios.py` defines 25 active fictional calls. Juniper Lantern Unit 307 receives 3 of its building’s 40 archived calls. Slate Finch Unit B204 receives 2 of 40, excluding A204. These cases are useful regression checks for same-building isolation. After changing the fixtures, run `python demo_scenarios.py` to regenerate the standalone HTML data, then `python demo_scenarios.py --check`.
 
-## Specification 1: Backend (`local_ollama_backend.py`)
+## Driving and parked views
 
-* **Framework:** FastAPI bound to loopback. Same-origin localhost is used for dispatch writes and optional online features. CORS supports reads from the standalone HTML file.
-* **Dispatch Code Loader:**
-  * Read `henderson_pd_dispatch_codes.csv` at server startup into an in-memory dictionary/lookup table.
-  * When building the prompt for Ollama, match any incident codes present in the retrieved CAD/RMS records against the CSV and include a compact **Code Glossary** block in the prompt so `qwen3.5:4b` translates every code accurately without bloating `num_ctx`.
-* **Database (`mock_police.db`):** Auto-initialized on FastAPI `startup` if missing, with `PRAGMA foreign_keys = ON;` and 3 tables:
-  * `master_locations (location_id, street_number, street_name, unit_number, longitude, latitude)`. Coordinates are optional and only seeded for a public demo site.
-  * `premise_hazards (hazard_id, location_id, severity, label, source_id)` — `severity` is `'critical'` or `'hazard'`; `source_id` is the record the alert comes from, so the screen can show its date
-  * `source_records (record_id, location_id, record_type, title, timestamp, body_text)` — `record_type` is `'RMS'` or `'CAD'`
-  * Every earlier call and report at the same unit counts as history for a new call. Store times in UTC, and show Henderson time on screen and to the model.
-  * `demo_scenarios.py` defines 25 fictional calls, including two buildings with 40 archived calls each. Only 3 belong to Unit 307 at Juniper Lantern and only 2 belong to B204 at Slate Finch. Archived calls supply evidence without appearing in the active picker.
-  * Run `python demo_scenarios.py` after editing showcase fixtures to refresh the generated data embedded in the standalone HTML. `python demo_scenarios.py --check` verifies that it is current.
-  * **Synthetic CAD Notes Style:** `CAD` entries should look like authentic rapid-fire dispatcher logs using codes from `henderson_pd_dispatch_codes.csv` and standard shorthand (`RP`, `ADV`, `SUBJ`, `POSS`, `LKA`, `GOA`).
-* **Ollama Configuration (`http://127.0.0.1:11434/api/generate`):**
-  * Default model: `qwen3.5:4b`
-  * Enforce fast, non-rambling responses in the JSON payload:
+At the 1280 × 800 demo target, keep the driving layout ordered by location, main alert, current facts, and controls. Use a green address sign (`#00613a`), red critical alert (`#b80f24`), yellow dispatch update (`#ffd200`), and blue Ask control (`#1550c4`). Use icons and text along with color. Keep **Play**, **Ask**, and **Details** visible at that target. Use locally available Overpass where possible, with Helvetica or Arial fallback. Keep fonts, CSS, and JavaScript local.
 
-    ```json
-    {
-      "model": "qwen3.5:4b",
-      "prompt": "...",
-      "format": "json",
-      "stream": false,
-      "think": false,
-      "keep_alive": -1,
-      "options": {
-        "num_ctx": 4096,
-        "num_predict": 300,
-        "temperature": 0.1
-      }
-    }
-    ```
-* **API Endpoints:**
-  * `POST /api/brief`: Accepts `{ street_number, street_name, unit_number }`. Looks up `location_id`, fetches deterministic `alerts` and unit-isolated `sources`, injects matched code definitions from `henderson_pd_dispatch_codes.csv`, and asks Ollama for short statements about the current call and the past records, each with a record ID and an exact quote. The app checks every statement against its record, adds the month, the number of past records and the weapons status by code, and joins them into `spoken_brief` (max 45 words) and `bullets` (`[{ text, citation, quote }]`). It returns `{ latency_ms, alerts, spoken_brief, bullets, sources }`.
-  * `weapons_now` is read from the current call's notes by code, never by the model. The app removes what the model says about missing or unknown weapons and adds this status instead.
-  * If a brief fails its checks, retry once and tell the model what was wrong. If it fails again, or Ollama is off, build the brief from the notes without AI (`status: "from_notes"`).
-  * Code adds any weapon or injury in the notes that the model left out. In `/api/ask`, code answers questions about weapons, injuries, counts and the newest note. For other questions the model only picks the sentence, and the answer is that sentence in plain words.
-  * `POST /api/reports`: Adds a past report to an address.
-  * `POST /api/ask`: Accepts `{ street_number, street_name, unit_number, question }` with optional `previous_question` and `previous_answer` for interpreting spoken follow-ups. Asks Ollama (with the matched code glossary) for the sentence in that unit's `source_records` that best answers the question and returns `{ answer, source_case_number, verbatim_quote }`. The previous turn cannot serve as evidence.
+| State | Expected behavior |
+| --- | --- |
+| Brief generating | Show the raw dispatch note and deterministic alerts immediately. |
+| New call | Make it active, start brief generation, and wait for officer-initiated playback. |
+| Dispatcher correction | Show the original update text promptly and stop stale audio. Discard older requests or responses when the call or revision changes. |
+| Playback | Space starts or stops driving-view audio, including audio still starting. Preserve normal Space behavior in inputs and on focused controls. Voice speed defaults to 1.2×, persists in the browser, and applies on the next play. |
+| Alerts | Distinguish “No alerts on file” from “Couldn’t check alerts.” Keep source dates and access to cited records. |
+| Connection lost | Keep the last live call visible with the last-contact time. Let the officer choose scripted backup explicitly. |
 
----
+Use parked details for typed questions, the full alert list, and raw source verification. Clicking a citation selects the source card and highlights its verbatim excerpt. Both views share the active call and its evidence.
 
-## Specification 2: Frontend (`mdt_pre_arrival_brief.html`)
+## Optional speech and maps
 
-* **Design System:** High-contrast ruggedized patrol-car Dark Mode (`#090d13` obsidian background, `#121821` panels, crisp monospace metadata, red `#ef4444` critical chips, amber `#f59e0b` hazard chips, cyan/green Play button, bold red Stop/Mute button). The text should be easy to read.
-* **Top Bar:**
-  * Brand header (`PRE-ARRIVAL BRIEF // MDT`)
-  * Scenario selector with fictional Henderson-area dispatches using codes from `henderson_pd_dispatch_codes.csv`. Show current caller observations, archived facts, and open questions separately. A diagnosis in a historical record does not establish what happened on the current call.
-  * Status badge identifies offline operation or optional online services. The latency readout measures local generation.
-  * View switch: **Driving view** at `/drive` and **Detail view** at `/`. Both use the same evidence and briefing state.
-  * Mode toggle: **Live** (default, calls `/api/brief` and `/api/ask` on 127.0.0.1:8000) vs. **Backup (scripted)** (embedded JS scenarios, used automatically if localhost is unreachable).
-* **Driving View:** The UI kit’s sign layout gives the address, dated alert, current facts, and playback controls priority. A new live call starts generation immediately. The officer controls playback with Space. Press it again to stop queued or active audio. Never start audio in response to dispatch activity alone.
-* **Detail View, Zone 1 — Deterministic Alert Banner:** Renders `critical` (red) and `hazard` (amber) chips directly from database rules, labeled `DETERMINISTIC DATABASE ALERTS (NO AI)`.
-* **Detail View, Zone 2 — 50/50 Split View:**
-  * **Left Column (AI Brief & Voice):**
-    * **Play Voice Brief** button using browser `window.speechSynthesis` or optional online speech. Voice speed defaults to `1.2×`, is saved locally, and is applied at the next playback.
-    * **Stop** cancels active playback. The driving-view shortcut yields to native behavior in editable fields and focused controls.
-    * Radio-cadence script box (plain English translated from CAD codes) + 3–4 grounded summary bullets with clickable blue citation pills (`[HPD-26-051488]`).
-    * Quick Follow-Up Query box with clickable shortcut chips (`Gate code?`, `Prior weapons?`, etc.) and grounded cited answers. Local Ollama model should be queried with this if too
-    complex.
-  * **Right Column (Source Verification Drawer):**
-    * Displays all raw `CAD` (short-form dispatcher notes) and `RMS` source cards for the active unit.
-    * Clicking any citation pill on the left scrolls to the matching source card, highlights the card border in yellow, and wraps the exact verbatim `quote` in a `<mark>` highlight.
+Copy `.env.example` to the ignored root `.env` and fill only the settings needed. Restart after changes. Use `MDT_OFFLINE=1` to disable external features without removing keys. Keep the ElevenLabs key server-side, scoped to speech-to-text and text-to-speech. Only a Mapbox public `pk.` token may reach the browser. Never put secret values in HTML, JavaScript, mockups, tracked files, or logs. Rotate an exposed secret at the provider. Verify ignore rules with `git check-ignore -v -- .env References/ui-kit/mockup/config.js` and use a redacted secret check when reviewing history.
 
----
+- **Voice questions:** The officer opens **Ask** before recording starts. ElevenLabs transcribes the recording. The local `/api/ask` endpoint answers from evidence, and ElevenLabs can read the answer aloud. Show the question, answer, and citation. After a cited spoken answer, reopen the microphone briefly for a follow-up. Silence, cancellation, a call change, or a correction ends the session. Show clear microphone errors and offer typed questions in Details. The current cloud defaults are `eleven_flash_v2_5` for speech and `scribe_v2` for transcription. Keep browser-local speech available offline.
+- **Map:** Use Mapbox Static Images for the selected public demo building. Keep its attribution visible. Omit the pin and reclaim map space when coordinates or service access are unavailable. Do not pin individual units or infer entrances, vehicle locations, or people from the map.
 
-## Phased Build Instructions
+## Verification
 
-Work **one phase at a time** and verify before proceeding:
+Run these checks before handing off changes:
 
-1. **Phase 1 — Inspect Assets & Seed Database:** Inspect `henderson_pd_dispatch_codes.csv` and any relevant files in `References/`. Build the CSV loader and synthetic SQLite seed script in `local_ollama_backend.py` using realistic short-form dispatcher notes and unit-level isolation.
-2. **Phase 2 — Grounded Ollama Backend:** Wire up `/api/brief` and `/api/ask` in `local_ollama_backend.py`, injecting matched dispatch code definitions into the prompt and using the fast `qwen3.5:4b` payload (`think: false`, `keep_alive: -1`). Test with `curl` to confirm shorthand CAD notes are accurately decoded into plain-English spoken briefs with verbatim citations.
-3. **Phase 3 — Standalone MDT Frontend:** Build `mdt_pre_arrival_brief.html` with Demo/Live toggle, deterministic alert banner, raw CAD/RMS source verification drawer with verbatim highlighting, and Web Speech + Spacebar mute.
-4. **Phase 4 — Offline Verification:** Verify Demo Mode works with Wi-Fi disabled, then verify Live Localhost Mode connects cleanly to `http://127.0.0.1:8000` with sub-5-second responses.
+```powershell
+.\.venv\Scripts\python.exe -m unittest -v test_mdt
+.\.venv\Scripts\python.exe demo_scenarios.py --check
+git diff --check
+```
+
+For multi-phase work, verify each phase on its own and report the results at the requested checkpoints. For integration changes, exercise the paths affected:
+
+- Confirm Juniper Lantern Unit 307 returns 3 of 40 and Slate Finch B204 returns 2 of 40. Try alternate street and unit spelling, an unspecified unit, and a new call at a known address. Verify old same-unit calls remain available without leaking neighbors.
+- Verify a dispatcher correction appears within two seconds on a visible driving tab without waiting for inference and stops previous playback. Check that a new call starts generating silently.
+- Check exact citations, limited observations, clearly labeled historical facts, an unanswered question, and the distinction between no alerts and an alert-check failure.
+- Disable internet and verify the brief stays playable and typed questions remain available. Test microphone denial, silence, the map without coordinates, and a localhost disconnect. Check that live inference falls back gracefully if Ollama stops. Treat five seconds of generation as a warm-model demo target rather than a guarantee.
+- Exercise optional cloud calls with mock responses first. Use configured keys and only fictional data for a deliberately authorized live provider check.
